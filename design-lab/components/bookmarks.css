@@ -182,14 +182,14 @@
   align-items: flex-start;
   justify-content: center;
   padding: 0.58rem 0.95rem 0.58rem calc(10px + 0.72rem);
-  transform-origin: 0% 50%;
+  transform-origin: 6px 50%;
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.28s ease,
     box-shadow 0.28s ease;
 }
 
-/* Iluminação curva sutil ao puxar/levantar a ponta livre */
+/* Vinco e iluminação curva de papel/tecido dobrando suavemente na borda da folha */
 .bm__free::before {
   content: "";
   position: absolute;
@@ -197,12 +197,12 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(38, 22, 6, 0.12) 8%,
-    rgba(255, 250, 232, 0.15) 36%,
-    rgba(255, 248, 228, 0.06) 72%,
-    rgba(38, 22, 6, 0.08) 100%
+    rgba(38, 22, 6, 0.18) 7%,
+    rgba(255, 250, 232, 0.2) 15%,
+    rgba(255, 248, 228, 0.08) 48%,
+    rgba(38, 22, 6, 0.09) 100%
   );
-  opacity: 0;
+  opacity: 0.22;
   pointer-events: none;
   transition: opacity 0.28s ease;
 }
@@ -233,15 +233,15 @@
   font-weight: 900;
 }
 
-/* Puxada tátil suave ao clicar: estica/flexiona a partir da borda fixa (0% 50%), ZERO degrau! */
+/* Dobra tátil natural ao clicar (sem esticar o texto e sem abrir degrau na emenda) */
 .bm.is-flex .bm__free {
   animation: bmPullDesktop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes bmPullDesktop {
-  0%   { transform: scaleX(1) rotate(0deg); }
-  38%  { transform: scaleX(1.045) rotate(-0.8deg); }
-  72%  { transform: scaleX(0.995) rotate(0.25deg); }
-  100% { transform: scaleX(1) rotate(0deg); }
+  0%   { transform: rotate(0deg); }
+  38%  { transform: rotate(-1.9deg); }
+  74%  { transform: rotate(0.45deg); }
+  100% { transform: rotate(0deg); }
 }
 
 /* ==========================================================================
@@ -333,10 +333,10 @@
   pointer-events: none;
 }
 
-/* Hover nos Post-its: puxada sutil para fora + sombra mais aberta (ZERO translateY -> ZERO degrau!) */
+/* Hover nos Post-its: dobra suave na borda + sombra mais aberta (sem esticar texto nem criar degrau) */
 .bm--postit-amarelo:hover .bm__free, .bm--postit-amarelo:focus-visible .bm__free,
 .bm--postit-kraft:hover .bm__free,   .bm--postit-kraft:focus-visible .bm__free {
-  transform: scaleX(1.032) rotate(-0.65deg);
+  transform: rotate(-1.3deg);
   box-shadow: 10px 11px 18px -5px rgba(18, 11, 5, 0.58);
 }
 
@@ -539,20 +539,22 @@
   pointer-events: none;
 }
 
-/* Hover nos diferentões: puxada elástica sutil + sombra difusa, ZERO degrau na emenda! */
+/* Hover nos diferentões: dobra suave na borda + sombra difusa, sem esticar o texto */
 .bm--fita-bordo:hover .bm__free, .bm--fita-bordo:focus-visible .bm__free,
 .bm--fita-musgo:hover .bm__free, .bm--fita-musgo:focus-visible .bm__free,
 .bm--fita-ocre:hover .bm__free,  .bm--fita-ocre:focus-visible .bm__free,
 .bm--rasgado:hover .bm__free,    .bm--rasgado:focus-visible .bm__free,
 .bm--couro:hover .bm__free,      .bm--couro:focus-visible .bm__free,
 .bm--bilhete:hover .bm__free,    .bm--bilhete:focus-visible .bm__free {
-  transform: scaleX(1.036) rotate(0.65deg);
-  filter: drop-shadow(8px 9px 7px rgba(16, 9, 4, 0.58));
+  transform: rotate(1.2deg);
+  filter: drop-shadow(8px 9px 8px rgba(16, 9, 4, 0.58));
 }
 
 /* ==========================================================================
-   MOBILE FEITO COM CARINHO (todos os 8 modelos girados 90° perfeitamente!)
-   Funciona tanto em @media (max-width: 860px) quanto no simulador [data-view="mobile"]
+   MOBILE FEITO COM CARINHO (alinhamento exato na borda superior da folha!)
+   - .bm__free = 110px com margin-bottom: -10px => .bm__stuck começa em y = 100px
+   - .bookmarks em top: -100px => y = 100px bate EXATAMENTE (0px) na borda superior da folha!
+   - Todas as fitas adesivas e grampos ficam 100% DENTRO da folha (y >= 104px), nunca no ar!
    ========================================================================== */
 [data-view="mobile"] .desk-stage {
   max-width: 440px;
@@ -564,7 +566,7 @@
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 236, 200, 0.14);
 }
-[data-view="mobile"] .sheet-stack { margin-top: 116px; max-width: 100%; }
+[data-view="mobile"] .sheet-stack { margin-top: 108px; max-width: 100%; }
 [data-view="mobile"] .back-sheet--2,
 [data-view="mobile"] .paperclip-back,
 [data-view="mobile"] .paperclip-front,
@@ -573,12 +575,11 @@
 [data-view="mobile"] .back-sheet--1 { display: block !important; transform: rotate(-0.6deg) translate(2px, -5px); }
 [data-view="mobile"] .paper-sheet { min-height: 560px; }
 [data-view="mobile"] .paper-sheet__bg { border-radius: 2px; clip-path: none !important; }
-[data-view="mobile"] .paper-sheet__content { padding: 60px 1.25rem 2.5rem; }
+[data-view="mobile"] .paper-sheet__content { padding: 72px 1.25rem 2.5rem; }
 
-/* Bloco compartilhado de layout mobile para TODOS os 8 estilos */
 [data-view="mobile"] .bookmarks {
   position: absolute;
-  top: -110px;
+  top: -100px;
   left: 0;
   right: 0;
   width: auto;
@@ -589,7 +590,7 @@
   align-items: flex-start;
   justify-content: safe center;
   gap: 0.55rem;
-  padding: 0 0.5rem 54px; /* espaço embaixo para .bm__stuck + fita + grampos não serem cortados */
+  padding: 0 0.5rem 36px;
   overflow-x: auto;
   scrollbar-width: none;
   pointer-events: auto;
@@ -600,13 +601,12 @@
   padding-left: 0;
   flex: 0 0 64px;
   --in-m: 44px;
-  transform-origin: 50% 82%;
+  transform-origin: 50% 100px;
 }
 [data-view="mobile"] .bm-wrap[data-depth="deep"] { --in-m: 50px; }
 [data-view="mobile"] .bm-wrap[data-depth="mid"]  { --in-m: 42px; }
-[data-view="mobile"] .bm-wrap[data-depth="out"]  { --in-m: 34px; }
+[data-view="mobile"] .bm-wrap[data-depth="out"]  { --in-m: 36px; }
 
-/* 2 peças empilhadas: .bm__free em cima (110px de altura -> texto nunca corta!) + .bm__stuck embaixo SOBRE a folha */
 [data-view="mobile"] .bm {
   flex-direction: column-reverse;
   min-height: 0;
@@ -624,17 +624,19 @@
   padding: 1.05rem 0.3rem calc(10px + 0.55rem);
   align-items: center;
   justify-content: center;
-  transform-origin: 50% 100%;
+  transform-origin: 50% calc(100% - 6px);
   box-shadow: 0 -2px 8px -3px rgba(16, 9, 4, 0.36);
 }
 [data-view="mobile"] .bm__free::before {
   background: linear-gradient(
     0deg,
     transparent 0%,
-    rgba(38, 22, 6, 0.12) 10%,
-    rgba(255, 250, 232, 0.15) 42%,
+    rgba(38, 22, 6, 0.18) 8%,
+    rgba(255, 250, 232, 0.2) 16%,
+    rgba(255, 248, 228, 0.08) 48%,
     transparent 100%
   );
+  opacity: 0.22;
 }
 [data-view="mobile"] .bm__text {
   writing-mode: vertical-rl;
@@ -645,15 +647,15 @@
 [data-view="mobile"] .bm__title { font-size: 0.82rem; white-space: nowrap; }
 [data-view="mobile"] .bm__sub   { font-size: 0.62rem; margin-top: 0; white-space: nowrap; }
 
-/* Acessórios (Fitas largas e Grampos) posicionados CORRETAMENTE na parte .bm__stuck (SOBRE a folha da frente!) */
+/* Fitas adesivas e grampos no mobile: 100% DENTRO da folha (y >= 104px), NUNCA no ar! */
 [data-view="mobile"] .bm-tape--vert {
-  /* No mobile, a fita que "cruza" a fita de tecido é HORIZONTAL sobre a base colada na folha */
+  /* Fita horizontal cruzando o marcador bem no meio da área colada SOBRE a folha */
   left: 50% !important;
-  top: auto !important;
-  bottom: calc(var(--in-m) * 0.5 - 12px) !important;
-  width: 68px !important;
-  height: 24px !important;
-  margin: 0 0 0 -34px !important;
+  top: calc(100px + var(--in-m) * 0.5 - 11px) !important;
+  bottom: auto !important;
+  width: 70px !important;
+  height: 22px !important;
+  margin: 0 0 0 -35px !important;
   transform: rotate(-3deg) !important;
   border-left: 0; border-right: 0;
   border-top: 1px solid rgba(255, 253, 244, 0.58);
@@ -664,14 +666,14 @@
   );
 }
 [data-view="mobile"] .bm-tape--horiz {
-  /* Fita vertical longa acompanhando o marcador para dentro da folha */
+  /* Fita vertical começando 4px DENTRO da borda superior e descendo até colar no papel abaixo do marcador */
   left: 50% !important;
-  top: auto !important;
-  bottom: calc(var(--in-m) * 0.5 - 30px) !important;
+  top: 104px !important;
+  bottom: auto !important;
   width: 24px !important;
   height: 62px !important;
   margin: 0 0 0 -12px !important;
-  transform: rotate(3deg) !important;
+  transform: rotate(2.5deg) !important;
   border-top: 0; border-bottom: 0;
   border-left: 1px solid rgba(255, 253, 244, 0.58);
   border-right: 1px solid rgba(120, 88, 38, 0.3);
@@ -681,10 +683,10 @@
   );
 }
 [data-view="mobile"] .bm-staples {
-  /* Os 2 grampos ficam BEM NA BASE (.bm__stuck), pregando o papel NA FOLHA (e não no ar!) */
+  /* Os 2 grampos ficam centralizados DENTRO de .bm__stuck, pregando na folha */
   left: 50% !important;
-  top: auto !important;
-  bottom: calc(var(--in-m) * 0.5 - 18px) !important;
+  top: calc(100px + var(--in-m) * 0.5 - 18px) !important;
+  bottom: auto !important;
   width: 14px !important;
   height: 36px !important;
   margin: 0 0 0 -7px !important;
@@ -831,44 +833,46 @@
   border-top: 1px dotted rgba(110, 78, 36, 0.52);
 }
 
-/* Hover/clique no mobile: puxada suave para CIMA (scaleY), ZERO degrau! */
+/* Hover/toque no mobile: dobra suave na borda (sem esticar texto nem criar degrau) */
 [data-view="mobile"] .bm:hover .bm__free,
 [data-view="mobile"] .bm:focus-visible .bm__free {
-  transform: scaleY(1.04) !important;
+  transform: rotate(-1.3deg) !important;
+  box-shadow: 0 -6px 14px -4px rgba(16, 9, 4, 0.48);
 }
 [data-view="mobile"] .bm.is-flex .bm__free {
   animation: bmPullMobile 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes bmPullMobile {
-  0%   { transform: scaleY(1); }
-  40%  { transform: scaleY(1.055); }
-  100% { transform: scaleY(1); }
+  0%   { transform: rotate(0deg); }
+  40%  { transform: rotate(-2deg); }
+  75%  { transform: rotate(0.45deg); }
+  100% { transform: rotate(0deg); }
 }
 
 /* Aplica exatamente o mesmo mobile em viewports reais <= 860px */
 @media (max-width: 860px) {
   .desk-stage { padding: 0 0.5rem; margin: 0 auto 2rem; }
-  .sheet-stack { margin-top: 116px; max-width: 100%; }
+  .sheet-stack { margin-top: 108px; max-width: 100%; }
   .back-sheet--2 { display: none; }
   .back-sheet--1 { display: block !important; transform: rotate(-0.5deg) translate(0, -5px); }
-  .paper-sheet { min-height: calc(100vh - 124px); }
+  .paper-sheet { min-height: calc(100vh - 116px); }
   .paper-sheet__bg { border-radius: 2px 2px 0 0; clip-path: none !important; }
   .corner-dogear, .sheet-margin-line { display: none !important; }
-  .paper-sheet__content { padding: 58px 1.25rem 3rem; }
-  .bookmarks { position: absolute; top: -110px; left: 0; right: 0; width: auto; pointer-events: none; }
-  .bookmarks__list { flex-direction: row; align-items: flex-start; justify-content: safe center; gap: 0.5rem; padding: 0 0.5rem 54px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
-  .bm-wrap { padding-left: 0; flex: 0 0 64px; --in-m: 44px; transform-origin: 50% 82%; }
+  .paper-sheet__content { padding: 72px 1.25rem 3rem; }
+  .bookmarks { position: absolute; top: -100px; left: 0; right: 0; width: auto; pointer-events: none; }
+  .bookmarks__list { flex-direction: row; align-items: flex-start; justify-content: safe center; gap: 0.5rem; padding: 0 0.5rem 36px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .bm-wrap { padding-left: 0; flex: 0 0 64px; --in-m: 44px; transform-origin: 50% 100px; }
   .bm-wrap[data-depth="deep"] { --in-m: 50px; }
   .bm-wrap[data-depth="mid"]  { --in-m: 42px; }
-  .bm-wrap[data-depth="out"]  { --in-m: 34px; }
+  .bm-wrap[data-depth="out"]  { --in-m: 36px; }
   .bm { flex-direction: column-reverse; min-height: 0; width: 100%; }
   .bm__stuck { flex: 0 0 var(--in-m); width: 100%; }
-  .bm__free { flex: 0 0 110px; width: 100%; margin-left: 0; margin-bottom: -10px; padding: 1.05rem 0.3rem calc(10px + 0.55rem); align-items: center; justify-content: center; transform-origin: 50% 100%; }
+  .bm__free { flex: 0 0 110px; width: 100%; margin-left: 0; margin-bottom: -10px; padding: 1.05rem 0.3rem calc(10px + 0.55rem); align-items: center; justify-content: center; transform-origin: 50% calc(100% - 6px); }
   .bm__text { writing-mode: vertical-rl; transform: rotate(180deg); gap: 0.14rem; line-height: 1.08; }
   .bm__title { font-size: 0.82rem; white-space: nowrap; }
   .bm__sub   { font-size: 0.62rem; margin-top: 0; white-space: nowrap; }
-  .bm-tape--vert { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 12px) !important; width: 68px !important; height: 24px !important; margin: 0 0 0 -34px !important; transform: rotate(-3deg) !important; }
-  .bm-tape--horiz { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 30px) !important; width: 24px !important; height: 62px !important; margin: 0 0 0 -12px !important; transform: rotate(3deg) !important; }
-  .bm-staples { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 18px) !important; margin: 0 0 0 -7px !important; transform: rotate(90deg); }
-  .bm:hover .bm__free, .bm:focus-visible .bm__free { transform: scaleY(1.04) !important; }
+  .bm-tape--vert { left: 50% !important; top: calc(100px + var(--in-m) * 0.5 - 11px) !important; bottom: auto !important; width: 70px !important; height: 22px !important; margin: 0 0 0 -35px !important; transform: rotate(-3deg) !important; }
+  .bm-tape--horiz { left: 50% !important; top: 104px !important; bottom: auto !important; width: 24px !important; height: 62px !important; margin: 0 0 0 -12px !important; transform: rotate(2.5deg) !important; }
+  .bm-staples { left: 50% !important; top: calc(100px + var(--in-m) * 0.5 - 18px) !important; bottom: auto !important; margin: 0 0 0 -7px !important; transform: rotate(90deg); }
+  .bm:hover .bm__free, .bm:focus-visible .bm__free { transform: rotate(-1.3deg) !important; }
 }
