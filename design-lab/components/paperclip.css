@@ -1,0 +1,78 @@
+/* Componente independente: Clipe de papel metálico em 2 camadas + micro-interação sutil
+ *
+ * Camada de trás (.paperclip-back, z-index 1): fica atrás da folha principal (.paper-sheet, z-index 2).
+ * Camada da frente (.paperclip-front, z-index 6): fica sobre a folha e reage ao hover/clique.
+ * Em telas pequenas (<= 860px) fica oculto para priorizar leitura.
+ */
+
+/* Movimento bem sutil do clipe (±4px, ±0.8°) entre as 6 páginas do caderno */
+.sheet-stack[data-sheet="ficha"]    { --clip-x: 78px; --clip-rot: -2.2deg; }
+.sheet-stack[data-sheet="diario"]   { --clip-x: 82px; --clip-rot: -1.4deg; }
+.sheet-stack[data-sheet="capitulo"] { --clip-x: 76px; --clip-rot: -2.6deg; }
+.sheet-stack[data-sheet="grimorio"] { --clip-x: 81px; --clip-rot: -1.7deg; }
+.sheet-stack[data-sheet="guilda"]   { --clip-x: 75px; --clip-rot: -2.8deg; }
+.sheet-stack[data-sheet="notas"]    { --clip-x: 79px; --clip-rot: -1.5deg; }
+
+.paperclip-back,
+.paperclip-front {
+  position: absolute;
+  top: -22px;
+  left: var(--clip-x, 78px);
+  width: 34px;
+  height: 92px;
+  transform: rotate(var(--clip-rot, -2deg));
+  transform-origin: 50% 24%;
+  transition: left 0.4s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.paperclip-back {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.paperclip-front {
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(1px 3px 2px rgba(24, 15, 6, 0.36));
+}
+
+.paperclip-front:hover {
+  transform: rotate(calc(var(--clip-rot, -2deg) + 2.2deg)) translateY(-1px);
+}
+
+.sheet-stack.is-clip-wiggle .paperclip-back,
+.sheet-stack.is-clip-wiggle .paperclip-front {
+  animation: clipWiggle 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.paperclip-back svg,
+.paperclip-front svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes clipWiggle {
+  0%   { transform: rotate(var(--clip-rot, -2deg)); }
+  25%  { transform: rotate(calc(var(--clip-rot, -2deg) + 6deg)) translateY(-2px); }
+  55%  { transform: rotate(calc(var(--clip-rot, -2deg) - 3.5deg)); }
+  80%  { transform: rotate(calc(var(--clip-rot, -2deg) + 1.5deg)); }
+  100% { transform: rotate(var(--clip-rot, -2deg)); }
+}
+
+[data-clip="off"] .paperclip-back,
+[data-clip="off"] .paperclip-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .paperclip-back,
+  .paperclip-front {
+    display: none;
+  }
+}

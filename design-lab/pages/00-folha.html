@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 00 — Folha Oficial (Desgastes + Orelha + Lápis)</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/textures.css">
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../components/sheet.css">
+  <link rel="stylesheet" href="../components/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks.css">
+  <style>
+    .lab-bar {
+      display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+      padding: 0.7rem 1rem; background: rgba(16, 11, 8, 0.9);
+      border-bottom: 1px solid rgba(255, 236, 200, 0.14); color: #efe4ce; font-size: 0.82rem;
+    }
+    .lab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; }
+    .lab-label { opacity: 0.7; margin-right: 0.25rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.7rem; }
+    .lab-btn {
+      min-height: 30px; padding: 0.25rem 0.7rem; border-radius: 999px;
+      border: 1px solid rgba(255, 236, 200, 0.26); background: transparent;
+      color: #efe4ce; font: 500 0.78rem/1 inherit; cursor: pointer;
+    }
+    .lab-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .lab-btn[aria-pressed="true"] { background: #e4ca82; border-color: #e4ca82; color: #1f1a14; }
+    .lab-sep { width: 1px; height: 18px; background: rgba(255, 236, 200, 0.18); margin: 0 0.25rem; }
+
+    .ruled-sample {
+      margin: 0; font-size: 0.95rem; line-height: var(--line-step);
+      color: var(--ink-muted); transform: translateY(4px);
+    }
+    .ruled-sample strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="coffee-stain" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="4" seed="19" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.9"/>
+      </filter>
+      <filter id="coffee-spill" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="4" seed="27" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="1.4"/>
+      </filter>
+      <filter id="crease-organic" x="-5%" y="-40%" width="110%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.14" numOctaves="3" seed="8" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.6"/>
+      </filter>
+
+      <!-- Filtros do queimado LATERAL sutil (orgânico, sem quinas duras) -->
+      <filter id="scorch-halo" x="-35%" y="-15%" width="170%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.028 0.018" numOctaves="4" seed="41" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="8.5"/>
+      </filter>
+      <filter id="scorch-mid" x="-30%" y="-12%" width="160%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.055 0.035" numOctaves="4" seed="31" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="3.2"/>
+      </filter>
+      <filter id="scorch-edge" x="-25%" y="-10%" width="150%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.11 0.06" numOctaves="3" seed="17" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="1.1"/>
+      </filter>
+
+      <filter id="dogear-cast" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="2.6"/>
+      </filter>
+
+      <linearGradient id="clip-metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#dfe4e8"/>
+        <stop offset="35%" stop-color="#8b9298"/>
+        <stop offset="68%" stop-color="#c8cfd4"/>
+        <stop offset="100%" stop-color="#596066"/>
+      </linearGradient>
+
+      <linearGradient id="crease-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#5a3c18" stop-opacity="0.34"/>
+        <stop offset="22%" stop-color="#5a3c18" stop-opacity="0.16"/>
+        <stop offset="50%" stop-color="#5a3c18" stop-opacity="0.22"/>
+        <stop offset="78%" stop-color="#5a3c18" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#5a3c18" stop-opacity="0.32"/>
+      </linearGradient>
+
+      <!-- Verso fosco do papel dobrado (sem brilho plástico) -->
+      <linearGradient id="dogear-matte" x1="0.52" y1="0.52" x2="0.06" y2="0.06">
+        <stop offset="0%" stop-color="#c8b082"/>
+        <stop offset="22%" stop-color="#e7d6af"/>
+        <stop offset="62%" stop-color="#efe2be"/>
+        <stop offset="100%" stop-color="#d8c398"/>
+      </linearGradient>
+
+      <!-- Símbolo único de anel de copo (mesmo diâmetro físico em TODAS as folhas) -->
+      <symbol id="mug-ring" viewBox="0 0 200 200">
+        <g filter="url(#coffee-stain)" fill="none">
+          <circle cx="100" cy="100" r="76" stroke="#6e3f19" stroke-width="6.2" stroke-linecap="round" stroke-opacity="0.58" stroke-dasharray="165 24 120 14 85 28"/>
+          <circle cx="102" cy="98" r="72" stroke="#8b5526" stroke-width="3" stroke-linecap="round" stroke-opacity="0.4" stroke-dasharray="95 30 140 20"/>
+          <circle cx="100" cy="100" r="74" fill="#8b5526" fill-opacity="0.065"/>
+          <circle cx="164" cy="158" r="4.6" fill="#6e3f19" fill-opacity="0.38"/>
+          <circle cx="173" cy="148" r="2.2" fill="#6e3f19" fill-opacity="0.42"/>
+        </g>
+      </symbol>
+
+      <!-- Símbolo de queimado LATERAL sutil (rente à borda direita, sem triângulo duro) -->
+      <symbol id="side-scorch" viewBox="0 0 90 230">
+        <!-- 1. Halo amplo tostado suave -->
+        <ellipse cx="92" cy="115" rx="56" ry="96" fill="#a86220" fill-opacity="0.22" filter="url(#scorch-halo)"/>
+        <!-- 2. Zona intermediária caramelizada irregular -->
+        <path d="M96 34 C76 48 64 78 62 114 C60 148 72 180 96 198 Z"
+              fill="#6f360c" fill-opacity="0.32" filter="url(#scorch-mid)"/>
+        <!-- 3. Borda bem rente escurecida (4~10px) -->
+        <path d="M96 58 C84 72 80 94 79 116 C78 138 83 160 96 174 Z"
+              fill="#2c1305" fill-opacity="0.48" filter="url(#scorch-edge)"/>
+      </symbol>
+
+      <!-- 3 variações de rasgados fibrosos sutis na borda -->
+      <symbol id="edge-rip-slit" viewBox="0 0 36 18">
+        <path d="M0 7.4 L10 9.6 L19 7.8 L29 10.2 L19 10.7 L10 11.8 L0 12.2 Z" fill="#2b1e10" fill-opacity="0.34"/>
+        <path d="M0 7.3 L10 9.5 L19 7.7 L29 10.1" stroke="#faf2de" stroke-width="0.9" stroke-opacity="0.72" fill="none"/>
+        <path d="M0 12.2 L10 11.8 L19 10.7 L29 10.2" stroke="#8a6c3e" stroke-width="0.75" stroke-opacity="0.58" fill="none"/>
+      </symbol>
+
+      <symbol id="edge-rip-short" viewBox="0 0 24 14">
+        <path d="M0 5.2 L7 6.8 L16 6.2 L9 8.2 L0 9.1 Z" fill="#2b1e10" fill-opacity="0.32"/>
+        <path d="M0 5.1 L7 6.7 L16 6.1" stroke="#faf2de" stroke-width="0.85" stroke-opacity="0.7" fill="none"/>
+        <path d="M0 9.1 L9 8.2 L16 6.2" stroke="#8a6c3e" stroke-width="0.7" stroke-opacity="0.55" fill="none"/>
+      </symbol>
+
+      <symbol id="edge-rip-double" viewBox="0 0 28 26">
+        <path d="M0 4.5 L9 6.2 L19 5.3 L10 7.4 L0 8.0 Z" fill="#2b1e10" fill-opacity="0.32"/>
+        <path d="M0 4.4 L9 6.1 L19 5.2" stroke="#faf2de" stroke-width="0.8" stroke-opacity="0.68" fill="none"/>
+        <path d="M0 16.4 L7 18.0 L13 17.4 L7 19.3 L0 19.9 Z" fill="#2b1e10" fill-opacity="0.28"/>
+        <path d="M0 16.3 L7 17.9 L13 17.3" stroke="#faf2de" stroke-width="0.75" stroke-opacity="0.65" fill="none"/>
+      </symbol>
+
+      <symbol id="edge-rip-vert" viewBox="0 0 18 28">
+        <path d="M7.5 0 L9.4 10 L7.9 18 L10.1 25 L10.7 18 L11.7 10 L12.1 0 Z" fill="#2b1e10" fill-opacity="0.33"/>
+        <path d="M7.4 0 L9.3 10 L7.8 18 L10.0 25" stroke="#faf2de" stroke-width="0.85" stroke-opacity="0.72" fill="none"/>
+        <path d="M12.1 0 L11.7 10 L10.7 18 L10.1 25" stroke="#8a6c3e" stroke-width="0.7" stroke-opacity="0.55" fill="none"/>
+      </symbol>
+
+      <!-- Foxing (manchinhas sutis de envelhecimento do papel) -->
+      <symbol id="foxing-cluster" viewBox="0 0 150 240">
+        <g filter="url(#coffee-stain)" fill="#8c5b24">
+          <circle cx="118" cy="34" r="3.4" fill-opacity="0.32"/>
+          <circle cx="128" cy="48" r="1.8" fill-opacity="0.38"/>
+          <circle cx="104" cy="64" r="5.2" fill-opacity="0.18"/>
+          <circle cx="132" cy="96" r="2.6" fill-opacity="0.3"/>
+          <circle cx="116" cy="128" r="7.5" fill-opacity="0.14"/>
+          <circle cx="126" cy="144" r="2.1" fill-opacity="0.34"/>
+          <circle cx="96" cy="172" r="4.0" fill-opacity="0.2"/>
+          <circle cx="122" cy="198" r="2.8" fill-opacity="0.28"/>
+          <circle cx="136" cy="212" r="1.6" fill-opacity="0.35"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Controles do laboratório -->
+  <div class="lab-bar" role="region" aria-label="Controles do laboratório de folhas">
+    <div class="lab-row">
+      <span class="lab-label">6 Folhas</span>
+      <button class="lab-btn" type="button" data-preset="ficha" aria-pressed="true">1. Ficha</button>
+      <button class="lab-btn" type="button" data-preset="diario" aria-pressed="false">2. Diário</button>
+      <button class="lab-btn" type="button" data-preset="capitulo" aria-pressed="false">3. Capítulo</button>
+      <button class="lab-btn" type="button" data-preset="grimorio" aria-pressed="false">4. Grimório</button>
+      <button class="lab-btn" type="button" data-preset="guilda" aria-pressed="false">5. Guilda</button>
+      <button class="lab-btn" type="button" data-preset="notas" aria-pressed="false">6. Notas</button>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <span class="lab-label">Desenho (perfect-freehand)</span>
+      <button class="lab-btn" type="button" id="tool-pencil" aria-pressed="false">✏️ Lápis</button>
+      <button class="lab-btn" type="button" id="tool-eraser" aria-pressed="false">Borracha</button>
+      <button class="lab-btn" type="button" id="tool-undo" disabled>Desfazer</button>
+      <button class="lab-btn" type="button" id="tool-clear" disabled>Limpar</button>
+    </div>
+    <div class="lab-row">
+      <span class="lab-label">Camadas</span>
+      <button class="lab-btn" type="button" data-toggle="desk" aria-pressed="true">Mesa escura</button>
+      <button class="lab-btn" type="button" data-toggle="coffee" aria-pressed="true">Café</button>
+      <button class="lab-btn" type="button" data-toggle="crease" aria-pressed="true">Dobra</button>
+      <button class="lab-btn" type="button" data-toggle="crumple" aria-pressed="true">Amassado</button>
+      <button class="lab-btn" type="button" data-toggle="extras" aria-pressed="true">Rasgos / Queimado / Desgastes</button>
+      <button class="lab-btn" type="button" data-toggle="clip" aria-pressed="true">Clipe</button>
+      <button class="lab-btn" type="button" data-toggle="margin" aria-pressed="true">Linha de margem</button>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" type="button" id="toggle-sfx" aria-pressed="true">🔊 Sons</button>
+    </div>
+  </div>
+
+  <div class="desk-stage">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <nav class="bookmarks" aria-label="Páginas do caderno">
+        <ul class="bookmarks__list">
+          <li class="bm-wrap is-active" data-depth="deep"><button class="bm bm--postit-amarelo" type="button" data-bm="ficha" data-preset="ficha" aria-current="page"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Ficha</span><span class="bm__sub">Perfil</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="mid"><span class="bm-tape bm-tape--vert" aria-hidden="true"></span><button class="bm bm--fita-bordo" type="button" data-bm="diario" data-preset="diario"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Diário</span><span class="bm__sub">Projetos</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="deep"><span class="bm-tape bm-tape--horiz" aria-hidden="true"></span><button class="bm bm--fita-musgo" type="button" data-bm="grimorio" data-preset="grimorio"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Grimório</span><span class="bm__sub">Certificados</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="out"><button class="bm bm--postit-kraft" type="button" data-bm="guilda" data-preset="guilda"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Guilda</span><span class="bm__sub">Contato</span></span></span></button></li>
+        </ul>
+      </nav>
+
+      <!-- Clipe camada de trás (sempre presente) -->
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <!-- Clipe camada da frente (clicável: dá um leve balanço metálico) -->
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe de papel" title="Clique para mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M26.2 26 V68 M11.8 30 V68 M21.4 30 V60" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" opacity="0.55"/>
+          </svg>
+        </button>
+
+        <!-- Fitas adesivas velhas (coladas sobre rasgos reais e dobradas rente à borda da folha) -->
+        <div class="sheet-tapes" aria-hidden="true">
+          <div class="wear-tape wear-tape--left-fix sheet-layer" data-for="diario notas"></div>
+          <div class="wear-tape wear-tape--right-fix sheet-layer" data-for="notas"></div>
+          <div class="wear-tape wear-tape--top-fix sheet-layer" data-for="grimorio"></div>
+        </div>
+
+        <!-- Rasgos fibrosos variados nas 4 bordas (mais quantidade, bem sutis) -->
+        <div class="wear-rip wear-rip--left-1 sheet-layer is-on" data-for="ficha capitulo guilda" aria-hidden="true"><svg><use href="#edge-rip-short"/></svg></div>
+        <div class="wear-rip wear-rip--left-2 sheet-layer" data-for="diario grimorio notas" aria-hidden="true"><svg><use href="#edge-rip-slit"/></svg></div>
+        <div class="wear-rip wear-rip--left-3 sheet-layer is-on" data-for="ficha diario notas" aria-hidden="true"><svg><use href="#edge-rip-double"/></svg></div>
+        <div class="wear-rip wear-rip--left-4 sheet-layer is-on" data-for="ficha grimorio guilda" aria-hidden="true"><svg><use href="#edge-rip-slit"/></svg></div>
+        <div class="wear-rip wear-rip--left-5 sheet-layer" data-for="capitulo notas" aria-hidden="true"><svg><use href="#edge-rip-short"/></svg></div>
+
+        <div class="wear-rip wear-rip--right-1 sheet-layer" data-for="diario guilda notas" aria-hidden="true"><svg><use href="#edge-rip-slit"/></svg></div>
+        <div class="wear-rip wear-rip--right-2 sheet-layer is-on" data-for="ficha grimorio capitulo" aria-hidden="true"><svg><use href="#edge-rip-double"/></svg></div>
+        <div class="wear-rip wear-rip--right-3 sheet-layer is-on" data-for="ficha capitulo notas" aria-hidden="true"><svg><use href="#edge-rip-slit"/></svg></div>
+        <div class="wear-rip wear-rip--right-4 sheet-layer" data-for="diario grimorio guilda" aria-hidden="true"><svg><use href="#edge-rip-short"/></svg></div>
+
+        <div class="wear-rip wear-rip--top-1 sheet-layer" data-for="guilda capitulo notas" aria-hidden="true"><svg><use href="#edge-rip-vert"/></svg></div>
+        <div class="wear-rip wear-rip--top-2 sheet-layer is-on" data-for="ficha diario grimorio" aria-hidden="true"><svg><use href="#edge-rip-vert"/></svg></div>
+        <div class="wear-rip wear-rip--bottom-1 sheet-layer" data-for="diario capitulo guilda" aria-hidden="true"><svg><use href="#edge-rip-vert"/></svg></div>
+        <div class="wear-rip wear-rip--bottom-2 sheet-layer is-on" data-for="ficha grimorio notas" aria-hidden="true"><svg><use href="#edge-rip-vert"/></svg></div>
+
+        <!-- Camada física do papel (sombra isolada para o canvas não recompor filtros SVG) -->
+        <div class="paper-sheet__shadow" aria-hidden="true">
+        <div class="paper-sheet__bg">
+          <div class="sheet-margin-line"></div>
+          <div class="sheet-crumple"></div>
+          <div class="sheet-crease">
+            <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+              <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+              <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Anéis de copo (TODOS exatamente do mesmo tamanho --mug-size = 184px) -->
+          <div class="stain-coffee stain-coffee--ring-tr sheet-layer is-on" data-for="ficha grimorio"><svg><use href="#mug-ring"/></svg></div>
+          <div class="stain-coffee stain-coffee--ring-bl sheet-layer" data-for="capitulo guilda"><svg><use href="#mug-ring"/></svg></div>
+          <div class="stain-coffee stain-coffee--ring-br sheet-layer" data-for="notas"><svg><use href="#mug-ring"/></svg></div>
+          <div class="stain-coffee stain-coffee--ring-br-2 sheet-layer" data-for="notas"><svg><use href="#mug-ring"/></svg></div>
+          <div class="stain-coffee stain-coffee--ring-ml sheet-layer" data-for="diario grimorio"><svg><use href="#mug-ring"/></svg></div>
+
+          <!-- Gotas, borrados e manchas de café -->
+          <div class="stain-coffee stain-coffee--drops-tl sheet-layer is-on" data-for="ficha guilda notas">
+            <svg viewBox="0 0 160 150" fill="none" filter="url(#coffee-stain)">
+              <path d="M26 52 C22 36 42 26 56 34 C68 42 66 64 50 68 C36 72 28 62 26 52 Z" fill="#7c471d" fill-opacity="0.28" stroke="#5e3210" stroke-width="2.2" stroke-opacity="0.48"/>
+              <circle cx="82" cy="34" r="8" fill="#7c471d" fill-opacity="0.26" stroke="#5e3210" stroke-width="1.5" stroke-opacity="0.42"/>
+              <circle cx="72" cy="78" r="4.5" fill="#6e3f19" fill-opacity="0.38"/>
+              <circle cx="104" cy="52" r="3" fill="#6e3f19" fill-opacity="0.42"/>
+              <circle cx="44" cy="92" r="2.5" fill="#6e3f19" fill-opacity="0.36"/>
+            </svg>
+          </div>
+
+          <div class="stain-coffee stain-coffee--drops-br sheet-layer is-on" data-for="ficha diario capitulo">
+            <svg viewBox="0 0 160 150" fill="none" filter="url(#coffee-stain)">
+              <path d="M36 62 C34 48 52 40 62 48 C72 56 68 74 54 76 C42 78 38 70 36 62 Z" fill="#7c471d" fill-opacity="0.22" stroke="#5e3210" stroke-width="1.8" stroke-opacity="0.4"/>
+              <circle cx="88" cy="48" r="6" fill="#7c471d" fill-opacity="0.24"/>
+              <circle cx="78" cy="86" r="3.4" fill="#6e3f19" fill-opacity="0.36"/>
+              <circle cx="52" cy="98" r="2.2" fill="#6e3f19" fill-opacity="0.34"/>
+            </svg>
+          </div>
+
+          <div class="stain-coffee stain-coffee--splatter-mr sheet-layer" data-for="capitulo diario grimorio">
+            <svg viewBox="0 0 180 200" fill="none" filter="url(#coffee-stain)">
+              <path d="M96 76 C114 64 142 74 146 96 C150 116 130 136 108 130 C88 124 82 88 96 76 Z" fill="#7c471d" fill-opacity="0.24" stroke="#5e3210" stroke-width="2.4" stroke-opacity="0.46"/>
+              <circle cx="82" cy="58" r="6" fill="#7c471d" fill-opacity="0.3" stroke="#5e3210" stroke-width="1.2" stroke-opacity="0.4"/>
+              <circle cx="132" cy="154" r="9" fill="#7c471d" fill-opacity="0.22" stroke="#5e3210" stroke-width="1.6" stroke-opacity="0.42"/>
+              <circle cx="110" cy="166" r="3.2" fill="#6e3f19" fill-opacity="0.38"/>
+              <circle cx="70" cy="118" r="2.4" fill="#6e3f19" fill-opacity="0.35"/>
+            </svg>
+          </div>
+
+          <div class="stain-coffee stain-coffee--splatter-bc sheet-layer is-on" data-for="ficha diario guilda">
+            <svg viewBox="0 0 165 120" fill="none" filter="url(#coffee-stain)">
+              <circle cx="52" cy="64" r="11" fill="#7c471d" fill-opacity="0.22" stroke="#5e3210" stroke-width="1.8" stroke-opacity="0.42"/>
+              <circle cx="86" cy="54" r="5" fill="#6e3f19" fill-opacity="0.36"/>
+              <circle cx="102" cy="74" r="3" fill="#6e3f19" fill-opacity="0.4"/>
+              <circle cx="70" cy="82" r="2.5" fill="#6e3f19" fill-opacity="0.34"/>
+            </svg>
+          </div>
+
+          <div class="stain-coffee stain-coffee--spill-bl sheet-layer" data-for="diario notas">
+            <svg viewBox="0 0 245 215" fill="none" filter="url(#coffee-spill)">
+              <path d="M-10 225 C12 162 46 130 98 136 C140 140 172 158 188 190 C196 204 190 225 166 228 Z" fill="#7c471d" fill-opacity="0.4"/>
+              <path d="M-10 225 C16 160 48 128 100 134 C142 139 174 158 190 192" stroke="#5e3210" stroke-width="4" stroke-opacity="0.5"/>
+              <circle cx="172" cy="128" r="7" fill="#6e3f19" fill-opacity="0.38"/>
+              <circle cx="190" cy="144" r="3.5" fill="#6e3f19" fill-opacity="0.42"/>
+            </svg>
+          </div>
+
+          <div class="stain-coffee stain-coffee--spill-tr sheet-layer" data-for="grimorio guilda">
+            <svg viewBox="0 0 195 130" fill="none" filter="url(#coffee-spill)">
+              <path d="M26 -10 C42 28 74 44 114 38 C144 34 166 16 176 -10 Z" fill="#7c471d" fill-opacity="0.28"/>
+              <path d="M26 -10 C44 26 76 42 114 36 C144 32 166 14 176 -10" stroke="#5e3210" stroke-width="2.6" stroke-opacity="0.42"/>
+            </svg>
+          </div>
+
+          <!-- Queimado LATERAL sutil (sem pontas bugadas nos cantos) -->
+          <div class="wear-scorch wear-scorch--mr sheet-layer" data-for="guilda capitulo"><svg><use href="#side-scorch"/></svg></div>
+          <div class="wear-scorch wear-scorch--ml sheet-layer" data-for="notas"><svg><use href="#side-scorch"/></svg></div>
+          <div class="wear-scorch wear-scorch--br-side sheet-layer" data-for="notas grimorio"><svg><use href="#side-scorch"/></svg></div>
+
+          <!-- Manchas antigas de água / umidade -->
+          <div class="wear-water wear-water--br sheet-layer" data-for="grimorio diario guilda">
+            <svg viewBox="0 0 210 170" fill="none" filter="url(#coffee-spill)">
+              <path d="M48 38 C82 18 144 24 166 56 C188 88 164 136 120 144 C76 152 34 128 28 92 C24 64 32 48 48 38 Z"
+                    fill="#d2bc90" fill-opacity="0.22" stroke="#8f6e40" stroke-width="2" stroke-opacity="0.38"/>
+            </svg>
+          </div>
+          <div class="wear-water wear-water--ml sheet-layer is-on" data-for="ficha notas capitulo">
+            <svg viewBox="0 0 210 170" fill="none" filter="url(#coffee-spill)">
+              <path d="M48 38 C82 18 144 24 166 56 C188 88 164 136 120 144 C76 152 34 128 28 92 C24 64 32 48 48 38 Z"
+                    fill="#d2bc90" fill-opacity="0.22" stroke="#8f6e40" stroke-width="2" stroke-opacity="0.36"/>
+            </svg>
+          </div>
+          <div class="wear-water wear-water--tl sheet-layer" data-for="diario grimorio">
+            <svg viewBox="0 0 210 170" fill="none" filter="url(#coffee-spill)">
+              <path d="M48 38 C82 18 144 24 166 56 C188 88 164 136 120 144 C76 152 34 128 28 92 C24 64 32 48 48 38 Z"
+                    fill="#d2bc90" fill-opacity="0.2" stroke="#8f6e40" stroke-width="1.8" stroke-opacity="0.34"/>
+            </svg>
+          </div>
+
+          <!-- Pingos e borrões de tinta de caneta -->
+          <div class="wear-inkblot wear-inkblot--ml sheet-layer is-on" data-for="ficha diario">
+            <svg viewBox="0 0 80 80" fill="none" filter="url(#coffee-stain)">
+              <path d="M26 38 C24 28 36 22 44 28 C50 32 48 46 38 48 C30 50 28 44 26 38 Z" fill="#232933" fill-opacity="0.58"/>
+              <circle cx="54" cy="24" r="2.8" fill="#232933" fill-opacity="0.52"/>
+              <circle cx="22" cy="52" r="2" fill="#232933" fill-opacity="0.48"/>
+            </svg>
+          </div>
+          <div class="wear-inkblot wear-inkblot--tr sheet-layer" data-for="guilda capitulo">
+            <svg viewBox="0 0 80 80" fill="none" filter="url(#coffee-stain)">
+              <path d="M26 38 C24 28 36 22 44 28 C50 32 48 46 38 48 C30 50 28 44 26 38 Z" fill="#232933" fill-opacity="0.52"/>
+              <circle cx="56" cy="46" r="2.4" fill="#232933" fill-opacity="0.48"/>
+            </svg>
+          </div>
+          <div class="wear-inkblot wear-inkblot--bl sheet-layer" data-for="grimorio notas">
+            <svg viewBox="0 0 80 80" fill="none" filter="url(#coffee-stain)">
+              <path d="M26 38 C24 28 36 22 44 28 C50 32 48 46 38 48 C30 50 28 44 26 38 Z" fill="#232933" fill-opacity="0.5"/>
+              <circle cx="52" cy="28" r="2.2" fill="#232933" fill-opacity="0.45"/>
+            </svg>
+          </div>
+          <div class="wear-inkblot wear-inkblot--br sheet-layer is-on" data-for="ficha capitulo guilda">
+            <svg viewBox="0 0 80 80" fill="none" filter="url(#coffee-stain)">
+              <circle cx="42" cy="40" r="5.5" fill="#232933" fill-opacity="0.48"/>
+              <circle cx="54" cy="34" r="2" fill="#232933" fill-opacity="0.44"/>
+              <circle cx="32" cy="50" r="1.8" fill="#232933" fill-opacity="0.42"/>
+            </svg>
+          </div>
+
+          <!-- Foxing (manchas de tempo) e marcas suaves de dedo nas bordas -->
+          <div class="wear-foxing wear-foxing--1 sheet-layer is-on" data-for="ficha capitulo grimorio guilda notas"><svg><use href="#foxing-cluster"/></svg></div>
+          <div class="wear-foxing wear-foxing--2 sheet-layer" data-for="diario grimorio guilda notas"><svg><use href="#foxing-cluster"/></svg></div>
+          <div class="wear-thumb wear-thumb--mr sheet-layer is-on" data-for="ficha diario capitulo guilda"></div>
+          <div class="wear-thumb wear-thumb--bl sheet-layer" data-for="diario grimorio notas"></div>
+        </div>
+        </div>
+
+        <!-- Camada de desenho a lápis (2 canvases empilhados: committed + live em 60fps sem lag) -->
+        <div class="paper-sheet__canvas-slot">
+          <canvas class="pencil-canvas pencil-canvas--committed" id="pencil-committed" aria-hidden="true"></canvas>
+          <canvas class="pencil-canvas" id="pencil-live" aria-label="Área de desenho a lápis sobre a folha"></canvas>
+        </div>
+
+        <!-- Orelha dobrada REALISTA (corte e dobra sincronizados, verso fosco do papel, sombra projetada) -->
+        <button class="corner-dogear sheet-layer is-on" id="dogear-btn" data-for="ficha capitulo grimorio guilda" type="button" aria-label="Canto dobrado da folha" title="Passe o mouse ou clique na orelha dobrada">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <!-- Sombra macia projetada pela ponta dobrada sobre a folha -->
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z"
+                  fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <!-- Aba dobrada (hipotenusa reta 0,60 -> 60,0 encostada exatamente no corte) -->
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z"
+                  fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <!-- Vinco sutil ao longo da dobra -->
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content">
+          <p class="ruled-sample"><strong id="sheet-name">1. Ficha · Anel de copo padronizado + manchas, rasgos e desgastes</strong></p>
+          <p class="ruled-sample" id="sheet-desc">Clique em "✏️ Lápis" na barra acima para desenhar direto na folha com o mouse. Teste também o clipe e a orelha dobrada.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../vendor/perfect-freehand.js"></script>
+  <script src="../components/paper-sfx.js"></script>
+  <script src="../components/pencil-canvas.js"></script>
+  <script>
+    const root = document.documentElement;
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const nameEl = document.getElementById('sheet-name');
+    const descEl = document.getElementById('sheet-desc');
+    const clipBtn = document.getElementById('clip-btn');
+    const dogearBtn = document.getElementById('dogear-btn');
+
+    const btnPencil = document.getElementById('tool-pencil');
+    const btnEraser = document.getElementById('tool-eraser');
+    const btnUndo = document.getElementById('tool-undo');
+    const btnClear = document.getElementById('tool-clear');
+    const btnSfx = document.getElementById('toggle-sfx');
+
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    if (btnSfx && sfx) {
+      btnSfx.addEventListener('click', () => {
+        const next = !sfx.isEnabled();
+        sfx.setEnabled(next);
+        btnSfx.setAttribute('aria-pressed', String(next));
+        btnSfx.textContent = next ? '🔊 Sons' : '🔇 Sem som';
+      });
+    }
+
+    const pencilApi = window.initPencilCanvas({
+      sheetEl: sheet,
+      committedCanvas: document.getElementById('pencil-committed'),
+      liveCanvas: document.getElementById('pencil-live'),
+      sfx,
+      onStateChange({ tool, canUndo, canClear }) {
+        btnPencil.setAttribute('aria-pressed', String(tool === 'pencil'));
+        btnEraser.setAttribute('aria-pressed', String(tool === 'eraser'));
+        btnUndo.disabled = !canUndo;
+        btnClear.disabled = !canClear;
+      }
+    });
+
+    btnPencil.addEventListener('click', () => {
+      if (!pencilApi) return;
+      pencilApi.setTool(pencilApi.getTool() === 'pencil' ? 'off' : 'pencil');
+    });
+    btnEraser.addEventListener('click', () => {
+      if (!pencilApi) return;
+      pencilApi.setTool(pencilApi.getTool() === 'eraser' ? 'off' : 'eraser');
+    });
+    btnUndo.addEventListener('click', () => pencilApi && pencilApi.undo());
+    btnClear.addEventListener('click', () => pencilApi && pencilApi.clear());
+
+    const presets = {
+      ficha: {
+        dogear: true, bm: 'ficha',
+        name: '1. Ficha · Anel de copo + gotas + umidade + tinta + rasgos + foxing',
+        desc: 'Clique em "✏️ Lápis" acima para rabiscar na folha (cada página guarda seus próprios desenhos).'
+      },
+      diario: {
+        dogear: false, bm: 'diario',
+        name: '2. Diário · Café na borda + anel lateral + fita velha + umidade + rasgos',
+        desc: 'Mesma base amassada, dobra central e clipe suave.'
+      },
+      capitulo: {
+        dogear: true, bm: 'diario',
+        name: '3. Capítulo · Anel embaixo + borrado + queimado lateral sutil + umidade + rasgos',
+        desc: 'Queimado movido para a borda lateral, bem mais orgânico e sem pontas bugadas.'
+      },
+      grimorio: {
+        dogear: true, bm: 'grimorio',
+        name: '4. Grimório · Anel de copo + café no topo + queimado lateral baixo + fita + umidade',
+        desc: 'Orelha dobrada alinhada ao corte, com verso fosco de papel e sombra macia.'
+      },
+      guilda: {
+        dogear: true, bm: 'guilda',
+        name: '5. Guilda · Anel embaixo + café no topo + queimado lateral + tinta + rasgos',
+        desc: 'Desgastes distribuídos nas bordas preservando contraste total no centro.'
+      },
+      notas: {
+        dogear: false, bm: 'ficha',
+        name: '6. Notas · Anéis duplos + café na borda + 2 queimados laterais + fita + rasgos',
+        desc: 'Folha mais vivida do caderno para anotações extras.'
+      }
+    };
+
+    function selectPreset(key, withSound) {
+      const cfg = presets[key];
+      if (!cfg) return;
+      const changed = stack.dataset.sheet !== key;
+      stack.dataset.sheet = key;
+      sheet.classList.toggle('paper-sheet--dogear', cfg.dogear);
+      nameEl.textContent = cfg.name;
+      descEl.textContent = cfg.desc;
+
+      document.querySelectorAll('.sheet-layer').forEach(el => {
+        const list = (el.dataset.for || '').split(' ');
+        el.classList.toggle('is-on', list.includes(key));
+      });
+      document.querySelectorAll('[data-preset].lab-btn').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.preset === key))
+      );
+      document.querySelectorAll('[data-bm]').forEach(b => {
+        const active = b.dataset.bm === cfg.bm;
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+        if (b.parentElement) b.parentElement.classList.toggle('is-active', active);
+      });
+      if (pencilApi) pencilApi.setSheet(key);
+      if (withSound && changed && sfx) sfx.pageTurn();
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(btn =>
+      btn.addEventListener('click', () => selectPreset(btn.dataset.preset, true))
+    );
+
+    // Micro-interação 1: clique no clipe dá um leve balanço metálico + som sutil
+    clipBtn.addEventListener('click', () => {
+      stack.classList.remove('is-clip-wiggle');
+      void stack.offsetWidth;
+      stack.classList.add('is-clip-wiggle');
+      if (sfx) sfx.clip();
+    });
+
+    // Micro-interação 2: hover e clique na orelha dobrada + som de papel
+    dogearBtn.addEventListener('mouseenter', () => {
+      sheet.classList.add('is-dogear-hover');
+      if (sfx) sfx.dogearHover();
+    });
+    dogearBtn.addEventListener('mouseleave', () => sheet.classList.remove('is-dogear-hover'));
+    dogearBtn.addEventListener('focus', () => sheet.classList.add('is-dogear-hover'));
+    dogearBtn.addEventListener('blur', () => sheet.classList.remove('is-dogear-hover'));
+    dogearBtn.addEventListener('click', () => {
+      dogearBtn.classList.remove('is-flick');
+      void dogearBtn.offsetWidth;
+      dogearBtn.classList.add('is-flick');
+      if (sfx) sfx.dogearFlick();
+    });
+
+    document.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.toggle;
+        if (key === 'desk') {
+          const isDark = root.dataset.desk === 'escura';
+          root.dataset.desk = isDark ? 'clara' : 'escura';
+          btn.setAttribute('aria-pressed', String(!isDark));
+          btn.textContent = isDark ? 'Mesa clara' : 'Mesa escura';
+          return;
+        }
+        const on = root.dataset[key] === 'on';
+        root.dataset[key] = on ? 'off' : 'on';
+        btn.setAttribute('aria-pressed', String(!on));
+      });
+    });
+  </script>
+</body>
+</html>

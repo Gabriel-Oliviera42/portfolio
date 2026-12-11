@@ -1,0 +1,103 @@
+/* Componente: Folha oficial uniforme (Caderno Pautado + Amassado + Dobra + Clipe suave) */
+
+.sheet-stack {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: var(--sheet-max-w);
+  justify-self: center;
+}
+
+/* Folhas soltas atrás */
+.back-sheet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 2px;
+  border: 1px solid var(--paper-border);
+  transition: transform 0.35s ease;
+}
+.back-sheet--1 {
+  background: var(--tex-paper-grain), var(--paper-back-1);
+  transform: rotate(-0.85deg) translate(-6px, 6px);
+  box-shadow: 0 2px 6px var(--shadow-contact), 0 14px 28px -8px var(--shadow-lift);
+}
+.back-sheet--2 {
+  background: var(--tex-paper-grain), var(--paper-back-2);
+  transform: rotate(0.7deg) translate(6px, 10px);
+  box-shadow: 0 4px 10px var(--shadow-contact), 0 20px 36px -10px var(--shadow-ambient);
+}
+
+/* Movimento sutil das folhas soltas atrás entre as 6 páginas (clipe em components/paperclip.css) */
+.sheet-stack[data-sheet="diario"] .back-sheet--1   { transform: rotate(-0.6deg) translate(-5px, 7px); }
+.sheet-stack[data-sheet="diario"] .back-sheet--2   { transform: rotate(0.9deg) translate(7px, 10px); }
+.sheet-stack[data-sheet="capitulo"] .back-sheet--1 { transform: rotate(-1.05deg) translate(-7px, 6px); }
+.sheet-stack[data-sheet="grimorio"] .back-sheet--1 { transform: rotate(-0.55deg) translate(-5px, 6px); }
+.sheet-stack[data-sheet="guilda"] .back-sheet--1   { transform: rotate(-1.0deg) translate(-7px, 5px); }
+.sheet-stack[data-sheet="notas"] .back-sheet--1    { transform: rotate(-1.15deg) translate(-8px, 7px); }
+
+/* Folha principal: mesmo papel, mesma dobra e mesmo desgaste em todas */
+.paper-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: var(--sheet-min-h);
+  border-radius: 2px;
+}
+
+/* Sombra isolada em volta do .paper-sheet__bg: acompanha o clip-path da orelha dobrada
+   sem forçar recomposição do filtro quando o usuário desenha no canvas de lápis */
+.paper-sheet__shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 2px 3px var(--shadow-contact))
+    drop-shadow(0 14px 20px var(--shadow-lift));
+}
+
+.paper-sheet__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid var(--paper-border);
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 56%, var(--edge-wear) 100%),
+    var(--pattern-ruled) 0 var(--sheet-pad-top),
+    var(--tex-paper-blotch),
+    var(--tex-paper-grain),
+    radial-gradient(circle at 48% 42%, var(--paper-center) 0%, var(--paper-mid) 68%, var(--paper-edge) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.72),
+    inset 0 0 32px rgba(102, 66, 22, 0.14);
+}
+
+/* Conteúdo alinhado ao baseline grid (--line-step = 32px) */
+.paper-sheet__content {
+  position: relative;
+  z-index: 2;
+  padding: var(--sheet-pad-top) var(--sheet-pad-x) calc(var(--line-step) * 2) calc(68px + 1.5rem);
+  line-height: var(--line-step);
+}
+[data-margin="off"] .paper-sheet__content {
+  padding-left: var(--sheet-pad-x);
+}
+
+.sheet-layer { display: none; }
+.sheet-layer.is-on { display: block; }
+
+@media (max-width: 860px) {
+  .sheet-stack { grid-row: 2; max-width: 100%; }
+  .back-sheet, .sheet-tapes { display: none; }
+  .paper-sheet { min-height: calc(100vh - 52px); }
+  .paper-sheet__shadow { filter: none; }
+  .paper-sheet__bg { border-radius: 0; border-left: 0; border-right: 0; clip-path: none !important; }
+  .corner-dogear { display: none !important; }
+  .paper-sheet__content { padding: var(--line-step) 1.25rem calc(var(--line-step) * 2); }
+  .sheet-margin-line { display: none !important; }
+}

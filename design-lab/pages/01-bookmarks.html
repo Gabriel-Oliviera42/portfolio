@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-view="desktop" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 01 — Marca-Páginas (Física 2 Partes + 8 Variações)</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/textures.css">
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../components/sheet.css">
+  <link rel="stylesheet" href="../components/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks.css">
+  <style>
+    .desk-stage {
+      grid-template-columns: minmax(0, var(--sheet-max-w));
+      padding-right: 176px;
+    }
+    @media (max-width: 860px) {
+      .desk-stage { padding-right: 0.5rem; }
+    }
+    [data-view="mobile"] .desk-stage {
+      padding-right: 0.65rem;
+    }
+
+    .lab-bar {
+      display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+      padding: 0.7rem 1rem; background: rgba(16, 11, 8, 0.92);
+      border-bottom: 1px solid rgba(255, 236, 200, 0.14); color: #efe4ce; font-size: 0.82rem;
+    }
+    .lab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.45rem; }
+    .lab-label { opacity: 0.7; margin-right: 0.2rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.7rem; }
+    .lab-btn {
+      min-height: 30px; padding: 0.25rem 0.75rem; border-radius: 999px;
+      border: 1px solid rgba(255, 236, 200, 0.26); background: transparent;
+      color: #efe4ce; font: 500 0.78rem/1 inherit; cursor: pointer;
+    }
+    .lab-btn[aria-pressed="true"] { background: #e4ca82; border-color: #e4ca82; color: #1f1a14; }
+    .lab-sep { width: 1px; height: 18px; background: rgba(255, 236, 200, 0.18); margin: 0 0.2rem; }
+
+    .ruled-p {
+      margin: 0; font-size: 0.95rem; line-height: var(--line-step);
+      color: var(--ink-muted); transform: translateY(4px);
+    }
+    .ruled-p strong { color: var(--ink); }
+
+    .bm-notes {
+      margin-top: var(--line-step);
+      padding: 0.85rem 1.05rem;
+      border: 1px dashed rgba(106, 82, 46, 0.34);
+      border-radius: 4px;
+      background: rgba(255, 249, 234, 0.42);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+    .bm-notes strong { color: var(--ink); }
+    .bm-notes ul { margin: 0.45rem 0 0; padding-left: 1.15rem; }
+    .bm-notes li { margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="coffee-stain" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="4" seed="19" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.9"/>
+      </filter>
+      <filter id="crease-organic" x="-5%" y="-40%" width="110%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.14" numOctaves="3" seed="8" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.6"/>
+      </filter>
+      <filter id="dogear-cast" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="2.6"/>
+      </filter>
+      <linearGradient id="clip-metal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#dfe4e8"/>
+        <stop offset="35%" stop-color="#8b9298"/>
+        <stop offset="68%" stop-color="#c8cfd4"/>
+        <stop offset="100%" stop-color="#596066"/>
+      </linearGradient>
+      <linearGradient id="crease-fade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#5a3c18" stop-opacity="0.34"/>
+        <stop offset="50%" stop-color="#5a3c18" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#5a3c18" stop-opacity="0.32"/>
+      </linearGradient>
+      <linearGradient id="dogear-matte" x1="0.52" y1="0.52" x2="0.06" y2="0.06">
+        <stop offset="0%" stop-color="#c8b082"/>
+        <stop offset="22%" stop-color="#e7d6af"/>
+        <stop offset="62%" stop-color="#efe2be"/>
+        <stop offset="100%" stop-color="#d8c398"/>
+      </linearGradient>
+      <symbol id="mug-ring" viewBox="0 0 200 200">
+        <g filter="url(#coffee-stain)" fill="none">
+          <circle cx="100" cy="100" r="76" stroke="#6e3f19" stroke-width="6.2" stroke-linecap="round" stroke-opacity="0.58" stroke-dasharray="165 24 120 14 85 28"/>
+          <circle cx="102" cy="98" r="72" stroke="#8b5526" stroke-width="3" stroke-linecap="round" stroke-opacity="0.4" stroke-dasharray="95 30 140 20"/>
+          <circle cx="100" cy="100" r="74" fill="#8b5526" fill-opacity="0.065"/>
+        </g>
+      </symbol>
+      <!-- 2 grampos metálicos reais -->
+      <symbol id="staple-pair" viewBox="0 0 14 36">
+        <g>
+          <rect x="2" y="4" width="10" height="3.4" rx="1.2" fill="#2e3338" transform="rotate(-10 7 5.7)"/>
+          <rect x="2.4" y="4.4" width="9.2" height="2.3" rx="0.9" fill="url(#clip-metal)" transform="rotate(-10 7 5.7)"/>
+          <rect x="2" y="26" width="10" height="3.4" rx="1.2" fill="#2e3338" transform="rotate(9 7 27.7)"/>
+          <rect x="2.4" y="26.4" width="9.2" height="2.3" rx="0.9" fill="url(#clip-metal)" transform="rotate(9 7 27.7)"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="lab-bar" role="region" aria-label="Controles do laboratório de marca-páginas">
+    <div class="lab-row">
+      <span class="lab-label">Conjunto</span>
+      <button class="lab-btn" type="button" id="set-4" aria-pressed="true">4 Páginas do Portfólio</button>
+      <button class="lab-btn" type="button" id="set-8" aria-pressed="false">Ver todas as 8 variações prontas</button>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" type="button" id="view-desktop" aria-pressed="true">🖥️ Desktop</button>
+      <button class="lab-btn" type="button" id="view-mobile" aria-pressed="false">📱 Celular (pilha real)</button>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" type="button" id="toggle-desk" aria-pressed="true">Mesa escura</button>
+      <button class="lab-btn" type="button" id="toggle-sfx" aria-pressed="true">🔊 Sons</button>
+    </div>
+  </div>
+
+  <div class="desk-stage">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <nav class="bookmarks" aria-label="Páginas do caderno">
+        <ul class="bookmarks__list" id="bm-list"></ul>
+      </nav>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content">
+          <p class="ruled-p"><strong id="active-label">Folha atual: Ficha · Post-it Amarelo (sem fita, cola mais escura)</strong></p>
+          <p class="ruled-p">Passe o mouse nos marcadores: a parte colada na folha (<code>.bm__stuck</code>) fica 100% congelada; só a parte solta de fora (<code>.bm__free</code>) dobra na borda.</p>
+
+          <div class="bm-notes">
+            <strong>Melhorias aplicadas:</strong>
+            <ul>
+              <li><strong>Post-its sem fita adesiva:</strong> só os 2 post-its (amarelo e kraft), com a faixa colada na folha mais escura e a parte livre mais clara.</li>
+              <li><strong>Fita larga real (vertical, horizontal e diagonal) + grampos:</strong> aplicadas só nos 6 modelos diferentões, com profundidades variadas na folha.</li>
+              <li><strong>Dobradiça física na borda:</strong> dividido em <code>.bm__stuck</code> (imóvel) + <code>.bm__free</code> (só a ponta de fora mexe).</li>
+              <li><strong>Celular corrigido:</strong> mesma pilha de páginas do PC, agora no topo da folha (ativo por cima com sua cola/fita/grampo; inativos por trás da folha da frente).</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../components/paper-sfx.js"></script>
+  <script>
+    const root = document.documentElement;
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const bmList = document.getElementById('bm-list');
+    const activeLabel = document.getElementById('active-label');
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    // 2 Post-its (sem fita) + 6 diferentões (fitas variadas + grampeado + couro + bilhete)
+    const ALL_8 = [
+      { key: 'ficha',    cls: 'bm--postit-amarelo', title: 'Ficha',      sub: 'Perfil',       mat: 'paper',   attach: 'none',        depth: 'deep', desc: 'Post-it Amarelo Clássico (sem fita · faixa colada mais escura)' },
+      { key: 'diario',   cls: 'bm--fita-bordo',     title: 'Diário',     sub: 'Projetos',     mat: 'fabric',  attach: 'tape-vert',   depth: 'mid',  desc: 'Fita Gorgurão Bordô em V (presa com fita adesiva VERTICAL larga)' },
+      { key: 'grimorio', cls: 'bm--fita-musgo',     title: 'Grimório',   sub: 'Certificados', mat: 'fabric',  attach: 'tape-horiz',  depth: 'deep', desc: 'Fita Linho Musgo chanfrada (presa com fita adesiva HORIZONTAL larga)' },
+      { key: 'guilda',   cls: 'bm--postit-kraft',   title: 'Guilda',     sub: 'Contato',      mat: 'paper',   attach: 'none',        depth: 'out',  desc: 'Post-it Kraft (sem fita · mais para fora · faixa colada mais escura)' },
+      { key: 'notas',    cls: 'bm--rasgado',        title: 'Notas',      sub: 'Grampeado',    mat: 'metal',   attach: 'staples',     depth: 'mid',  desc: 'Papel quadriculado rasgado na mão + 2 GRAMPOs metálicos' },
+      { key: 'capitulo', cls: 'bm--fita-ocre',      title: 'Capítulo',   sub: 'Fita + Grampo',mat: 'metal',   attach: 'staples',     depth: 'out',  desc: 'Fita de Algodão Ocre chanfrada + 2 GRAMPOs metálicos' },
+      { key: 'couro',    cls: 'bm--couro',          title: 'Rascunhos',  sub: 'Couro gasto',  mat: 'leather', attach: 'tape-vert',   depth: 'deep', desc: 'Tira de Couro Marrom (costura contínua + fita adesiva VERTICAL larga)' },
+      { key: 'bilhete',  cls: 'bm--bilhete',        title: 'Inventário', sub: 'Bilhete',      mat: 'paper',   attach: 'tape-vert',   depth: 'mid',  desc: 'Bilhete / canhoto picotado + fita adesiva VERTICAL larga' }
+    ];
+
+    let showAll8 = false;
+    let activeKey = 'ficha';
+
+    function renderBookmarks() {
+      const items = showAll8 ? ALL_8 : ALL_8.slice(0, 4);
+      if (!items.some(i => i.key === activeKey)) activeKey = items[0].key;
+      bmList.innerHTML = '';
+
+      items.forEach(item => {
+        const isCurrent = item.key === activeKey;
+        const li = document.createElement('li');
+        li.className = 'bm-wrap' + (isCurrent ? ' is-active' : '');
+        li.dataset.depth = item.depth;
+
+        // Acessório de fixação (NUNCA em post-it)
+        if (item.attach === 'tape-horiz' || item.attach === 'tape-vert' || item.attach === 'tape-diag') {
+          const tape = document.createElement('span');
+          const tCls = item.attach === 'tape-vert' ? 'bm-tape--vert' : item.attach === 'tape-diag' ? 'bm-tape--diag' : 'bm-tape--horiz';
+          tape.className = 'bm-tape ' + tCls;
+          tape.setAttribute('aria-hidden', 'true');
+          li.appendChild(tape);
+        } else if (item.attach === 'staples') {
+          li.insertAdjacentHTML('beforeend', '<svg class="bm-staples" aria-hidden="true"><use href="#staple-pair"/></svg>');
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bm ' + item.cls;
+        if (isCurrent) btn.setAttribute('aria-current', 'page');
+
+        // Estrutura em 2 partes: .bm__stuck (IMÓVEL na folha) + .bm__free (dobra na borda!)
+        btn.innerHTML =
+          `<span class="bm__stuck" aria-hidden="true"></span>` +
+          `<span class="bm__free"><span class="bm__text">` +
+          `<span class="bm__title">${item.title}</span>` +
+          `<span class="bm__sub">${item.sub}</span>` +
+          `</span></span>`;
+
+        btn.addEventListener('mouseenter', () => sfx && sfx.bookmarkHover(item.mat));
+        btn.addEventListener('click', () => {
+          const changed = activeKey !== item.key;
+          activeKey = item.key;
+          stack.dataset.sheet = ['ficha','diario','capitulo','grimorio','guilda','notas'].includes(item.key) ? item.key : 'ficha';
+          renderBookmarks();
+          const newBtn = bmList.querySelector('.bm[aria-current="page"]');
+          if (newBtn) {
+            newBtn.classList.add('is-flex');
+            setTimeout(() => newBtn.classList.remove('is-flex'), 360);
+          }
+          if (sfx) {
+            if (changed) sfx.bookmarkClick(item.mat);
+            else sfx.bookmarkHover(item.mat);
+          }
+        });
+
+        li.appendChild(btn);
+        bmList.appendChild(li);
+      });
+
+      const cur = items.find(i => i.key === activeKey);
+      if (cur) activeLabel.textContent = `Folha atual: ${cur.title} · ${cur.desc}`;
+    }
+
+    const btnSet4 = document.getElementById('set-4');
+    const btnSet8 = document.getElementById('set-8');
+    btnSet4.addEventListener('click', () => {
+      showAll8 = false;
+      btnSet4.setAttribute('aria-pressed', 'true');
+      btnSet8.setAttribute('aria-pressed', 'false');
+      renderBookmarks();
+    });
+    btnSet8.addEventListener('click', () => {
+      showAll8 = true;
+      btnSet4.setAttribute('aria-pressed', 'false');
+      btnSet8.setAttribute('aria-pressed', 'true');
+      renderBookmarks();
+    });
+
+    const btnDeskView = document.getElementById('view-desktop');
+    const btnMobView = document.getElementById('view-mobile');
+    btnDeskView.addEventListener('click', () => {
+      root.dataset.view = 'desktop';
+      btnDeskView.setAttribute('aria-pressed', 'true');
+      btnMobView.setAttribute('aria-pressed', 'false');
+    });
+    btnMobView.addEventListener('click', () => {
+      root.dataset.view = 'mobile';
+      btnDeskView.setAttribute('aria-pressed', 'false');
+      btnMobView.setAttribute('aria-pressed', 'true');
+    });
+
+    document.getElementById('toggle-desk').addEventListener('click', (e) => {
+      const isDark = root.dataset.desk === 'escura';
+      root.dataset.desk = isDark ? 'clara' : 'escura';
+      e.currentTarget.setAttribute('aria-pressed', String(!isDark));
+      e.currentTarget.textContent = isDark ? 'Mesa clara' : 'Mesa escura';
+    });
+
+    document.getElementById('toggle-sfx').addEventListener('click', (e) => {
+      if (!sfx) return;
+      const next = !sfx.isEnabled();
+      sfx.setEnabled(next);
+      e.currentTarget.setAttribute('aria-pressed', String(next));
+      e.currentTarget.textContent = next ? '🔊 Sons' : '🔇 Sem som';
+    });
+
+    document.getElementById('clip-btn').addEventListener('click', () => {
+      stack.classList.remove('is-clip-wiggle');
+      void stack.offsetWidth;
+      stack.classList.add('is-clip-wiggle');
+      if (sfx) sfx.clip();
+    });
+
+    const dogearBtn = document.getElementById('dogear-btn');
+    dogearBtn.addEventListener('mouseenter', () => { sheet.classList.add('is-dogear-hover'); if (sfx) sfx.dogearHover(); });
+    dogearBtn.addEventListener('mouseleave', () => sheet.classList.remove('is-dogear-hover'));
+    dogearBtn.addEventListener('click', () => {
+      dogearBtn.classList.remove('is-flick');
+      void dogearBtn.offsetWidth;
+      dogearBtn.classList.add('is-flick');
+      if (sfx) sfx.dogearFlick();
+    });
+
+    renderBookmarks();
+  </script>
+</body>
+</html>

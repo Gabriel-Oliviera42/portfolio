@@ -1,0 +1,73 @@
+/* Tokens base do design-lab — Folha oficial: Caderno Pautado + Amassado (baseline grid real) */
+
+:root {
+  /* Mesa (palco ao redor das folhas) */
+  --desk-bg: #2a201a;
+  --desk-vignette: rgba(10, 6, 4, 0.56);
+  --desk-glow: rgba(214, 168, 108, 0.13);
+
+  /* Papel amarelado base */
+  --paper-center: #f3e8cc;
+  --paper-mid: #ecdcb8;
+  --paper-edge: #dfc99b;
+  --paper-border: #bfa574;
+
+  /* Verso da folha e folhas soltas atrás */
+  --paper-backside: #e5d2a7;
+  --paper-back-1: #e4d2aa;
+  --paper-back-2: #d6c194;
+
+  /* Sombras físicas em 3 camadas */
+  --shadow-contact: rgba(15, 9, 4, 0.32);
+  --shadow-lift: rgba(15, 9, 4, 0.28);
+  --shadow-ambient: rgba(10, 6, 3, 0.24);
+
+  /* Baseline grid da pauta (toda tipografia vai seguir múltiplos de --line-step) */
+  --line-step: 32px;
+  --sheet-pad-top: calc(var(--line-step) * 2);
+  --sheet-pad-x: clamp(2rem, 4.5vw, 3.5rem);
+  --rule-line: rgba(106, 86, 56, 0.21);
+  --margin-line: rgba(164, 72, 56, 0.28);
+
+  /* Padronização física das marcas */
+  --mug-size: 184px;            /* Mesmo diâmetro de caneca/copo em TODAS as folhas */
+  --coffee-opacity: 0.25;
+  --edge-wear: rgba(94, 62, 24, 0.17);
+
+  /* Tinta e foco */
+  --ink: #1f1a14;
+  --ink-muted: #554a3c;
+  --focus: #0b57d0;
+
+  /* Cores dos 4 marca-páginas */
+  --bm-ficha-bg: #e4ca82;
+  --bm-ficha-border: #b8984c;
+  --bm-ficha-ink: #241d12;
+
+  --bm-diario-bg: #7f2b1e;
+  --bm-diario-active: #692116;
+  --bm-diario-ink: #faf2e4;
+
+  --bm-grimorio-bg: #294e40;
+  --bm-grimorio-active: #1f3d32;
+  --bm-grimorio-ink: #f3efe6;
+
+  --bm-guilda-bg: #cdbca0;
+  --bm-guilda-border: #9f8b6b;
+  --bm-guilda-ink: #241d12;
+
+  /* Tamanho real de Caderno Universitário / A4 (múltiplo exato de --line-step = 32px) */
+  --sheet-max-w: 776px;
+  --sheet-min-h: calc(var(--line-step) * 34); /* 1088px */
+  --bookmarks-w: 152px;
+}
+
+/* Variação de mesa mais clara */
+[data-desk="clara"] {
+  --desk-bg: #cfc2aa;
+  --desk-vignette: rgba(88, 66, 36, 0.22);
+  --desk-glow: rgba(255, 250, 236, 0.35);
+  --shadow-contact: rgba(56, 38, 16, 0.2);
+  --shadow-lift: rgba(56, 38, 16, 0.16);
+  --shadow-ambient: rgba(56, 38, 16, 0.12);
+}

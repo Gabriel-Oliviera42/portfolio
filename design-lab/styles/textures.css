@@ -1,0 +1,307 @@
+/* Kit realista de desgaste, micro-interações sutis e camada de desenho a lápis */
+
+:root {
+  --tex-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --tex-paper-blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .36 0 0 0 0 .14 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  --tex-desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  --tex-crumple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.015 0.021' numOctaves='3' seed='14' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff8e8' surfaceScale='2.7'%3E%3CfeDistantLight azimuth='52' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --pattern-ruled: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--line-step) - 1px),
+    var(--rule-line) calc(var(--line-step) - 1px) var(--line-step)
+  );
+  --dogear-size: 52px;
+}
+
+/* ---------- 1. Papel amassado (igual em todas as folhas) ---------- */
+.sheet-crumple {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--tex-crumple) 0 0 / 440px 440px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.27;
+  transition: opacity 0.2s ease;
+}
+
+/* ---------- 2. Dobra horizontal orgânica (igual em todas as folhas) ---------- */
+.sheet-crease {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sheet-crease::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: calc(50% - 44px); height: 88px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(92,62,24,0.048) 47%, rgba(255,250,234,0.22) 52%, transparent 100%);
+}
+.sheet-crease svg {
+  position: absolute; left: 0; top: calc(50% - 14px); width: 100%; height: 28px; display: block;
+}
+
+/* ---------- 3. Linha vertical de margem ---------- */
+.sheet-margin-line {
+  position: absolute; top: 0; bottom: 0; left: 68px; width: 1px;
+  background: var(--margin-line); pointer-events: none; transition: opacity 0.2s ease;
+}
+
+/* ---------- 4. Marcas de café (ANÉIS DE COPO PADRONIZADOS EM --mug-size = 184px) ---------- */
+.stain-coffee {
+  position: absolute; pointer-events: none;
+  opacity: var(--coffee-opacity); mix-blend-mode: multiply;
+  transition: opacity 0.2s ease;
+}
+.stain-coffee svg { width: 100%; height: 100%; display: block; }
+
+/* Todos os anéis de copo usam exatamente --mug-size (184px) */
+.stain-coffee--ring-tr   { top: 46px; right: 32px; width: var(--mug-size); height: var(--mug-size); transform: rotate(-14deg); }
+.stain-coffee--ring-bl   { bottom: 68px; left: 42px; width: var(--mug-size); height: var(--mug-size); transform: rotate(26deg); opacity: calc(var(--coffee-opacity) * 0.9); }
+.stain-coffee--ring-br   { bottom: 86px; right: 44px; width: var(--mug-size); height: var(--mug-size); transform: rotate(-38deg); opacity: calc(var(--coffee-opacity) * 0.88); }
+.stain-coffee--ring-br-2 { bottom: 112px; right: 86px; width: var(--mug-size); height: var(--mug-size); transform: rotate(19deg); opacity: calc(var(--coffee-opacity) * 0.72); }
+.stain-coffee--ring-ml   { top: 38%; left: -46px; width: var(--mug-size); height: var(--mug-size); transform: rotate(74deg); opacity: calc(var(--coffee-opacity) * 0.74); }
+
+/* Gotas, borrados e manchas de borda */
+.stain-coffee--drops-tl    { top: 28px; left: 34px; width: 165px; height: 155px; }
+.stain-coffee--drops-br    { bottom: 168px; right: 24px; width: 145px; height: 135px; transform: rotate(132deg); opacity: calc(var(--coffee-opacity) * 0.86); }
+.stain-coffee--splatter-mr { top: 30%; right: 16px; width: 185px; height: 215px; opacity: calc(var(--coffee-opacity) * 0.96); }
+.stain-coffee--splatter-bc { bottom: 38px; left: 36%; width: 175px; height: 125px; opacity: calc(var(--coffee-opacity) * 0.88); }
+.stain-coffee--spill-bl    { bottom: -16px; left: -14px; width: 250px; height: 220px; opacity: calc(var(--coffee-opacity) * 0.96); }
+.stain-coffee--spill-tr    { top: -18px; right: 108px; width: 195px; height: 130px; opacity: calc(var(--coffee-opacity) * 0.72); }
+
+/* ---------- 5. Queimado LATERAL sutil (sem pontas bugadas nos cantos) ---------- */
+.wear-scorch {
+  position: absolute; pointer-events: none;
+  mix-blend-mode: multiply; transition: opacity 0.2s ease;
+}
+.wear-scorch svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* Borda direita superior/média */
+.wear-scorch--mr { top: 158px; right: -4px; width: 88px; height: 230px; opacity: 0.76; }
+/* Borda esquerda inferior */
+.wear-scorch--ml { bottom: 152px; left: -4px; width: 84px; height: 215px; opacity: 0.72; transform: scaleX(-1); }
+/* Borda direita mais baixa (sutil) */
+.wear-scorch--br-side { bottom: 178px; right: -4px; width: 76px; height: 190px; opacity: 0.64; transform: scaleY(-1); }
+
+/* ---------- 6. Fita adesiva velha amarelada (sempre sobre um rasgo e dobrada rente à borda) ---------- */
+.sheet-tapes {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.wear-tape {
+  position: absolute; pointer-events: none;
+  width: 58px; height: 22px;
+  background: linear-gradient(90deg, rgba(226,204,146,0.52), rgba(242,228,184,0.48) 28%, rgba(228,210,158,0.42) 86%, rgba(228,210,158,0.16));
+  border-top: 1px solid rgba(255,250,234,0.42);
+  border-bottom: 1px solid rgba(130,96,44,0.2);
+  box-shadow: 0 1px 2px rgba(40,24,8,0.12);
+  transition: opacity 0.2s ease;
+}
+/* Conserta .wear-rip--left-2 (top: 296px; left: 0) — dobrada rente à borda esquerda */
+.wear-tape--left-fix  {
+  top: 294px; left: -6px;
+  transform: rotate(-7deg);
+  border-left: 1px solid rgba(255,250,234,0.55);
+}
+/* Conserta .wear-rip--right-1 (top: 24%; right: 0) — dobrada rente à borda direita */
+.wear-tape--right-fix {
+  top: calc(24% - 2px); right: -6px; width: 54px;
+  background: linear-gradient(270deg, rgba(226,204,146,0.52), rgba(242,228,184,0.48) 28%, rgba(228,210,158,0.42) 86%, rgba(228,210,158,0.16));
+  transform: rotate(9deg);
+  border-right: 1px solid rgba(255,250,234,0.55);
+}
+/* Conserta .wear-rip--top-2 (top: 0; left: 248px) — dobrada rente ao topo */
+.wear-tape--top-fix   {
+  top: -6px; left: 246px; width: 22px; height: 48px;
+  background: linear-gradient(180deg, rgba(226,204,146,0.52), rgba(242,228,184,0.48) 28%, rgba(228,210,158,0.42) 86%, rgba(228,210,158,0.16));
+  border-top: 0; border-bottom: 0;
+  border-left: 1px solid rgba(255,250,234,0.42);
+  border-right: 1px solid rgba(130,96,44,0.2);
+  transform: rotate(6deg);
+}
+
+/* ---------- 7. Manchas antigas de água / umidade ---------- */
+.wear-water {
+  position: absolute; pointer-events: none;
+  mix-blend-mode: multiply; opacity: 0.4; transition: opacity 0.2s ease;
+}
+.wear-water svg { width: 100%; height: 100%; display: block; }
+.wear-water--br { bottom: 92px; right: 44px; width: 220px; height: 180px; }
+.wear-water--ml { top: 54%; left: 24px; width: 195px; height: 160px; transform: rotate(-18deg); }
+.wear-water--tl { top: 108px; left: 16px; width: 170px; height: 140px; transform: rotate(22deg); opacity: 0.34; }
+
+/* ---------- 8. Pingos / borrões de tinta de caneta ---------- */
+.wear-inkblot {
+  position: absolute; pointer-events: none;
+  mix-blend-mode: multiply; opacity: 0.26; transition: opacity 0.2s ease;
+}
+.wear-inkblot svg { width: 100%; height: 100%; display: block; }
+.wear-inkblot--ml { top: 62%; left: 18px; width: 78px; height: 78px; }
+.wear-inkblot--tr { top: 165px; right: 26px; width: 68px; height: 68px; transform: rotate(65deg); }
+.wear-inkblot--bl { bottom: 148px; left: 24px; width: 64px; height: 64px; transform: rotate(-42deg); }
+.wear-inkblot--br { bottom: 230px; right: 34px; width: 62px; height: 62px; transform: rotate(118deg); opacity: 0.22; }
+
+/* ---------- 9. Foxing (manchas sutis de papel envelhecido) + marcas de dedo na borda ---------- */
+.wear-foxing {
+  position: absolute; pointer-events: none;
+  mix-blend-mode: multiply; opacity: 0.34; transition: opacity 0.2s ease;
+}
+.wear-foxing svg { width: 100%; height: 100%; display: block; }
+.wear-foxing--1 { top: 120px; right: 12px; width: 150px; height: 240px; }
+.wear-foxing--2 { bottom: 110px; left: 14px; width: 170px; height: 220px; transform: rotate(180deg); }
+
+.wear-thumb {
+  position: absolute; pointer-events: none;
+  mix-blend-mode: multiply; opacity: 0.22; transition: opacity 0.2s ease;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(118, 86, 46, 0.52) 0%, rgba(132, 98, 54, 0.22) 48%, transparent 74%);
+  filter: blur(4px);
+}
+.wear-thumb--mr { top: 44%; right: -16px; width: 62px; height: 96px; transform: rotate(-8deg); }
+.wear-thumb--bl { bottom: 24%; left: -14px; width: 58px; height: 88px; transform: rotate(10deg); }
+
+/* ---------- 10. Rasgados REALISTAS variados nas bordas (fendas fibrosas + entalhes curtos) ---------- */
+.wear-rip {
+  position: absolute; pointer-events: none; z-index: 4;
+  transition: opacity 0.2s ease;
+}
+.wear-rip svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Esquerda */
+.wear-rip--left-1  { top: 148px; left: 0; width: 22px; height: 14px; }
+.wear-rip--left-2  { top: 296px; left: 0; width: 34px; height: 18px; }
+.wear-rip--left-3  { top: 58%; left: 0; width: 26px; height: 26px; }
+.wear-rip--left-4  { bottom: 196px; left: 0; width: 30px; height: 16px; transform: rotate(-5deg); }
+.wear-rip--left-5  { bottom: 72px; left: 0; width: 20px; height: 14px; transform: rotate(6deg); }
+
+/* Direita */
+.wear-rip--right-1 { top: 24%; right: 0; width: 28px; height: 16px; transform: scaleX(-1) rotate(7deg); }
+.wear-rip--right-2 { top: 43%; right: 0; width: 24px; height: 26px; transform: scaleX(-1); }
+.wear-rip--right-3 { top: 67%; right: 0; width: 34px; height: 18px; transform: scaleX(-1); }
+.wear-rip--right-4 { bottom: 162px; right: 0; width: 22px; height: 14px; transform: scaleX(-1) rotate(-6deg); }
+
+/* Topo e base */
+.wear-rip--top-1    { top: 0; right: 176px; width: 18px; height: 26px; }
+.wear-rip--top-2    { top: 0; left: 248px; width: 16px; height: 19px; transform: scaleX(-1); }
+.wear-rip--bottom-1 { bottom: 0; left: 192px; width: 18px; height: 22px; transform: scaleY(-1); }
+.wear-rip--bottom-2 { bottom: 0; right: 236px; width: 16px; height: 18px; transform: scale(-1, -1); }
+
+/* ---------- 11. Orelha dobrada REALISTA (corte e dobra sincronizados por --dogear-size, sem fresta) ---------- */
+.paper-sheet--dogear {
+  border-bottom-right-radius: 0;
+}
+.paper-sheet--dogear.is-dogear-hover {
+  --dogear-size: 59px;
+}
+.paper-sheet--dogear .paper-sheet__bg {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--dogear-size)),
+    calc(100% - var(--dogear-size)) 100%,
+    0 100%
+  );
+  transition: clip-path 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.corner-dogear {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--dogear-size);
+  height: var(--dogear-size);
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 100% 100%;
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+}
+.corner-dogear.is-flick {
+  animation: dogearFlick 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.corner-dogear svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes dogearFlick {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.1) translate(-1px, -1px); }
+  75%  { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 12. Camada de desenho a lápis (2 canvases empilhados, GPU-isolated, sem lag) ---------- */
+.paper-sheet__canvas-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 2px;
+  contain: strict;
+  isolation: isolate;
+  will-change: transform;
+}
+.paper-sheet--dogear .paper-sheet__canvas-slot {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--dogear-size)),
+    calc(100% - var(--dogear-size)) 100%,
+    0 100%
+  );
+  transition: clip-path 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pencil-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+.pencil-canvas--committed {
+  pointer-events: none;
+}
+.paper-sheet.is-drawing .paper-sheet__canvas-slot {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l2.2-6.2L16.8 3.2a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L9.2 18.8 3 21z' fill='%23efe2bd' stroke='%232f2a24' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 21l2.8-1L4 18.2 3 21z' fill='%232f2a24'/%3E%3C/svg%3E") 2 22, crosshair;
+}
+.paper-sheet.is-erasing .paper-sheet__canvas-slot {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='rgba(247,237,212,0.52)' stroke='%234a3f32' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/svg%3E") 16 16, cell;
+}
+.paper-sheet.is-drawing .paper-sheet__content,
+.paper-sheet.is-erasing .paper-sheet__content {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Controles do lab */
+[data-coffee="off"] .stain-coffee { opacity: 0; }
+[data-crease="off"] .sheet-crease { opacity: 0; }
+[data-crumple="off"] .sheet-crumple { opacity: 0; }
+[data-extras="off"] .wear-scorch,
+[data-extras="off"] .wear-tape,
+[data-extras="off"] .wear-water,
+[data-extras="off"] .wear-inkblot,
+[data-extras="off"] .wear-foxing,
+[data-extras="off"] .wear-thumb,
+[data-extras="off"] .wear-rip { opacity: 0; }
+[data-margin="off"] .sheet-margin-line { opacity: 0; }

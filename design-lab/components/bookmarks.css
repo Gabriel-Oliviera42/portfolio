@@ -1,0 +1,874 @@
+/* Componente oficial: Marca-Páginas físicos desgastados (2 Post-its + 6 diferentões = 8 variações prontas)
+ *
+ * Física de puxar/levantar SEM degrau na emenda:
+ * - .bm__stuck fica 100% imóvel sobre a folha (zero transform).
+ * - .bm__free fica encostado/sobreposto na borda e usa transform-origin exatamente na dobra,
+ *   com puxada suave (scaleX no desktop / scaleY no mobile) + luz curva + sombra difusa,
+ *   SEM translate perpendicular que criaria degrau ou sensação de rasgo.
+ * - Mobile: todos os 8 modelos são girados com o mesmo capricho do desktop (cortes, costuras,
+ *   rasgos, picotes, grampos e fitas posicionados corretamente sobre a folha da frente).
+ */
+
+.bookmarks {
+  position: absolute;
+  top: 3.3rem;
+  left: calc(100% - 58px);
+  width: 214px;
+  pointer-events: none;
+}
+
+.bookmarks__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.96rem;
+}
+
+.bm-wrap {
+  position: relative;
+  display: block;
+  z-index: 1;
+  pointer-events: auto;
+  --in: 52px;
+  --tilt: 0deg;
+  padding-left: calc(58px - var(--in));
+  transform: rotate(var(--tilt));
+  transform-origin: 24% 50%;
+}
+
+.bm-wrap.is-active,
+.bm-wrap:has(.bm[aria-current="page"]) {
+  z-index: 5;
+}
+
+.bm-wrap[data-depth="deep"] { --in: 58px; }
+.bm-wrap[data-depth="mid"]  { --in: 48px; }
+.bm-wrap[data-depth="out"]  { --in: 40px; }
+
+.bm-wrap:nth-child(1) { --tilt: -1.2deg; }
+.bm-wrap:nth-child(2) { --tilt: 0.8deg; }
+.bm-wrap:nth-child(3) { --tilt: -0.9deg; }
+.bm-wrap:nth-child(4) { --tilt: 1.3deg; }
+.bm-wrap:nth-child(5) { --tilt: -1.1deg; }
+.bm-wrap:nth-child(6) { --tilt: 0.7deg; }
+.bm-wrap:nth-child(7) { --tilt: -0.6deg; }
+.bm-wrap:nth-child(8) { --tilt: 1.0deg; }
+
+/* ==========================================================================
+   FITA ADESIVA LARGA E GRAMPOS (só visíveis no marcador ATIVO sobre a folha)
+   ========================================================================== */
+.bm-tape {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    var(--tex-paper-grain),
+    linear-gradient(
+      90deg,
+      rgba(226, 210, 162, 0.36) 0%,
+      rgba(248, 238, 206, 0.64) 14%,
+      rgba(234, 220, 174, 0.54) 50%,
+      rgba(246, 236, 204, 0.62) 86%,
+      rgba(222, 204, 154, 0.34) 100%
+    );
+  border-top: 1px solid rgba(255, 253, 244, 0.58);
+  border-bottom: 1px solid rgba(120, 88, 38, 0.3);
+  box-shadow:
+    0 1px 3px rgba(32, 20, 8, 0.22),
+    inset 0 1px 0 rgba(255, 255, 248, 0.42);
+  clip-path: polygon(
+    2% 0, 98% 0, 100% 18%, 97% 36%, 100% 54%, 97% 76%, 100% 94%, 98% 100%,
+    2% 100%, 0 84%, 3% 64%, 0 42%, 3% 20%
+  );
+  transition: opacity 0.18s ease;
+}
+.bm-wrap.is-active .bm-tape,
+.bm-wrap:has(.bm[aria-current="page"]) .bm-tape {
+  opacity: 1;
+}
+
+.bm-tape--horiz {
+  left: calc(58px - var(--in) - 18px);
+  top: 50%;
+  width: 76px;
+  height: 26px;
+  margin-top: -13px;
+  transform: rotate(-2deg);
+}
+
+.bm-tape--vert {
+  left: calc(58px - var(--in) + 10px);
+  top: 50%;
+  width: 26px;
+  height: 76px;
+  margin-top: -38px;
+  transform: rotate(3deg);
+  background:
+    var(--tex-paper-grain),
+    linear-gradient(
+      180deg,
+      rgba(226, 210, 162, 0.36) 0%,
+      rgba(248, 238, 206, 0.64) 14%,
+      rgba(234, 220, 174, 0.54) 50%,
+      rgba(246, 236, 204, 0.62) 86%,
+      rgba(222, 204, 154, 0.34) 100%
+    );
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 1px solid rgba(255, 253, 244, 0.58);
+  border-right: 1px solid rgba(120, 88, 38, 0.3);
+  clip-path: polygon(
+    0 2%, 18% 0, 38% 3%, 58% 0, 78% 3%, 100% 2%,
+    100% 98%, 82% 100%, 62% 97%, 42% 100%, 22% 97%, 0 98%
+  );
+}
+
+.bm-staples {
+  position: absolute;
+  left: calc(58px - var(--in) + 14px);
+  top: 50%;
+  width: 14px;
+  height: 36px;
+  margin-top: -18px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.bm-wrap.is-active .bm-staples,
+.bm-wrap:has(.bm[aria-current="page"]) .bm-staples {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   BOTÃO DO MARCADOR (.bm__stuck imóvel + .bm__free puxada natural sem degrau)
+   ========================================================================== */
+.bm {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.bm-wrap:not(.is-active):not(:has(.bm[aria-current="page"])) .bm {
+  filter: brightness(0.91);
+}
+
+.bm__stuck {
+  flex: 0 0 var(--in);
+  position: relative;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bm__free {
+  flex: 1 1 auto;
+  margin-left: -10px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.58rem 0.95rem 0.58rem calc(10px + 0.72rem);
+  transform-origin: 0% 50%;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+/* Iluminação curva sutil ao puxar/levantar a ponta livre */
+.bm__free::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(38, 22, 6, 0.12) 8%,
+    rgba(255, 250, 232, 0.15) 36%,
+    rgba(255, 248, 228, 0.06) 72%,
+    rgba(38, 22, 6, 0.08) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.bm:hover .bm__free::before,
+.bm:focus-visible .bm__free::before {
+  opacity: 1;
+}
+
+.bm__text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.bm__title {
+  font-weight: 700;
+  font-size: 0.87rem;
+  line-height: 1.15;
+}
+.bm__sub {
+  font-size: 0.69rem;
+  opacity: 0.86;
+  margin-top: 0.14rem;
+}
+.bm[aria-current="page"] .bm__title::before {
+  content: "• ";
+  font-weight: 900;
+}
+
+/* Puxada tátil suave ao clicar: estica/flexiona a partir da borda fixa (0% 50%), ZERO degrau! */
+.bm.is-flex .bm__free {
+  animation: bmPullDesktop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bmPullDesktop {
+  0%   { transform: scaleX(1) rotate(0deg); }
+  38%  { transform: scaleX(1.045) rotate(-0.8deg); }
+  72%  { transform: scaleX(0.995) rotate(0.25deg); }
+  100% { transform: scaleX(1) rotate(0deg); }
+}
+
+/* ==========================================================================
+   1 e 2) POST-ITS REALISTAS DESGASTADOS (sem fita; cola parcial + amassado + rasgadinhos)
+   ========================================================================== */
+.bm--postit-amarelo .bm__stuck,
+.bm--postit-kraft .bm__stuck {
+  border-radius: 1px 0 0 1px;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+.bm--postit-amarelo .bm__free,
+.bm--postit-kraft .bm__free {
+  border-radius: 0 1px 1px 0;
+  border-top: 1px solid;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+  box-shadow: 4px 5px 9px -3px rgba(18, 11, 5, 0.44);
+}
+
+.bm--postit-amarelo { color: #241c10; }
+.bm--postit-amarelo .bm__stuck {
+  background:
+    var(--tex-crumple) 0 0 / 260px 260px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 20% 50%, rgba(154, 112, 24, 0.28), transparent 72%),
+    linear-gradient(90deg, #d2b656 0%, #dcc366 46%, #e7d27c 78%, #edda8b 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+  border-color: rgba(144, 114, 44, 0.62);
+}
+.bm--postit-amarelo .bm__free {
+  background:
+    var(--tex-crumple) -50px 0 / 260px 260px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 92% 74%, rgba(118, 82, 22, 0.34), transparent 46%),
+    radial-gradient(circle at 74% 14%, rgba(138, 98, 28, 0.2), transparent 30%),
+    linear-gradient(96deg, #edda8b 0%, #f3e39c 48%, #e4ce78 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  border-color: rgba(152, 122, 52, 0.56);
+  clip-path: polygon(
+    0 0, 74% 0, 77% 5%, 80% 0, 100% 0,
+    100% 66%, 95.5% 71%, 100% 75%, 100% 96%, 97% 100%, 0 100%
+  );
+}
+.bm--postit-amarelo .bm__free::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 15px;
+  background: linear-gradient(315deg, rgba(102, 68, 18, 0.26) 0%, rgba(255, 250, 224, 0.4) 50%, transparent 62%);
+  pointer-events: none;
+}
+
+.bm--postit-kraft { color: #241b11; min-height: 50px; }
+.bm--postit-kraft .bm__stuck {
+  background:
+    var(--tex-crumple) -30px -20px / 240px 240px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 22% 48%, rgba(118, 86, 40, 0.28), transparent 72%),
+    linear-gradient(90deg, #bfa476 0%, #cbb286 48%, #d7c29a 80%, #dfcca6 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+  border-color: rgba(128, 104, 64, 0.6);
+}
+.bm--postit-kraft .bm__free {
+  background:
+    var(--tex-crumple) -80px -20px / 240px 240px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 90% 28%, rgba(108, 76, 32, 0.3), transparent 46%),
+    radial-gradient(circle at 68% 88%, rgba(120, 86, 38, 0.22), transparent 32%),
+    linear-gradient(95deg, #dfcca6 0%, #e7d7b8 48%, #d8c298 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  border-color: rgba(138, 114, 74, 0.54);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 20%, 95.5% 25%, 100% 29%, 100% 100%,
+    68% 100%, 65% 94%, 62% 100%, 0 100%
+  );
+}
+.bm--postit-kraft .bm__free::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 16px;
+  height: 14px;
+  background: linear-gradient(225deg, rgba(96, 66, 26, 0.24) 0%, rgba(255, 248, 230, 0.36) 52%, transparent 64%);
+  pointer-events: none;
+}
+
+/* Hover nos Post-its: puxada sutil para fora + sombra mais aberta (ZERO translateY -> ZERO degrau!) */
+.bm--postit-amarelo:hover .bm__free, .bm--postit-amarelo:focus-visible .bm__free,
+.bm--postit-kraft:hover .bm__free,   .bm--postit-kraft:focus-visible .bm__free {
+  transform: scaleX(1.032) rotate(-0.65deg);
+  box-shadow: 10px 11px 18px -5px rgba(18, 11, 5, 0.58);
+}
+
+/* ==========================================================================
+   3, 4 e 6) FITAS DE TECIDO DESGASTADAS
+   ========================================================================== */
+.bm--fita-bordo .bm__free,
+.bm--fita-musgo .bm__free,
+.bm--fita-ocre .bm__free {
+  padding-right: 1.65rem;
+  filter: drop-shadow(3px 4px 4px rgba(16, 9, 4, 0.5));
+}
+
+.bm--fita-bordo { color: #faf2e4; min-height: 50px; }
+.bm--fita-bordo .bm__stuck,
+.bm--fita-bordo .bm__free {
+  background:
+    var(--tex-crumple) 0 0 / 280px 280px,
+    repeating-linear-gradient(90deg, rgba(255, 236, 212, 0.05) 0 1.5px, rgba(0, 0, 0, 0.1) 1.5px 3px),
+    radial-gradient(ellipse at 88% 50%, rgba(36, 10, 6, 0.28), transparent 48%),
+    linear-gradient(180deg, #8b2f21 0%, #722216 55%, #5c190f 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+}
+.bm--fita-bordo .bm__stuck {
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%, 5% 68%, 2% 38%);
+}
+.bm--fita-bordo .bm__stuck::after {
+  content: ""; position: absolute; inset: 4px 0 4px 6px;
+  border-top: 1px dashed rgba(242, 206, 134, 0.56);
+  border-bottom: 1px dashed rgba(242, 206, 134, 0.56);
+  pointer-events: none;
+}
+.bm--fita-bordo .bm__free {
+  clip-path: polygon(0 0, 100% 0, 98% 8%, calc(100% - 14px) 50%, 98% 92%, 100% 100%, 0 100%);
+}
+.bm--fita-bordo .bm__free::after {
+  content: ""; position: absolute; inset: 4px 16px 4px 0;
+  border-top: 1px dashed rgba(242, 206, 134, 0.56);
+  border-bottom: 1px dashed rgba(242, 206, 134, 0.56);
+  pointer-events: none;
+}
+
+.bm--fita-musgo { color: #f3efe6; min-height: 50px; }
+.bm--fita-musgo .bm__stuck,
+.bm--fita-musgo .bm__free {
+  background:
+    var(--tex-crumple) -40px -20px / 260px 260px,
+    repeating-linear-gradient(0deg, rgba(255, 250, 236, 0.04) 0 1.5px, rgba(0, 0, 0, 0.08) 1.5px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 250, 236, 0.03) 0 2px, rgba(0, 0, 0, 0.05) 2px 4px),
+    radial-gradient(ellipse at 86% 65%, rgba(14, 28, 22, 0.3), transparent 48%),
+    linear-gradient(180deg, #33604f 0%, #25483b 55%, #1b362b 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+}
+.bm--fita-musgo .bm__stuck {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 6% 62%, 9% 28%);
+}
+.bm--fita-musgo .bm__stuck::after {
+  content: ""; position: absolute; inset: 4px 0 4px 6px;
+  border-top: 1px solid rgba(236, 224, 194, 0.34);
+  border-bottom: 1px solid rgba(236, 224, 194, 0.34);
+  pointer-events: none;
+}
+.bm--fita-musgo .bm__free {
+  clip-path: polygon(0 0, 100% 0, 96% 24%, 93% 56%, calc(100% - 16px) 100%, 0 100%);
+}
+.bm--fita-musgo .bm__free::after {
+  content: ""; position: absolute; inset: 4px 16px 4px 0;
+  border-top: 1px solid rgba(236, 224, 194, 0.34);
+  border-bottom: 1px solid rgba(236, 224, 194, 0.34);
+  pointer-events: none;
+}
+
+/* 5. Papel Quadriculado RASGADO DOS DOIS LADOS + GRAMPEADO (Notas) */
+.bm--rasgado { color: #221c14; min-height: 52px; }
+.bm--rasgado .bm__stuck,
+.bm--rasgado .bm__free {
+  background:
+    var(--tex-crumple) -20px 0 / 220px 220px,
+    repeating-linear-gradient(0deg, transparent 0 11px, rgba(96, 118, 138, 0.17) 11px 12px),
+    repeating-linear-gradient(90deg, transparent 0 11px, rgba(96, 118, 138, 0.17) 11px 12px),
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 86% 70%, rgba(128, 92, 36, 0.26), transparent 46%),
+    #ece1c8;
+  background-blend-mode: multiply, normal, normal, normal, normal, normal;
+}
+.bm--rasgado .bm__stuck {
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 9% 100%, 17% 84%, 6% 68%, 15% 53%, 4% 38%, 12% 24%, 7% 11%);
+  filter: drop-shadow(-1px 1px 1px rgba(42, 28, 12, 0.22));
+}
+.bm--rasgado .bm__free {
+  padding-right: 1.25rem;
+  clip-path: polygon(0 0, 62% 0, 65% 6%, 68% 0, 91% 0, 95% 10%, 98% 21%, 93% 33%, 99% 46%, 95% 58%, 91% 71%, 97% 84%, 92% 94%, 94% 100%, 0 100%);
+  filter: drop-shadow(3px 4px 4px rgba(16, 9, 4, 0.46));
+}
+
+/* 6. Fita Algodão Ocre + GRAMPEADA (Capítulo) */
+.bm--fita-ocre { color: #fdf5e6; min-height: 48px; }
+.bm--fita-ocre .bm__stuck,
+.bm--fita-ocre .bm__free {
+  background:
+    var(--tex-crumple) -60px 0 / 260px 260px,
+    repeating-linear-gradient(45deg, rgba(255, 245, 220, 0.045) 0 2px, rgba(0, 0, 0, 0.075) 2px 4px),
+    radial-gradient(ellipse at 88% 45%, rgba(56, 32, 8, 0.3), transparent 46%),
+    linear-gradient(180deg, #986b28 0%, #7f571d 55%, #664414 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+}
+.bm--fita-ocre .bm__stuck {
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 2% 100%, 7% 55%, 4% 25%);
+}
+.bm--fita-ocre .bm__stuck::after {
+  content: ""; position: absolute; inset: 4px 0 4px 6px;
+  border-top: 1px dashed rgba(255, 240, 208, 0.44);
+  border-bottom: 1px dashed rgba(255, 240, 208, 0.44);
+  pointer-events: none;
+}
+.bm--fita-ocre .bm__free {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 92% 45%, 97% 78%, 100% 100%, 0 100%);
+}
+.bm--fita-ocre .bm__free::after {
+  content: ""; position: absolute; inset: 4px 16px 4px 0;
+  border-top: 1px dashed rgba(255, 240, 208, 0.44);
+  border-bottom: 1px dashed rgba(255, 240, 208, 0.44);
+  pointer-events: none;
+}
+
+/* 7. Couro Marrom Gasto (Rascunhos) */
+.bm--couro { color: #f6ebd8; min-height: 50px; }
+.bm--couro .bm__stuck,
+.bm--couro .bm__free {
+  background:
+    var(--tex-crumple) 0 -30px / 220px 220px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 72% 28%, rgba(164, 108, 58, 0.28), transparent 44%),
+    radial-gradient(ellipse at 92% 76%, rgba(28, 14, 6, 0.36), transparent 45%),
+    linear-gradient(180deg, #5d3b24 0%, #462a18 55%, #341d0f 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+  border-top: 1px solid #2b180b;
+  border-bottom: 1px solid #2b180b;
+}
+.bm--couro .bm__stuck {
+  border-left: 1px solid #2b180b;
+  clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%);
+}
+.bm--couro .bm__stuck::after {
+  content: ""; position: absolute; inset: 4px 0 4px 6px;
+  border-top: 1px dashed rgba(224, 178, 114, 0.5);
+  border-bottom: 1px dashed rgba(224, 178, 114, 0.5);
+  pointer-events: none;
+}
+.bm--couro .bm__free {
+  border-right: 1px solid #2b180b;
+  border-radius: 0 22px 22px 0;
+  box-shadow: 4px 5px 10px -3px rgba(14, 8, 3, 0.58);
+}
+.bm--couro .bm__free::after {
+  content: ""; position: absolute; inset: 4px 10px 4px 0;
+  border: 1px dashed rgba(224, 178, 114, 0.5);
+  border-left: 0;
+  border-radius: 0 18px 18px 0;
+  pointer-events: none;
+}
+
+/* 8. Bilhete / Canhoto Picotado (Inventário) */
+.bm--bilhete { color: #2b2114; min-height: 52px; }
+.bm--bilhete .bm__stuck,
+.bm--bilhete .bm__free {
+  background:
+    var(--tex-crumple) -10px -10px / 220px 220px,
+    var(--tex-paper-grain),
+    radial-gradient(circle at 86% 78%, rgba(124, 84, 28, 0.32), transparent 44%),
+    radial-gradient(circle at 46% 18%, rgba(132, 92, 34, 0.18), transparent 34%),
+    linear-gradient(180deg, #eadab2 0%, #dac79a 100%);
+  background-blend-mode: multiply, normal, normal, normal, normal;
+}
+.bm--bilhete .bm__stuck {
+  border-top: 1px solid rgba(140, 112, 64, 0.44);
+  border-bottom: 1px solid rgba(140, 112, 64, 0.44);
+  -webkit-mask-image: radial-gradient(circle at 0 6px, transparent 3px, #000 3.3px);
+  -webkit-mask-size: 100% 12px;
+  -webkit-mask-repeat: repeat-y;
+  mask-image: radial-gradient(circle at 0 6px, transparent 3px, #000 3.3px);
+  mask-size: 100% 12px;
+  mask-repeat: repeat-y;
+}
+.bm--bilhete .bm__free {
+  padding-right: 1.3rem;
+  border-top: 1px solid rgba(140, 112, 64, 0.44);
+  border-bottom: 1px solid rgba(140, 112, 64, 0.44);
+  -webkit-mask-image: radial-gradient(circle at 100% 6px, transparent 3.4px, #000 3.7px);
+  -webkit-mask-size: 100% 12px;
+  -webkit-mask-repeat: repeat-y;
+  mask-image: radial-gradient(circle at 100% 6px, transparent 3.4px, #000 3.7px);
+  mask-size: 100% 12px;
+  mask-repeat: repeat-y;
+  filter: drop-shadow(3px 4px 4px rgba(18, 11, 5, 0.46));
+}
+.bm--bilhete .bm__free::after {
+  content: ""; position: absolute; right: 12px; top: 5px; bottom: 5px;
+  border-right: 1px dotted rgba(110, 78, 36, 0.52);
+  pointer-events: none;
+}
+
+/* Hover nos diferentões: puxada elástica sutil + sombra difusa, ZERO degrau na emenda! */
+.bm--fita-bordo:hover .bm__free, .bm--fita-bordo:focus-visible .bm__free,
+.bm--fita-musgo:hover .bm__free, .bm--fita-musgo:focus-visible .bm__free,
+.bm--fita-ocre:hover .bm__free,  .bm--fita-ocre:focus-visible .bm__free,
+.bm--rasgado:hover .bm__free,    .bm--rasgado:focus-visible .bm__free,
+.bm--couro:hover .bm__free,      .bm--couro:focus-visible .bm__free,
+.bm--bilhete:hover .bm__free,    .bm--bilhete:focus-visible .bm__free {
+  transform: scaleX(1.036) rotate(0.65deg);
+  filter: drop-shadow(8px 9px 7px rgba(16, 9, 4, 0.58));
+}
+
+/* ==========================================================================
+   MOBILE FEITO COM CARINHO (todos os 8 modelos girados 90° perfeitamente!)
+   Funciona tanto em @media (max-width: 860px) quanto no simulador [data-view="mobile"]
+   ========================================================================== */
+[data-view="mobile"] .desk-stage {
+  max-width: 440px;
+  grid-template-columns: 1fr;
+  margin: 1.25rem auto 3rem;
+  padding: 1rem 0.65rem 1.25rem;
+  border-radius: 18px;
+  background: var(--desk-bg);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 236, 200, 0.14);
+}
+[data-view="mobile"] .sheet-stack { margin-top: 116px; max-width: 100%; }
+[data-view="mobile"] .back-sheet--2,
+[data-view="mobile"] .paperclip-back,
+[data-view="mobile"] .paperclip-front,
+[data-view="mobile"] .corner-dogear,
+[data-view="mobile"] .sheet-margin-line { display: none !important; }
+[data-view="mobile"] .back-sheet--1 { display: block !important; transform: rotate(-0.6deg) translate(2px, -5px); }
+[data-view="mobile"] .paper-sheet { min-height: 560px; }
+[data-view="mobile"] .paper-sheet__bg { border-radius: 2px; clip-path: none !important; }
+[data-view="mobile"] .paper-sheet__content { padding: 60px 1.25rem 2.5rem; }
+
+/* Bloco compartilhado de layout mobile para TODOS os 8 estilos */
+[data-view="mobile"] .bookmarks {
+  position: absolute;
+  top: -110px;
+  left: 0;
+  right: 0;
+  width: auto;
+  pointer-events: none;
+}
+[data-view="mobile"] .bookmarks__list {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: safe center;
+  gap: 0.55rem;
+  padding: 0 0.5rem 54px; /* espaço embaixo para .bm__stuck + fita + grampos não serem cortados */
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+[data-view="mobile"] .bookmarks__list::-webkit-scrollbar { display: none; }
+
+[data-view="mobile"] .bm-wrap {
+  padding-left: 0;
+  flex: 0 0 64px;
+  --in-m: 44px;
+  transform-origin: 50% 82%;
+}
+[data-view="mobile"] .bm-wrap[data-depth="deep"] { --in-m: 50px; }
+[data-view="mobile"] .bm-wrap[data-depth="mid"]  { --in-m: 42px; }
+[data-view="mobile"] .bm-wrap[data-depth="out"]  { --in-m: 34px; }
+
+/* 2 peças empilhadas: .bm__free em cima (110px de altura -> texto nunca corta!) + .bm__stuck embaixo SOBRE a folha */
+[data-view="mobile"] .bm {
+  flex-direction: column-reverse;
+  min-height: 0;
+  width: 100%;
+}
+[data-view="mobile"] .bm__stuck {
+  flex: 0 0 var(--in-m);
+  width: 100%;
+}
+[data-view="mobile"] .bm__free {
+  flex: 0 0 110px;
+  width: 100%;
+  margin-left: 0;
+  margin-bottom: -10px;
+  padding: 1.05rem 0.3rem calc(10px + 0.55rem);
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  box-shadow: 0 -2px 8px -3px rgba(16, 9, 4, 0.36);
+}
+[data-view="mobile"] .bm__free::before {
+  background: linear-gradient(
+    0deg,
+    transparent 0%,
+    rgba(38, 22, 6, 0.12) 10%,
+    rgba(255, 250, 232, 0.15) 42%,
+    transparent 100%
+  );
+}
+[data-view="mobile"] .bm__text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  gap: 0.14rem;
+  line-height: 1.08;
+}
+[data-view="mobile"] .bm__title { font-size: 0.82rem; white-space: nowrap; }
+[data-view="mobile"] .bm__sub   { font-size: 0.62rem; margin-top: 0; white-space: nowrap; }
+
+/* Acessórios (Fitas largas e Grampos) posicionados CORRETAMENTE na parte .bm__stuck (SOBRE a folha da frente!) */
+[data-view="mobile"] .bm-tape--vert {
+  /* No mobile, a fita que "cruza" a fita de tecido é HORIZONTAL sobre a base colada na folha */
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(var(--in-m) * 0.5 - 12px) !important;
+  width: 68px !important;
+  height: 24px !important;
+  margin: 0 0 0 -34px !important;
+  transform: rotate(-3deg) !important;
+  border-left: 0; border-right: 0;
+  border-top: 1px solid rgba(255, 253, 244, 0.58);
+  border-bottom: 1px solid rgba(120, 88, 38, 0.3);
+  clip-path: polygon(
+    2% 0, 98% 0, 100% 18%, 97% 36%, 100% 54%, 97% 76%, 100% 94%, 98% 100%,
+    2% 100%, 0 84%, 3% 64%, 0 42%, 3% 20%
+  );
+}
+[data-view="mobile"] .bm-tape--horiz {
+  /* Fita vertical longa acompanhando o marcador para dentro da folha */
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(var(--in-m) * 0.5 - 30px) !important;
+  width: 24px !important;
+  height: 62px !important;
+  margin: 0 0 0 -12px !important;
+  transform: rotate(3deg) !important;
+  border-top: 0; border-bottom: 0;
+  border-left: 1px solid rgba(255, 253, 244, 0.58);
+  border-right: 1px solid rgba(120, 88, 38, 0.3);
+  clip-path: polygon(
+    0 2%, 18% 0, 38% 3%, 58% 0, 78% 3%, 100% 2%,
+    100% 98%, 82% 100%, 62% 97%, 42% 100%, 22% 97%, 0 98%
+  );
+}
+[data-view="mobile"] .bm-staples {
+  /* Os 2 grampos ficam BEM NA BASE (.bm__stuck), pregando o papel NA FOLHA (e não no ar!) */
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(var(--in-m) * 0.5 - 18px) !important;
+  width: 14px !important;
+  height: 36px !important;
+  margin: 0 0 0 -7px !important;
+  transform: rotate(90deg);
+}
+
+/* --- 1 e 2) Post-its no mobile: cola escura embaixo, rasgadinho no TOPO --- */
+[data-view="mobile"] .bm--postit-amarelo .bm__stuck,
+[data-view="mobile"] .bm--postit-kraft .bm__stuck {
+  border-radius: 0 0 1px 1px;
+  border-top: 0; border-left: 1px solid; border-right: 1px solid; border-bottom: 1px solid;
+}
+[data-view="mobile"] .bm--postit-amarelo .bm__stuck {
+  background: var(--tex-crumple) 0 0 / 240px 240px, var(--tex-paper-grain), linear-gradient(0deg, #d2b656 0%, #dfc76e 50%, #edda8b 100%);
+  background-blend-mode: multiply, normal, normal;
+  border-color: rgba(144, 114, 44, 0.62);
+}
+[data-view="mobile"] .bm--postit-kraft .bm__stuck {
+  background: var(--tex-crumple) 0 0 / 240px 240px, var(--tex-paper-grain), linear-gradient(0deg, #bfa476 0%, #cfb88e 50%, #dfcca6 100%);
+  background-blend-mode: multiply, normal, normal;
+  border-color: rgba(128, 104, 64, 0.6);
+}
+[data-view="mobile"] .bm--postit-amarelo .bm__free,
+[data-view="mobile"] .bm--postit-kraft .bm__free {
+  border-radius: 1px 1px 0 0;
+  border-bottom: 0; border-left: 1px solid; border-right: 1px solid; border-top: 1px solid;
+  clip-path: polygon(0 100%, 0 0, 68% 0, 72% 4.5%, 76% 0, 100% 0, 100% 100%);
+}
+[data-view="mobile"] .bm--postit-amarelo .bm__free::after,
+[data-view="mobile"] .bm--postit-kraft .bm__free::after { display: none; }
+
+/* --- 3) Fita Bordô no mobile: ponta em V NO TOPO, costura contínua nas laterais, corte embaixo --- */
+[data-view="mobile"] .bm--fita-bordo .bm__stuck {
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 56% 97%, 0 100%);
+}
+[data-view="mobile"] .bm--fita-bordo .bm__free {
+  padding: 1.3rem 0.3rem calc(10px + 0.5rem);
+  clip-path: polygon(0 100%, 0 0, 50% 13px, 100% 0, 100% 100%);
+  filter: drop-shadow(0 -2px 4px rgba(16, 9, 4, 0.42));
+}
+[data-view="mobile"] .bm--fita-bordo .bm__free::after,
+[data-view="mobile"] .bm--fita-bordo .bm__stuck::after {
+  inset: 14px 4px 0 4px; border-top: 0; border-bottom: 0;
+  border-left: 1px dashed rgba(242, 206, 134, 0.56);
+  border-right: 1px dashed rgba(242, 206, 134, 0.56);
+}
+[data-view="mobile"] .bm--fita-bordo .bm__stuck::after { inset: 0 4px 5px 4px; }
+
+/* --- 4) Fita Musgo no mobile: chanfrado NO TOPO, costura contínua nas laterais, corte embaixo --- */
+[data-view="mobile"] .bm--fita-musgo .bm__stuck {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 38% 95%, 0 90%);
+}
+[data-view="mobile"] .bm--fita-musgo .bm__free {
+  padding: 1.25rem 0.3rem calc(10px + 0.5rem);
+  clip-path: polygon(0 100%, 0 13px, 100% 0, 100% 100%);
+  filter: drop-shadow(0 -2px 4px rgba(16, 9, 4, 0.42));
+}
+[data-view="mobile"] .bm--fita-musgo .bm__free::after,
+[data-view="mobile"] .bm--fita-musgo .bm__stuck::after {
+  inset: 14px 4px 0 4px; border-top: 0; border-bottom: 0;
+  border-left: 1px solid rgba(236, 224, 194, 0.34);
+  border-right: 1px solid rgba(236, 224, 194, 0.34);
+}
+[data-view="mobile"] .bm--fita-musgo .bm__stuck::after { inset: 0 4px 5px 4px; }
+
+/* --- 5) Notas (Papel Quadriculado) no mobile: rasgado NO TOPO e EMBAIXO, grampos sobre a folha! --- */
+[data-view="mobile"] .bm--rasgado .bm__stuck {
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 84% 96%, 68% 87%, 52% 95%, 35% 86%, 18% 94%, 0 88%);
+}
+[data-view="mobile"] .bm--rasgado .bm__free {
+  padding: 1.15rem 0.3rem calc(10px + 0.5rem);
+  clip-path: polygon(0 100%, 0 8%, 14% 2%, 28% 7%, 44% 1%, 60% 6%, 76% 2%, 90% 7%, 100% 3%, 100% 100%);
+  filter: drop-shadow(0 -2px 4px rgba(16, 9, 4, 0.38));
+}
+
+/* --- 6) Capítulo (Fita Ocre) no mobile: chanfrado invertido NO TOPO, costura nas laterais, grampos na base! --- */
+[data-view="mobile"] .bm--fita-ocre .bm__stuck {
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 44% 98%, 0 90%);
+}
+[data-view="mobile"] .bm--fita-ocre .bm__free {
+  padding: 1.25rem 0.3rem calc(10px + 0.5rem);
+  clip-path: polygon(0 100%, 0 0, 100% 13px, 100% 100%);
+  filter: drop-shadow(0 -2px 4px rgba(16, 9, 4, 0.42));
+}
+[data-view="mobile"] .bm--fita-ocre .bm__free::after,
+[data-view="mobile"] .bm--fita-ocre .bm__stuck::after {
+  inset: 14px 4px 0 4px; border-top: 0; border-bottom: 0;
+  border-left: 1px dashed rgba(255, 240, 208, 0.44);
+  border-right: 1px dashed rgba(255, 240, 208, 0.44);
+}
+[data-view="mobile"] .bm--fita-ocre .bm__stuck::after { inset: 0 4px 5px 4px; }
+
+/* --- 7) Rascunhos (Couro) no mobile: arco arredondado NO TOPO, costura contínua nas laterais + arco! --- */
+[data-view="mobile"] .bm--couro .bm__stuck {
+  border-top: 0; border-left: 1px solid #2b180b; border-right: 1px solid #2b180b; border-bottom: 1px solid #2b180b;
+  clip-path: none;
+}
+[data-view="mobile"] .bm--couro .bm__stuck::after {
+  inset: 0 4px 5px 4px; border-top: 0; border-bottom: 0;
+  border-left: 1px dashed rgba(224, 178, 114, 0.5);
+  border-right: 1px dashed rgba(224, 178, 114, 0.5);
+}
+[data-view="mobile"] .bm--couro .bm__free {
+  border-top: 1px solid #2b180b; border-left: 1px solid #2b180b; border-right: 1px solid #2b180b; border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding: 1.25rem 0.3rem calc(10px + 0.5rem);
+  box-shadow: 0 -2px 8px -3px rgba(14, 8, 3, 0.52);
+}
+[data-view="mobile"] .bm--couro .bm__free::after {
+  inset: 5px 4px 0 4px;
+  border: 1px dashed rgba(224, 178, 114, 0.5);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+
+/* --- 8) Inventário (Bilhete) no mobile: picote NO TOPO e EMBAIXO + linha pontilhada horizontal no topo! --- */
+[data-view="mobile"] .bm--bilhete .bm__stuck {
+  border-top: 0; border-bottom: 0;
+  border-left: 1px solid rgba(140, 112, 64, 0.44);
+  border-right: 1px solid rgba(140, 112, 64, 0.44);
+  -webkit-mask-image: radial-gradient(circle at 6px 100%, transparent 3px, #000 3.3px);
+  -webkit-mask-size: 12px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-image: radial-gradient(circle at 6px 100%, transparent 3px, #000 3.3px);
+  mask-size: 12px 100%;
+  mask-repeat: repeat-x;
+}
+[data-view="mobile"] .bm--bilhete .bm__free {
+  padding: 1.25rem 0.3rem calc(10px + 0.5rem);
+  border-top: 0; border-bottom: 0;
+  border-left: 1px solid rgba(140, 112, 64, 0.44);
+  border-right: 1px solid rgba(140, 112, 64, 0.44);
+  -webkit-mask-image: radial-gradient(circle at 6px 0, transparent 3.4px, #000 3.7px);
+  -webkit-mask-size: 12px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-image: radial-gradient(circle at 6px 0, transparent 3.4px, #000 3.7px);
+  mask-size: 12px 100%;
+  mask-repeat: repeat-x;
+  filter: drop-shadow(0 -2px 4px rgba(18, 11, 5, 0.4));
+}
+[data-view="mobile"] .bm--bilhete .bm__free::after {
+  left: 5px; right: 5px; top: 11px; bottom: auto;
+  border-right: 0;
+  border-top: 1px dotted rgba(110, 78, 36, 0.52);
+}
+
+/* Hover/clique no mobile: puxada suave para CIMA (scaleY), ZERO degrau! */
+[data-view="mobile"] .bm:hover .bm__free,
+[data-view="mobile"] .bm:focus-visible .bm__free {
+  transform: scaleY(1.04) !important;
+}
+[data-view="mobile"] .bm.is-flex .bm__free {
+  animation: bmPullMobile 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes bmPullMobile {
+  0%   { transform: scaleY(1); }
+  40%  { transform: scaleY(1.055); }
+  100% { transform: scaleY(1); }
+}
+
+/* Aplica exatamente o mesmo mobile em viewports reais <= 860px */
+@media (max-width: 860px) {
+  .desk-stage { padding: 0 0.5rem; margin: 0 auto 2rem; }
+  .sheet-stack { margin-top: 116px; max-width: 100%; }
+  .back-sheet--2 { display: none; }
+  .back-sheet--1 { display: block !important; transform: rotate(-0.5deg) translate(0, -5px); }
+  .paper-sheet { min-height: calc(100vh - 124px); }
+  .paper-sheet__bg { border-radius: 2px 2px 0 0; clip-path: none !important; }
+  .corner-dogear, .sheet-margin-line { display: none !important; }
+  .paper-sheet__content { padding: 58px 1.25rem 3rem; }
+  .bookmarks { position: absolute; top: -110px; left: 0; right: 0; width: auto; pointer-events: none; }
+  .bookmarks__list { flex-direction: row; align-items: flex-start; justify-content: safe center; gap: 0.5rem; padding: 0 0.5rem 54px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .bm-wrap { padding-left: 0; flex: 0 0 64px; --in-m: 44px; transform-origin: 50% 82%; }
+  .bm-wrap[data-depth="deep"] { --in-m: 50px; }
+  .bm-wrap[data-depth="mid"]  { --in-m: 42px; }
+  .bm-wrap[data-depth="out"]  { --in-m: 34px; }
+  .bm { flex-direction: column-reverse; min-height: 0; width: 100%; }
+  .bm__stuck { flex: 0 0 var(--in-m); width: 100%; }
+  .bm__free { flex: 0 0 110px; width: 100%; margin-left: 0; margin-bottom: -10px; padding: 1.05rem 0.3rem calc(10px + 0.55rem); align-items: center; justify-content: center; transform-origin: 50% 100%; }
+  .bm__text { writing-mode: vertical-rl; transform: rotate(180deg); gap: 0.14rem; line-height: 1.08; }
+  .bm__title { font-size: 0.82rem; white-space: nowrap; }
+  .bm__sub   { font-size: 0.62rem; margin-top: 0; white-space: nowrap; }
+  .bm-tape--vert { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 12px) !important; width: 68px !important; height: 24px !important; margin: 0 0 0 -34px !important; transform: rotate(-3deg) !important; }
+  .bm-tape--horiz { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 30px) !important; width: 24px !important; height: 62px !important; margin: 0 0 0 -12px !important; transform: rotate(3deg) !important; }
+  .bm-staples { left: 50% !important; top: auto !important; bottom: calc(var(--in-m) * 0.5 - 18px) !important; margin: 0 0 0 -7px !important; transform: rotate(90deg); }
+  .bm:hover .bm__free, .bm:focus-visible .bm__free { transform: scaleY(1.04) !important; }
+}
