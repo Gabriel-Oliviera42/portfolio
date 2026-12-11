@@ -75,6 +75,27 @@ Para facilitar manutenção e reuso, a folha não é um bloco monolítico — el
 
 ---
 
+## Marca-Páginas Oficiais (`components/bookmarks.css` · `pages/01-bookmarks.html`)
+
+- **Intercalação real de pilha:** `<nav class="bookmarks">` fica **dentro** de `.sheet-stack` (sem `z-index` próprio). Os marcadores inativos ficam em `z-index: 1` (**atrás** de `.paper-sheet` `z-index: 2`), e somente o marcador da folha atual (`.bm-wrap.is-active`) sobe para `z-index: 5` (**na frente** da folha, com sua fita/grampo/cola visível sobre o papel).
+- **Física em 2 partes:** cada botão tem `.bm__stuck` (100% imóvel sobre a folha) + `.bm__free` (sobrepõe `10px` na borda e faz dobra suave apenas na ponta externa com vinco de luz e sombra difusa).
+- **Mobile (`<= 860px` e `[data-view="mobile"]`):** mesma pilha real de folhas no topo (`top: -100px` alinhado no pixel exato da borda superior), texto vertical **de baixo para cima**, fitas/grampos 100% dentro da folha e rolagem horizontal quando há mais de 4 itens.
+
+### As 8 variações prontas
+
+| Classe | Tipo | Fixação | Uso padrão |
+| --- | --- | --- | --- |
+| `.bm--postit-amarelo` | Post-it amarelo amassado | Cola própria (faixa mais escura, sem fita) | **Ficha** (`Perfil`) |
+| `.bm--fita-bordo` | Fita gorgurão bordô (ponta em V) | `.bm-tape--vert` | **Diário** (`Projetos`) |
+| `.bm--fita-musgo` | Fita linho verde-musgo (chanfrada) | `.bm-tape--horiz` | **Grimório** (`Certificados`) |
+| `.bm--postit-kraft` | Post-it kraft amassado | Cola própria (faixa mais escura, sem fita) | **Guilda** (`Contato`) |
+| `.bm--rasgado` | Papel quadriculado rasgado dos dois lados | `.bm-staples` (2 grampos) | Extra (`Notas`) |
+| `.bm--fita-ocre` | Fita algodão ocre (chanfrada invertida) | `.bm-staples` (2 grampos) | Extra (`Capítulo`) |
+| `.bm--couro` | Tira de couro marrom costurada | `.bm-tape--vert` | Extra (`Rascunhos`) |
+| `.bm--bilhete` | Bilhete/canhoto picotado dos dois lados | `.bm-tape--vert` | Extra (`Inventário`) |
+
+---
+
 ## Acessibilidade obrigatória
 
 - Contraste WCAG AA garantido no centro de leitura (todas as manchas têm opacidade controlada e ficam concentradas nas margens/bordas).

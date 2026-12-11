@@ -282,10 +282,6 @@
     linear-gradient(96deg, #edda8b 0%, #f3e39c 48%, #e4ce78 100%);
   background-blend-mode: multiply, normal, normal, normal, normal;
   border-color: rgba(152, 122, 52, 0.56);
-  clip-path: polygon(
-    0 0, 74% 0, 77% 5%, 80% 0, 100% 0,
-    100% 66%, 95.5% 71%, 100% 75%, 100% 96%, 97% 100%, 0 100%
-  );
 }
 .bm--postit-amarelo .bm__free::after {
   content: "";
@@ -317,10 +313,6 @@
     linear-gradient(95deg, #dfcca6 0%, #e7d7b8 48%, #d8c298 100%);
   background-blend-mode: multiply, normal, normal, normal, normal;
   border-color: rgba(138, 114, 74, 0.54);
-  clip-path: polygon(
-    0 0, 100% 0, 100% 20%, 95.5% 25%, 100% 29%, 100% 100%,
-    68% 100%, 65% 94%, 62% 100%, 0 100%
-  );
 }
 .bm--postit-kraft .bm__free::after {
   content: "";
@@ -693,7 +685,7 @@
   transform: rotate(90deg);
 }
 
-/* --- 1 e 2) Post-its no mobile: cola escura embaixo, rasgadinho no TOPO --- */
+/* --- 1 e 2) Post-its no mobile: cola escura embaixo, gradiente contínuo sem linha de emenda e bordas limpas --- */
 [data-view="mobile"] .bm--postit-amarelo .bm__stuck,
 [data-view="mobile"] .bm--postit-kraft .bm__stuck {
   border-radius: 0 0 1px 1px;
@@ -702,18 +694,38 @@
 [data-view="mobile"] .bm--postit-amarelo .bm__stuck {
   background: var(--tex-crumple) 0 0 / 240px 240px, var(--tex-paper-grain), linear-gradient(0deg, #d2b656 0%, #dfc76e 50%, #edda8b 100%);
   background-blend-mode: multiply, normal, normal;
-  border-color: rgba(144, 114, 44, 0.62);
+  border-color: rgba(144, 114, 44, 0.58);
 }
 [data-view="mobile"] .bm--postit-kraft .bm__stuck {
   background: var(--tex-crumple) 0 0 / 240px 240px, var(--tex-paper-grain), linear-gradient(0deg, #bfa476 0%, #cfb88e 50%, #dfcca6 100%);
   background-blend-mode: multiply, normal, normal;
-  border-color: rgba(128, 104, 64, 0.6);
+  border-color: rgba(128, 104, 64, 0.56);
 }
 [data-view="mobile"] .bm--postit-amarelo .bm__free,
 [data-view="mobile"] .bm--postit-kraft .bm__free {
   border-radius: 1px 1px 0 0;
   border-bottom: 0; border-left: 1px solid; border-right: 1px solid; border-top: 1px solid;
-  clip-path: polygon(0 100%, 0 0, 68% 0, 72% 4.5%, 76% 0, 100% 0, 100% 100%);
+  clip-path: none;
+  box-shadow: none;
+  filter: drop-shadow(0 -2px 4px rgba(16, 9, 4, 0.34));
+}
+[data-view="mobile"] .bm--postit-amarelo .bm__free {
+  background:
+    var(--tex-crumple) 0 -100px / 240px 240px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 74% 12%, rgba(118, 82, 22, 0.28), transparent 44%),
+    linear-gradient(0deg, #edda8b 0%, #f3e39c 55%, #e5cf7a 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+  border-color: rgba(144, 114, 44, 0.58);
+}
+[data-view="mobile"] .bm--postit-kraft .bm__free {
+  background:
+    var(--tex-crumple) 0 -100px / 240px 240px,
+    var(--tex-paper-grain),
+    radial-gradient(ellipse at 72% 14%, rgba(108, 76, 32, 0.24), transparent 44%),
+    linear-gradient(0deg, #dfcca6 0%, #e7d7b8 55%, #d8c298 100%);
+  background-blend-mode: multiply, normal, normal, normal;
+  border-color: rgba(128, 104, 64, 0.56);
 }
 [data-view="mobile"] .bm--postit-amarelo .bm__free::after,
 [data-view="mobile"] .bm--postit-kraft .bm__free::after { display: none; }
