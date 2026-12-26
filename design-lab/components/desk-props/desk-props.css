@@ -1,108 +1,64 @@
-/* Componente interativo: DeskProps (Objetos físicos sobre a mesa ao redor do caderno)
+/* Componente interativo: DeskProps (Objetos fotorrealistas flat-lay espalhados na mesa)
  *
- * Substitui botões genéricos de UI por objetos reais 2D (SVG + CSS, 0% WebGL/3D, 60fps):
- * - Lápis Grafite 2B: ativa/desativa desenho a lápis na folha
- * - Borracha real com capa: ativa/desativa borracha progressiva
- * - Etiqueta contextual Desfazer/Restaurar: aparece somente após riscar/apagar
- * - Dado d20 top-down: rolagem 2D leve com som de dado na madeira (1..20)
- * - Moeda de latão: liga/desliga sons táteis do caderno
+ * Arquitetura 100% 2D leve (4 cutouts .webp = ~33 KB total, 0% WebGL/3D, 60fps constante):
+ * - Borracha branca nua gasta com rabisco de BIC (topo-esquerda da madeira)
+ * - Lápis escolar verde surrado Nº 2 · HB (pousado na diagonal sobre a margem vazia esquerda;
+ *   ao clicar para desenhar, desliza suavemente para o lado na madeira deixando a folha 100% livre!)
+ * - Tira de papel rasgado Desfazer / Restaurar (oculta até haver risco ou apagamento)
+ * - Dado d20 bordô marmorizado (lado direito abaixo dos marca-páginas; rola e quica pela madeira!)
+ * - Moeda antiga de bronze martelado (canto inferior-direito: liga/desliga sons táteis)
  *
- * Desktop (>= 1121px): pousados diretamente na madeira à esquerda da folha (position: sticky).
- * Tablet/Mobile (<= 1120px): doca compacta flutuante na base sem obstruir a leitura nem os marca-páginas.
+ * Desktop (>= 1161px): espalhados organicamente em volta da folha (.sheet-stack).
+ * Tablet/Mobile (<= 1160px): doca tátil compacta na base sem obstruir a leitura nem os marca-páginas.
  */
 
 @layer components {
   .desk-props {
-    position: sticky;
-    top: 3rem;
-    z-index: 12;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.45rem;
-    padding: 0.75rem 0.25rem;
+    position: absolute;
+    inset: 0;
+    z-index: 9;
     pointer-events: none;
     user-select: none;
     -webkit-user-select: none;
   }
 
-  /* Base comum de cada objeto clicável na mesa */
+  /* Base comum de cada objeto real sobre a madeira */
   .desk-prop {
-    position: relative;
+    position: absolute;
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 4px;
+    padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
     color: #efe4ce;
-    transform: rotate(var(--rest-rot, 0deg));
     transition:
-      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     filter:
-      drop-shadow(2px 4px 3px rgba(8, 4, 2, 0.48))
-      drop-shadow(5px 10px 12px rgba(6, 3, 1, 0.34));
+      drop-shadow(2px 4px 3px rgba(8, 4, 2, 0.52))
+      drop-shadow(6px 11px 13px rgba(6, 3, 1, 0.36));
   }
 
-  .desk-prop svg {
+  .desk-prop img {
     display: block;
-    overflow: visible;
-  }
-
-  .desk-prop:hover {
-    transform: translate(3px, -3px) rotate(var(--hover-rot, 2deg)) scale(1.03);
-    filter:
-      drop-shadow(4px 8px 6px rgba(8, 4, 2, 0.44))
-      drop-shadow(8px 16px 18px rgba(6, 3, 1, 0.3));
-  }
-
-  .desk-prop:active {
-    transform: translate(2px, 0px) rotate(var(--rest-rot, 0deg)) scale(0.98);
-  }
-
-  /* Estado ATIVO (ferramenta selecionada): desliza sutilmente em direção à folha
-     com leve reflexo quente de luminária de mesa (sem neon artificial) */
-  .desk-prop[aria-pressed="true"].is-tool {
-    transform: translate(14px, -4px) rotate(var(--active-rot, 6deg)) scale(1.045);
-    filter:
-      drop-shadow(0 0 10px rgba(235, 198, 118, 0.36))
-      drop-shadow(6px 11px 8px rgba(8, 4, 2, 0.5))
-      drop-shadow(10px 18px 20px rgba(6, 3, 1, 0.34));
-  }
-
-  /* Indicador mínimo de "em uso" (pequeno ponto âmbar quente ao lado do objeto ativo) */
-  .desk-prop.is-tool::after {
-    content: "";
-    position: absolute;
-    right: -4px;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #ecc774;
-    box-shadow: 0 0 8px rgba(236, 199, 116, 0.75);
-    opacity: 0;
-    transform: translateY(-50%) scale(0.4);
-    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    width: 100%;
+    height: auto;
     pointer-events: none;
-  }
-  .desk-prop[aria-pressed="true"].is-tool::after {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
+    -webkit-user-drag: none;
   }
 
-  /* Etiqueta discreta (estilo papelzinho/carimbo no hover ou foco por teclado) */
+  /* Etiqueta discreta no hover / foco por teclado (nunca aparece parada) */
   .prop-tip {
     position: absolute;
     left: 50%;
-    bottom: calc(100% + 6px);
-    transform: translateX(-50%) translateY(4px);
-    padding: 0.22rem 0.52rem;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px) rotate(var(--tip-counter-rot, 0deg));
+    padding: 0.24rem 0.56rem;
     border-radius: 3px;
-    background: rgba(24, 18, 13, 0.92);
+    background: rgba(20, 14, 10, 0.92);
     border: 1px solid rgba(232, 206, 152, 0.24);
     color: #f2e6ce;
     font-family: var(--font-mono);
@@ -111,61 +67,60 @@
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
     transition: opacity 0.18s ease, transform 0.2s ease;
-    z-index: 20;
+    z-index: 30;
   }
   .desk-prop:hover .prop-tip,
   .desk-prop:focus-visible .prop-tip {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(-50%) translateY(0) rotate(var(--tip-counter-rot, 0deg));
   }
 
-  /* ---------- 1. Lápis Grafite 2B ---------- */
-  .prop-pencil {
-    --rest-rot: -7deg;
-    --hover-rot: -3deg;
-    --active-rot: 7deg;
-  }
-  .prop-pencil svg {
-    width: 40px;
-    height: 208px;
-  }
-
-  /* ---------- 2. Borracha Real com Capa ---------- */
+  /* ==========================================================================
+     1. BORRACHA BRANCA GASTA COM RABISCO DE BIC (Topo-Esquerda da madeira)
+     ========================================================================== */
   .prop-eraser {
-    --rest-rot: 9deg;
-    --hover-rot: 4deg;
-    --active-rot: -7deg;
+    left: -146px;
+    top: 136px;
+    width: 96px;
+    --tip-counter-rot: -15deg;
+    transform: rotate(15deg);
   }
-  .prop-eraser svg {
-    width: 82px;
-    height: 50px;
+  .prop-eraser:hover {
+    --tip-counter-rot: -11deg;
+    transform: translate(3px, -3px) rotate(11deg) scale(1.03);
+    filter:
+      drop-shadow(4px 8px 6px rgba(8, 4, 2, 0.48))
+      drop-shadow(9px 16px 18px rgba(6, 3, 1, 0.32));
+  }
+  .prop-eraser[aria-pressed="true"] {
+    --tip-counter-rot: -5deg;
+    transform: translate(18px, 6px) rotate(5deg) scale(1.05);
+    filter:
+      drop-shadow(0 0 11px rgba(235, 198, 118, 0.38))
+      drop-shadow(6px 12px 9px rgba(8, 4, 2, 0.52))
+      drop-shadow(11px 18px 20px rgba(6, 3, 1, 0.34));
   }
 
-  /* ---------- 3. Tira contextual de papel: Desfazer / Restaurar (oculta até haver risco) ---------- */
+  /* ==========================================================================
+     2. TIRA CONTEXTUAL DE PAPEL (Desfazer / Restaurar) — oculta até riscar/apagar
+     ========================================================================== */
   .prop-undo-wrap {
+    position: absolute;
+    left: -152px;
+    top: 204px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.38rem;
-    max-height: 0;
-    margin-top: -1.2rem;
-    overflow: hidden;
+    align-items: flex-start;
+    gap: 0.44rem;
     opacity: 0;
     transform: translateY(-6px);
     pointer-events: none;
-    transition:
-      max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      margin-top 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.22s ease,
-      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(2px 4px 5px rgba(8, 4, 2, 0.46));
+    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .prop-undo-wrap.is-visible {
-    max-height: 76px;
-    margin-top: -0.45rem;
-    padding: 4px 2px;
-    overflow: visible;
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
@@ -173,77 +128,158 @@
 
   .prop-paper-slip {
     border: 0;
-    padding: 0.24rem 0.62rem;
-    border-radius: 2px;
+    padding: 0.28rem 0.78rem 0.28rem 0.6rem;
     background:
       var(--tex-paper-grain),
       linear-gradient(175deg, #efe2be 0%, #dfc99a 100%);
     color: #2c2217;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transform: rotate(-2.2deg);
-    box-shadow:
-      0 2px 4px rgba(10, 5, 2, 0.36),
-      inset 0 1px 0 rgba(255, 251, 240, 0.65);
-    transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    transform: rotate(-3deg);
+    clip-path: polygon(0 0, 96% 0, 100% 20%, 95% 46%, 99% 72%, 94% 100%, 0 100%);
+    transition: transform 0.18s ease, opacity 0.18s ease;
   }
   .prop-paper-slip--restore {
-    transform: rotate(1.8deg);
+    transform: rotate(2.2deg);
+    margin-left: 8px;
     background:
       var(--tex-paper-grain),
-      linear-gradient(175deg, #e2d3b2 0%, #d1bc91 100%);
+      linear-gradient(175deg, #e2d3b2 0%, #cfb88c 100%);
+    clip-path: polygon(0 0, 95% 0, 99% 28%, 94% 55%, 100% 80%, 95% 100%, 0 100%);
   }
   .prop-paper-slip:hover:not(:disabled) {
     transform: translateY(-1px) rotate(0deg);
-    box-shadow: 0 4px 8px rgba(10, 5, 2, 0.42);
   }
   .prop-paper-slip:disabled {
     opacity: 0.42;
     cursor: not-allowed;
   }
 
-  /* ---------- 4. Dado d20 Top-Down (2D leve, zero WebGL) ---------- */
+  /* ==========================================================================
+     3. LÁPIS ESCOLAR VERDE SURRADO Nº 2 · HB
+     Em repouso: pousado na diagonal sobre a margem vazia esquerda da folha!
+     Ao clicar: desliza suavemente para o lado na madeira deixando o papel 100% livre.
+     ========================================================================== */
+  .prop-pencil {
+    left: -14px;
+    top: 378px;
+    width: 25px;
+    --tip-counter-rot: 17deg;
+    transform: rotate(-17deg);
+    /* Sombra levemente mais próxima quando descansando sobre o papel */
+    filter:
+      drop-shadow(2px 4px 3px rgba(24, 16, 8, 0.44))
+      drop-shadow(5px 9px 10px rgba(16, 10, 4, 0.28));
+  }
+  .prop-pencil:hover {
+    --tip-counter-rot: 13deg;
+    transform: translate(-6px, -3px) rotate(-13deg) scale(1.02);
+    filter:
+      drop-shadow(4px 8px 6px rgba(16, 10, 4, 0.44))
+      drop-shadow(8px 15px 16px rgba(10, 6, 2, 0.3));
+  }
+  .prop-pencil[aria-pressed="true"] {
+    /* Sai tranquilamente de cima da folha para o lado esquerdo sobre a madeira! */
+    --tip-counter-rot: 5deg;
+    transform: translate(-96px, -8px) rotate(-5deg) scale(1.04);
+    filter:
+      drop-shadow(0 0 12px rgba(235, 198, 118, 0.38))
+      drop-shadow(6px 12px 9px rgba(8, 4, 2, 0.54))
+      drop-shadow(11px 20px 22px rgba(6, 3, 1, 0.36));
+  }
+
+  /* ==========================================================================
+     4. DADO d20 BORDÔ MARMORIZADO (Lado direito abaixo dos marca-páginas)
+     Ao clicar: rola e quica de verdade para uma nova posição próxima na madeira!
+     ========================================================================== */
   .prop-d20-box {
-    position: relative;
+    position: absolute;
+    right: -136px;
+    top: 432px;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
-    pointer-events: auto;
+    transform: translate(var(--roll-x, 0px), var(--roll-y, 0px));
+    transition: transform 0.56s cubic-bezier(0.22, 0.85, 0.34, 1);
   }
 
   .prop-d20 {
-    --rest-rot: -11deg;
-    --hover-rot: -4deg;
+    position: relative;
+    width: 72px;
+    height: 82px;
+    --tip-counter-rot: calc(var(--roll-rot, -13deg) * -1);
+    transform: rotate(var(--roll-rot, -13deg));
+    transition:
+      transform 0.56s cubic-bezier(0.22, 0.85, 0.34, 1),
+      filter 0.28s ease;
   }
-  .prop-d20 svg {
-    width: 60px;
-    height: 60px;
+  .prop-d20:hover {
+    --tip-counter-rot: calc((var(--roll-rot, -13deg) + 8deg) * -1);
+    transform: translate(-2px, -3px) rotate(calc(var(--roll-rot, -13deg) + 8deg)) scale(1.04);
+    filter:
+      drop-shadow(4px 9px 7px rgba(8, 4, 2, 0.5))
+      drop-shadow(9px 17px 18px rgba(6, 3, 1, 0.34));
   }
-  .prop-d20.is-rolling svg {
-    animation: d20Roll 0.56s cubic-bezier(0.22, 0.85, 0.36, 1);
+  .prop-d20.is-rolling .prop-tip {
+    opacity: 0;
+  }
+
+  .prop-d20__body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .prop-d20.is-rolling .prop-d20__body {
+    animation: d20Bounce 0.56s cubic-bezier(0.22, 0.85, 0.36, 1);
   }
   .prop-d20.is-crit {
     filter:
-      drop-shadow(0 0 12px rgba(244, 206, 110, 0.72))
-      drop-shadow(3px 6px 5px rgba(8, 4, 2, 0.46));
+      drop-shadow(0 0 14px rgba(244, 206, 110, 0.72))
+      drop-shadow(3px 6px 6px rgba(8, 4, 2, 0.52));
   }
-  .prop-d20.is-fumble svg {
+  .prop-d20.is-fumble .prop-d20__body {
     animation: d20Fumble 0.36s ease;
   }
 
+  /* Número / símbolo em ouro velho gravado exatamente na face triangular central vazia do d20 */
+  .prop-d20__face {
+    position: absolute;
+    left: 50%;
+    top: 50.5%;
+    width: 34px;
+    height: 30px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .prop-d20__face svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 1px 0.8px rgba(18, 4, 6, 0.85));
+  }
+
   .prop-d20-readout {
+    margin-top: 4px;
     min-height: 1.1rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 3px;
     font-family: var(--font-mono);
     font-size: 0.64rem;
     letter-spacing: 0.05em;
-    color: rgba(239, 228, 206, 0.84);
+    color: rgba(239, 228, 206, 0.88);
     text-align: center;
+    white-space: nowrap;
     opacity: 0;
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     transition: opacity 0.22s ease, transform 0.22s ease;
     pointer-events: none;
   }
@@ -252,7 +288,7 @@
     transform: translateY(0);
   }
   .prop-d20-readout.is-crit {
-    color: #f3d078;
+    color: #f5d47a;
     font-weight: 600;
   }
   .prop-d20-readout.is-fumble {
@@ -260,201 +296,234 @@
     font-weight: 600;
   }
 
-  /* ---------- 5. Moeda / Selo de Som em Latão ---------- */
+  /* ==========================================================================
+     5. MOEDA ANTIGA DE BRONZE MARTELADO (Som tátil — canto inferior-direito)
+     ========================================================================== */
   .prop-sfx {
-    --rest-rot: 8deg;
-    --hover-rot: 18deg;
+    right: -98px;
+    top: 688px;
+    width: 46px;
+    height: 48px;
+    --tip-counter-rot: -20deg;
+    transform: rotate(20deg);
   }
-  .prop-sfx svg {
-    width: 40px;
-    height: 40px;
+  .prop-sfx:hover {
+    --tip-counter-rot: -32deg;
+    transform: translate(-2px, -3px) rotate(32deg) scale(1.06);
+    filter:
+      drop-shadow(3px 7px 6px rgba(8, 4, 2, 0.5))
+      drop-shadow(7px 14px 15px rgba(6, 3, 1, 0.34));
+  }
+  .prop-sfx[aria-pressed="false"] {
+    --tip-counter-rot: 14deg;
+    transform: rotate(-14deg);
+    opacity: 0.72;
+  }
+  .prop-sfx[aria-pressed="false"]:hover {
+    --tip-counter-rot: 4deg;
+    transform: translate(-2px, -3px) rotate(-4deg) scale(1.06);
+  }
+
+  .prop-sfx__engraving {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: multiply;
   }
   .prop-sfx .sfx-mute-slash {
     opacity: 0;
     transition: opacity 0.18s ease;
   }
-  .prop-sfx[aria-pressed="false"] {
-    --rest-rot: -14deg;
-    opacity: 0.74;
-  }
   .prop-sfx[aria-pressed="false"] .sfx-waves {
-    opacity: 0.28;
+    opacity: 0.25;
   }
   .prop-sfx[aria-pressed="false"] .sfx-mute-slash {
     opacity: 1;
   }
 
-  /* Mesa clara: ajusta contraste do texto de leitura do d20 */
-  [data-desk="clara"] .prop-d20-readout {
-    color: #3a2f22;
-  }
-  [data-desk="clara"] .prop-d20-readout.is-crit {
-    color: #7d5307;
-  }
-  [data-desk="clara"] .prop-d20-readout.is-fumble {
-    color: #8c2419;
-  }
+  /* Mesa clara */
+  [data-desk="clara"] .prop-d20-readout { color: #3a2f22; }
+  [data-desk="clara"] .prop-d20-readout.is-crit { color: #7d5307; }
+  [data-desk="clara"] .prop-d20-readout.is-fumble { color: #8c2419; }
 
-  /* Animações GPU-only (zero layout thrash) */
-  @media (min-width: 1121px) {
-    .prop-pencil.is-nudge,
-    .prop-eraser.is-nudge {
-      animation: propNudge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-  }
-
-  @keyframes propNudge {
-    0%   { transform: translate(0, 0) rotate(var(--rest-rot, 0deg)); }
-    35%  { transform: translate(8px, -3px) rotate(calc(var(--rest-rot, 0deg) + 8deg)); }
-    70%  { transform: translate(13px, -4px) rotate(calc(var(--active-rot, 6deg) - 2deg)); }
-    100% { transform: translate(14px, -4px) rotate(var(--active-rot, 6deg)); }
-  }
-
-  @keyframes d20Roll {
-    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-    22%  { transform: translate(6px, -10px) rotate(135deg) scale(1.1); }
-    46%  { transform: translate(-4px, 3px) rotate(265deg) scale(0.95); }
-    68%  { transform: translate(3px, -4px) rotate(335deg) scale(1.04); }
-    86%  { transform: translate(-1px, 1px) rotate(366deg) scale(0.99); }
-    100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+  /* Animações GPU-only (zero layout thrash, zero 3D/WebGL) */
+  @keyframes d20Bounce {
+    0%   { transform: scale(1) rotate(0deg); }
+    24%  { transform: scale(1.16) rotate(140deg); }
+    48%  { transform: scale(0.95) rotate(260deg); }
+    72%  { transform: scale(1.06) rotate(340deg); }
+    88%  { transform: scale(0.98) rotate(366deg); }
+    100% { transform: scale(1) rotate(360deg); }
   }
 
   @keyframes d20Fumble {
     0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-3px) rotate(-5deg); }
-    55% { transform: translateX(3px) rotate(5deg); }
+    25% { transform: translateX(-3px) rotate(-6deg); }
+    55% { transform: translateX(3px) rotate(6deg); }
     80% { transform: translateX(-2px); }
   }
 
   /* ==========================================================================
-     TABLET & MOBILE (<= 1120px): DOCA TÁTIL FLUTUANTE NA BASE
-     Mantém os mesmos objetos reais em escala compacta sem obstruir a leitura!
+     TABLET & MOBILE (<= 1160px): DOCA COMPACTA NA BASE COM OS MESMOS OBJETOS REAIS
      ========================================================================== */
-  @media (max-width: 1120px) {
+  @media (max-width: 1160px) {
     .desk-props {
       position: fixed;
-      top: auto;
-      left: 50%;
-      bottom: max(0.65rem, env(safe-area-inset-bottom));
+      inset: auto auto max(0.75rem, env(safe-area-inset-bottom)) 50%;
       transform: translateX(-50%);
       z-index: 40;
+      display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
       gap: 0.65rem;
-      padding: 0.35rem 0.85rem;
+      padding: 0.34rem 0.9rem;
       border-radius: 999px;
-      background: rgba(24, 17, 12, 0.88);
+      background: rgba(24, 17, 12, 0.92);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(232, 206, 152, 0.22);
       box-shadow:
-        0 6px 20px rgba(6, 3, 1, 0.45),
+        0 6px 22px rgba(6, 3, 1, 0.48),
         inset 0 1px 0 rgba(255, 245, 220, 0.1);
       pointer-events: auto;
+    }
+
+    .desk-prop,
+    .prop-d20-box,
+    .prop-undo-wrap {
+      position: relative;
+      inset: auto;
+      left: auto;
+      right: auto;
+      top: auto;
+      bottom: auto;
     }
 
     .desk-prop {
       min-width: 44px;
       min-height: 44px;
-      padding: 2px;
-      filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.52));
     }
 
-    .desk-prop:hover {
-      transform: translateY(-2px) rotate(var(--rest-rot, 0deg)) scale(1.04);
-    }
+    .prop-tip { display: none; }
 
-    .desk-prop[aria-pressed="true"].is-tool {
-      transform: translateY(-6px) rotate(var(--active-rot, 0deg)) scale(1.08);
-    }
-
-    .desk-prop.is-tool::after {
-      right: auto;
-      left: 50%;
-      top: auto;
-      bottom: -2px;
-      transform: translateX(-50%) scale(0.4);
-    }
-    .desk-prop[aria-pressed="true"].is-tool::after {
-      transform: translateX(-50%) scale(1);
-    }
-
-    .prop-tip {
-      display: none;
-    }
-
-    /* Lápis compacto inclinado dentro da doca mobile */
+    /* Lápis real em miniatura deitado na diagonal (cabe limpo dentro da pílula) */
     .prop-pencil {
-      --rest-rot: -36deg;
-      --active-rot: -18deg;
-      width: 44px;
+      order: 1;
+      width: 58px;
       height: 44px;
-      overflow: visible;
+      transform: rotate(-64deg);
     }
-    .prop-pencil svg {
-      width: 14px;
-      height: 54px;
+    .prop-pencil img {
+      width: auto;
+      height: 68px;
+    }
+    .prop-pencil:hover { transform: translateY(-2px) rotate(-60deg) scale(1.04); }
+    .prop-pencil[aria-pressed="true"] {
+      transform: translateY(-5px) rotate(-54deg) scale(1.09);
+      filter:
+        drop-shadow(0 0 8px rgba(235, 198, 118, 0.48))
+        drop-shadow(1px 4px 5px rgba(0, 0, 0, 0.56));
     }
 
+    /* Borracha real com rabisco em miniatura */
     .prop-eraser {
-      --rest-rot: 4deg;
-      --active-rot: -4deg;
+      order: 2;
+      width: 48px;
+      height: 44px;
+      transform: rotate(4deg);
     }
-    .prop-eraser svg {
-      width: 50px;
-      height: 31px;
+    .prop-eraser:hover { transform: translateY(-2px) rotate(0deg) scale(1.04); }
+    .prop-eraser[aria-pressed="true"] {
+      transform: translateY(-5px) rotate(-4deg) scale(1.08);
+      filter:
+        drop-shadow(0 0 8px rgba(235, 198, 118, 0.48))
+        drop-shadow(1px 4px 5px rgba(0, 0, 0, 0.56));
     }
 
-    .prop-d20 svg {
-      width: 38px;
-      height: 38px;
+    /* Tira Desfazer aparece só quando há histórico */
+    .prop-undo-wrap {
+      order: 3;
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.3rem;
+      filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.42));
+    }
+    .prop-undo-wrap.is-visible {
+      display: flex;
+    }
+    .prop-paper-slip {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0.24rem 0.52rem;
+      margin-left: 0;
+      transform: none;
+      font-size: 0.72rem;
+      border-radius: 3px;
+      clip-path: none;
+    }
+    .prop-paper-slip--restore {
+      clip-path: none;
     }
 
+    /* Dado d20 real em miniatura (sem deslocamento fora da doca) */
     .prop-d20-box {
-      gap: 0;
+      order: 4;
+      transform: none !important;
+    }
+    .prop-d20 {
+      width: 40px;
+      height: 46px;
+      transform: rotate(-8deg);
+    }
+    .prop-d20:hover { transform: translateY(-2px) rotate(0deg) scale(1.05); }
+    .prop-d20__face {
+      width: 21px;
+      height: 19px;
     }
     .prop-d20-readout {
       position: absolute;
-      bottom: calc(100% + 10px);
+      bottom: calc(100% + 12px);
       left: 50%;
+      margin-top: 0;
       transform: translateX(-50%) translateY(4px);
-      padding: 0.2rem 0.55rem;
+      padding: 0.22rem 0.6rem;
       border-radius: 999px;
-      background: rgba(24, 18, 13, 0.94);
+      background: rgba(22, 16, 11, 0.94);
       border: 1px solid rgba(232, 206, 152, 0.26);
       color: #f2e6ce;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
     .prop-d20-readout.is-shown {
       transform: translateX(-50%) translateY(0);
     }
 
-    .prop-sfx svg {
-      width: 34px;
-      height: 34px;
+    /* Moeda antiga em miniatura */
+    .prop-sfx {
+      order: 5;
+      width: 36px;
+      height: 38px;
+      transform: rotate(12deg);
     }
+    .prop-sfx:hover { transform: translateY(-2px) rotate(22deg) scale(1.05); }
+    .prop-sfx[aria-pressed="false"] { transform: rotate(-12deg); }
+  }
 
-    /* Desfazer aparece como pequeno botão compacto dentro da doca apenas quando há histórico */
-    .prop-undo-wrap {
-      display: none;
-      flex-direction: row;
-      max-height: none;
-      margin-top: 0;
-      padding: 0;
-      gap: 0.35rem;
+  @media (max-width: 540px) {
+    .desk-props {
+      gap: 0.48rem;
+      padding: 0.3rem 0.72rem;
     }
-    .prop-undo-wrap.is-visible {
-      display: flex;
-      max-height: none;
-      margin-top: 0;
-      padding: 0;
+    .prop-paper-slip__txt {
+      display: none;
     }
     .prop-paper-slip {
-      padding: 0.28rem 0.52rem;
-      transform: none;
-      font-size: 0.68rem;
+      padding: 0.24rem 0.46rem;
+      font-size: 0.86rem;
     }
   }
 }

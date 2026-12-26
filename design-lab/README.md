@@ -36,7 +36,12 @@ design-lab/
 │   ├── pencil-overlay/                  # [Ilha interativa] Lápis 2B + borracha 3–4 passadas + texto apagável
 │   │   ├── pencil-overlay.css
 │   │   └── pencil-canvas.js
-│   └── desk-props/                      # [Ilha interativa] Objetos físicos na mesa (Lápis, Borracha, d20, Som)
+│   └── desk-props/                      # [Ilha interativa] Objetos flat-lay reais na mesa (Lápis, Borracha, d20, Moeda)
+│       ├── assets/                      # 4 recortes .webp fotorrealistas (~33 KB total, 0% WebGL)
+│       │   ├── pencil.webp
+│       │   ├── eraser.webp
+│       │   ├── d20.webp
+│       │   └── coin.webp
 │       ├── desk-props.css
 │       └── desk-props.js
 │
@@ -49,13 +54,13 @@ design-lab/
 │
 ├── lab/                                 # Infraestrutura exclusiva do laboratório (não vai para produção)
 │   ├── lab-shell.css                    # Barra .lab-bar/.lab-btn + toggles de depuração
-│   └── bundle.py                        # Gera previews HTML standalone com CSS/JS embutidos
+│   └── bundle.py                        # Gera previews HTML standalone com CSS, JS e imagens .webp embutidos
 │
 └── pages/                               # Bancadas interativas por módulo
     ├── 00-folha.html                    # 6 variações da folha + clipe + lápis/borracha + sons
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
     ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
-    └── 03-desk-props.html               # Mesa sem barra de botões: Lápis 2B, Borracha, Dado d20 e Moeda de Som
+    └── 03-desk-props.html               # Mesa limpa com objetos reais flat-lay: Lápis Nº 2, Borracha, d20 e Moeda
 ```
 
 ---
@@ -70,7 +75,7 @@ design-lab/
 | `components/paperclip/` | Componente estático + micro-JS | `src/components/Paperclip.astro` |
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
-| `components/desk-props/` | **Ilha React interativa** | `src/components/islands/DeskProps.tsx` (`client:idle`) |
+| `components/desk-props/` | **Ilha React interativa** | `src/components/islands/DeskProps.tsx` (`client:idle`) + `public/assets/desk-props/*.webp` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -97,8 +102,8 @@ design-lab/
 - **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
 ### 03 — Objetos da Mesa (`pages/03-desk-props.html`) *(Em revisão)*
-- **Zero barra de botões:** objetos 2D leves em SVG + CSS (0% 3D/WebGL, 60fps) descansando na faixa esquerda da madeira no desktop (`>= 1121px`, mantendo a folha perfeitamente centralizada) e convertendo-se em doca compacta flutuante na base no tablet/mobile (`<= 1120px`).
-- **Peças:** Lápis Grafite 2B (toggle desenho + toque de madeira), Borracha com cinta vintage e canto sujo de grafite (toggle borracha + som abafado), tira de papel contextual `Desfazer / Restaurar` (só aparece após riscar/apagar), Dado d20 top-down (rolagem 2D de `1..20` com quiques na madeira e destaque para `20` natural / `1`) e Moeda de latão (liga/desliga sons).
+- **Fotos flat-lay 2D fotorrealistas (0% WebGL/3D, ~33 KB total, 60fps):** 4 recortes `.webp` sem fundo (`pencil.webp`, `eraser.webp`, `d20.webp`, `coin.webp`) com `drop-shadow` dinâmico e animações GPU-only, espalhados organicamente nos dois lados da madeira ao redor da folha no desktop (`>= 1161px`) e convertidos em doca flutuante compacta no tablet/mobile (`<= 1160px`).
+- **Peças:** Lápis escolar verde surrado `Nº 2 · HB` pousado na diagonal sobre a margem vazia esquerda da folha (ao clicar, **desliza suavemente para o lado na madeira** deixando 100% do papel livre), Borracha branca nua gasta com manchas de grafite, furinhos de ponta de lápis e rabisco de BIC azul (carinha + espadinha), tiras contextuais de papel rasgado `Desfazer / Restaurar` (ocultas até riscar/apagar), Dado d20 bordô marmorizado com número em ouro velho gravado na face central (rola e se desloca de verdade pela madeira à direita com som de quiques e reação no `20` natural / `1`) e Moeda antiga de bronze martelado (liga/desliga sons táteis).
 
 ---
 

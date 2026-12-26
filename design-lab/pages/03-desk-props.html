@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design Lab · 03 — Objetos da Mesa (Lápis, Borracha, Dado d20 e Som)</title>
+  <title>Design Lab · 03 — Objetos Reais na Mesa (Flat-Lay 2D)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
@@ -21,13 +21,13 @@
 <body>
   <script src="../foundations/svg-defs.js"></script>
 
-  <!-- Zero barras de botões: apenas a mesa, os objetos físicos reais à esquerda e o caderno centralizado -->
+  <!-- Mesa limpa sem nenhuma barra de botões: apenas o caderno centralizado e objetos reais jogados em volta -->
   <div class="desk-stage desk-stage--with-props">
-    <aside class="desk-props" id="desk-props" aria-label="Objetos sobre a mesa"></aside>
-
     <div class="sheet-stack" id="stack" data-sheet="ficha">
       <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
       <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <aside class="desk-props" id="desk-props" aria-label="Objetos reais sobre a mesa"></aside>
 
       <nav class="bookmarks" aria-label="Páginas do caderno">
         <ul class="bookmarks__list">
@@ -89,7 +89,7 @@
               <span class="field-item__value ink-bic" data-hand>Eng. de Software</span>
             </div>
             <div class="field-item">
-              <span class="field-item__label ink-stamp">Nível · Lápis 2B</span>
+              <span class="field-item__label ink-stamp">Nível · Lápis</span>
               <span class="field-item__value ink-pencil" data-hand data-erasable>NV. 24 · Full-Stack</span>
             </div>
             <div class="field-item">
@@ -98,23 +98,23 @@
             </div>
           </div>
 
-          <h2 class="sheet-h2 ink-nanquim ink-organic">Objetos sobre a mesa (sem barra de botões)</h2>
+          <h2 class="sheet-h2 ink-nanquim ink-organic">Objetos reais espalhados pela mesa (0% 3D)</h2>
           <p class="sheet-p ink-nanquim" data-hand>
-            Em vez de botões de interface flutuando no topo, os próprios objetos físicos descansam sobre a madeira ao lado da folha — todos em SVG 2D super leve (zero 3D, 60fps constante e navegação completa por teclado).
+            Sem barra de botões e sem fila lateral: os quatro objetos são fotos flat-lay leves (~33 KB no total) pousadas em cantos diferentes ao redor da folha, com sombra dinâmica em CSS e zero peso de WebGL.
           </p>
 
-          <h3 class="sheet-h3 ink-stamp">Experimente mexer nos objetos ao lado</h3>
+          <h3 class="sheet-h3 ink-stamp">Experimente mexer em cada objeto na mesa</h3>
           <ul class="sheet-list ink-bic">
-            <li data-hand>Clique no lápis 2B para começar a rabiscar na folha (clique de novo ou aperte Esc para guardar).</li>
-            <li data-hand>Clique na borracha para ligar o modo apagar — e esfregue por cima do texto a lápis abaixo.</li>
-            <li data-hand>A tira de papel "Desfazer / Restaurar" só aparece na mesa depois que você risca ou apaga algo.</li>
-            <li data-hand>Clique no dado d20 para rolar uma iniciativa rápida (1 a 20) com som de dado na madeira.</li>
-            <li data-hand>Clique na moeda de latão para ligar ou silenciar os sons táteis do caderno.</li>
+            <li data-hand>Clique no lápis verde encostado na margem esquerda — ele sai pro lado sozinho e libera a folha para você riscar (clique de novo ou aperte Esc para devolver).</li>
+            <li data-hand>Clique na borracha branca rabiscada lá em cima para ativar o modo apagar — e esfregue no trecho a lápis abaixo.</li>
+            <li data-hand>O pedacinho de papel "Desfazer / Restaurar" só aparece perto da borracha depois que você riscar ou apagar algo.</li>
+            <li data-hand>Clique no dado d20 bordô à direita para rolar de verdade pela madeira (com som de quiques e reação no 20 e no 1).</li>
+            <li data-hand>Clique na moeda antiga de bronze lá embaixo para ligar ou silenciar todos os sons táteis.</li>
           </ul>
 
-          <h3 class="sheet-h3 ink-stamp">Anotação a lápis 2B (teste a borracha aqui!)</h3>
+          <h3 class="sheet-h3 ink-stamp">Rascunho a lápis (teste a borracha aqui!)</h3>
           <p class="sheet-p ink-pencil" data-hand data-erasable>
-            Pegue a borracha na mesa ao lado e esfregue em qualquer palavra deste trecho — ou pegue o lápis 2B e faça uma anotação livre na margem da folha!
+            Ative a borracha com a espadinha ali na madeira e esfregue em qualquer palavra deste trecho — ou clique no lápis verde na margem e rabisque direto na folha!
           </p>
         </div>
       </main>
