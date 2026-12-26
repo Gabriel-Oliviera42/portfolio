@@ -1,0 +1,61 @@
+/* Componente interativo: PencilOverlay (Camada de Lápis 2B + Borracha sobre a folha)
+ *
+ * Migração Astro: <PencilOverlay client:idle /> (ilha React lazy-loaded)
+ * Desligado por padrão (pointer-events: none) para não bloquear seleção, links ou rolagem.
+ */
+
+@layer components {
+  .paper-sheet__canvas-slot {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 2px;
+    contain: strict;
+    isolation: isolate;
+    will-change: transform;
+  }
+
+  .paper-sheet--dogear .paper-sheet__canvas-slot {
+    clip-path: polygon(
+      0 0, 100% 0,
+      100% calc(100% - var(--dogear-size)),
+      calc(100% - var(--dogear-size)) 100%,
+      0 100%
+    );
+    transition: clip-path 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pencil-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+    opacity: 0.88;
+  }
+
+  .pencil-canvas--committed {
+    pointer-events: none;
+  }
+
+  .paper-sheet.is-drawing .paper-sheet__canvas-slot {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l2.2-6.2L16.8 3.2a1.8 1.8 0 0 1 2.5 0l1.5 1.5a1.8 1.8 0 0 1 0 2.5L9.2 18.8 3 21z' fill='%23efe2bd' stroke='%232f2a24' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 21l2.8-1L4 18.2 3 21z' fill='%232f2a24'/%3E%3C/svg%3E") 2 22, crosshair;
+  }
+
+  .paper-sheet.is-erasing .paper-sheet__canvas-slot {
+    pointer-events: auto;
+    touch-action: none;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='rgba(247,237,212,0.52)' stroke='%234a3f32' stroke-width='1.5' stroke-dasharray='3 2'/%3E%3C/svg%3E") 16 16, cell;
+  }
+
+  .paper-sheet.is-drawing .paper-sheet__content,
+  .paper-sheet.is-erasing .paper-sheet__content {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}

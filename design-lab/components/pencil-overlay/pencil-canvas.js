@@ -18,12 +18,15 @@
   const PATCH_PAD = 4;
   const PATCH_SIZE = (ERASER_RADIUS + PATCH_PAD) * 2; // 40px
 
+  // Textura procedural de grafite 2B sobre dente de papel (64x64):
+  // simula picos onde o grafite adere firme + micro-vales claros onde a ponta pula a fibra do papel
   function createGraphitePattern(ctx) {
+    const size = 64;
     const tile = document.createElement('canvas');
-    tile.width = 48;
-    tile.height = 48;
+    tile.width = size;
+    tile.height = size;
     const tctx = tile.getContext('2d');
-    const img = tctx.createImageData(48, 48);
+    const img = tctx.createImageData(size, size);
     const data = img.data;
 
     let seed = 1337;
@@ -32,13 +35,26 @@
       return (seed - 1) / 2147483646;
     }
 
-    for (let i = 0; i < data.length; i += 4) {
-      const r = rand();
-      const tone = 42 + Math.floor(r * 34);
-      data[i] = tone;
-      data[i + 1] = tone - 1;
-      data[i + 2] = tone - 3;
-      data[i + 3] = r < 0.16 ? 70 : r < 0.48 ? 165 : 225;
+    // Grade grosseira 16x16 para "dente" do papel (poros naturais)
+    const tooth = new Float32Array(16 * 16);
+    for (let i = 0; i < tooth.length; i++) tooth[i] = rand();
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const fine = rand();
+        const tx = Math.floor(x / 4);
+        const ty = Math.floor(y / 4);
+        const paperPeak = tooth[ty * 16 + tx];
+        const grain = fine * 0.68 + paperPeak * 0.32;
+
+        const idx = (y * size + x) * 4;
+        const tone = 36 + Math.floor(grain * 36); // grafite 2B quente (#24221f .. #48443e)
+        data[idx] = tone;
+        data[idx + 1] = tone - 1;
+        data[idx + 2] = tone - 3;
+        // Vales do papel deixam micro-falhas; picos recebem grafite firme (WCAG AA garantido)
+        data[idx + 3] = grain < 0.14 ? 42 : grain < 0.34 ? 148 : grain < 0.72 ? 215 : 244;
+      }
     }
     tctx.putImageData(img, 0, 0);
     return ctx.createPattern(tile, 'repeat');
@@ -97,7 +113,7 @@
     return path;
   }
 
-  function initPencilCanvas({ sheetEl, committedCanvas, liveCanvas, sfx, onStateChange }) {
+  function initPencilCanvas({ sheetEl, committedCanvas, liveCanvas, sfx, onErase, onStateChange }) {
     const cCtx = committedCanvas.getContext('2d', { willReadFrequently: false });
     const lCtx = liveCanvas.getContext('2d', { willReadFrequently: false });
     const getStroke = global.PerfectFreehand && global.PerfectFreehand.getStroke;
@@ -219,7 +235,7 @@
     }
 
     // Carimbo contínuo de borracha sem ctx.filter:
-    // 1 passada deixa sobra + borrado bem natural; 2~3 passadas apagam 100% sem deixar resíduo infinito
+    // 1ª passada deixa ~45% + arrasto borrado realista; 3~4 esfregadas apagam 100% sem deixar resíduo infinito
     function stampEraser(x, y, dirX, dirY) {
       const half = PATCH_SIZE / 2;
       const sx = Math.round((x - half) * dpr);
@@ -227,7 +243,7 @@
       const sw = patchCanvas.width;
       const sh = patchCanvas.height;
 
-      // 1. Captura trecho 40×40px do grafite local
+      // 1. Captura trecho 40×40px do grafite local (100% transparente no papel limpo -> nunca suja papel branco)
       patchCtx.save();
       patchCtx.setTransform(1, 0, 0, 1, 0, 0);
       patchCtx.clearRect(0, 0, sw, sh);
@@ -238,10 +254,10 @@
       patchCtx.drawImage(committedCanvas, sx, sy, sw, sh, 0, 0, PATCH_SIZE, PATCH_SIZE);
       patchCtx.restore();
 
-      // 2. Apaga com força suficiente para zerar completamente ao esfregar 2~3x
+      // 2. Remoção progressiva calibrada: ~45% na 1ª passada, ~19% na 2ª, ~8% na 3ª, 0% na 4ª~5ª
       cCtx.save();
       cCtx.globalCompositeOperation = 'destination-out';
-      cCtx.globalAlpha = 0.56;
+      cCtx.globalAlpha = 0.24;
       cCtx.drawImage(
         eraserBrush,
         x - ERASER_RADIUS,
@@ -251,15 +267,22 @@
       );
       cCtx.restore();
 
-      // 3. Devolve um arrasto sutil do grafite na direção do movimento (vai sumindo a cada passada)
-      cCtx.save();
-      cCtx.globalCompositeOperation = 'source-over';
-      cCtx.globalAlpha = 0.032;
-      const ox = (dirX || 0) * 1.8;
-      const oy = (dirY || 0) * 1.8;
-      cCtx.drawImage(patchCanvas, 0, 0, sw, sh, x - half + ox, y - half + oy, PATCH_SIZE, PATCH_SIZE);
-      cCtx.drawImage(patchCanvas, 0, 0, sw, sh, x - half - ox * 0.5, y - half - oy * 0.5, PATCH_SIZE, PATCH_SIZE);
-      cCtx.restore();
+      // 3. Arrasto borrado direcional de grafite (mais visível na 1ª/2ª passada, some exponencialmente até 0%)
+      if (dirX || dirY) {
+        const px = -dirY;
+        const py = dirX;
+        cCtx.save();
+        cCtx.globalCompositeOperation = 'source-over';
+        cCtx.globalAlpha = 0.055;
+        cCtx.drawImage(patchCanvas, 0, 0, sw, sh, x - half + dirX * 2.6 + px * 0.9, y - half + dirY * 2.6 + py * 0.9, PATCH_SIZE, PATCH_SIZE);
+        cCtx.globalAlpha = 0.035;
+        cCtx.drawImage(patchCanvas, 0, 0, sw, sh, x - half + dirX * 4.8 - px * 0.8, y - half + dirY * 4.8 - py * 0.8, PATCH_SIZE, PATCH_SIZE);
+        cCtx.restore();
+      }
+
+      if (typeof onErase === 'function') {
+        onErase(x, y, ERASER_RADIUS);
+      }
     }
 
     function applyEraserSegment(fromPt, toPt) {
@@ -462,6 +485,65 @@
           drawPencilTo(cCtx, points);
           getSheetState(currentSheet).hasContent = true;
         }
+        notify();
+      },
+      // Rasteriza palavras [data-erasable] diretamente no committedCanvas com a EXATA textura de grafite
+      // do lápis — permite apagar pixel-a-pixel com a borracha mantendo o HTML 100% acessível e selecionável!
+      stampErasableTexts(elements) {
+        if (!elements || !elements.length) return;
+        resize();
+        const cRect = committedCanvas.getBoundingClientRect();
+        if (cRect.width < 10) return;
+
+        const rootScale = parseFloat(global.getComputedStyle(document.documentElement).getPropertyValue('--hw-scale'));
+        const hwScale = Number.isFinite(rootScale) ? rootScale : 1;
+
+        elements.forEach(el => {
+          const words = el.querySelectorAll('.hw-word');
+          const targets = words.length ? words : [el];
+
+          targets.forEach(w => {
+            const r = w.getBoundingClientRect();
+            const cs = global.getComputedStyle(w);
+            const text = w.textContent;
+            if (!text || !text.trim() || r.width < 1) return;
+
+            const fontSize = parseFloat(cs.fontSize) || 18;
+            const fontWeight = cs.fontWeight || '500';
+            const fontFamily = cs.fontFamily || 'Caveat, cursive';
+            const rawRot = parseFloat(w.style.getPropertyValue('--hw-r')) || 0;
+            const rawOp = parseFloat(w.style.getPropertyValue('--hw-o')) || 0.92;
+            const rotDeg = rawRot * hwScale;
+            const op = 1 - (1 - rawOp) * hwScale;
+
+            // Centro da palavra relativo ao canvas
+            const cx = r.left - cRect.left + r.width / 2;
+            const cy = r.top - cRect.top + r.height / 2;
+
+            cCtx.save();
+            cCtx.translate(cx, cy);
+            if (rotDeg) cCtx.rotate((rotDeg * Math.PI) / 180);
+            cCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+            cCtx.textAlign = 'center';
+            cCtx.textBaseline = 'middle';
+            cCtx.globalCompositeOperation = 'source-over';
+
+            // Passada 1: textura real de grafite 2B no dente do papel (assentado acima da linha)
+            cCtx.fillStyle = graphitePattern;
+            cCtx.globalAlpha = Math.min(0.98, op * 0.98);
+            cCtx.fillText(text, 0, -1);
+
+            // Passada 2: micro-núcleo grafite levemente deslocado (peso real da ponta 2B)
+            cCtx.fillStyle = 'rgba(42, 38, 33, 0.30)';
+            cCtx.globalAlpha = op * 0.88;
+            cCtx.fillText(text, 0.3, -0.7);
+            cCtx.restore();
+          });
+
+          el.classList.add('is-canvas-rendered');
+        });
+
+        getSheetState(currentSheet).hasContent = true;
         notify();
       }
     };

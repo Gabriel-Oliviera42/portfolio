@@ -1,116 +1,118 @@
 # Design Lab — Caderno de Campo (Portfólio)
 
-Laboratório isolado (branch `design-lab`, sem alterar `main`) para prototipar e refinar cada componente visual do portfólio com calma antes da migração para **Astro + React + MDX + Tailwind**.
+Laboratório isolado (branch `design-lab`, sem alterar `main`) para projetar, testar e aprovar cada peça do portfólio antes da migração para **Astro + React + MDX + Tailwind v4**.
 
-> **Conceito central:** *"Um caderno de anotações de RPG, não um currículo."* Realismo tátil onde faz sentido (papel amarelado vivido, sem 3D), contraste WCAG AA preservado no centro de leitura e micro-interações sutis.
+> **Conceito central:** *"Um caderno de anotações de RPG, não um currículo."* Realismo tátil na medida certa (papel amarelado vivido, ficha impressa preenchida à mão, sem 3D artificial), acessibilidade WCAG AA e performance 60fps.
+
+> **Padrões e regras de arquitetura:** leia [STANDARDS.md](./STANDARDS.md) antes de criar qualquer novo componente ou página (taxonomia *"o que vira o quê"*, CSS `@layer`, contrato da pauta `2rem`, checklist e mapa de migração Astro).
 
 ---
 
-## Estrutura de pastas
+## Estrutura oficial do `design-lab/`
 
 ```text
 design-lab/
-├── README.md                  # Esta documentação
-├── styles/
-│   ├── tokens.css             # Variáveis de cor, sombras, baseline grid (32px), --mug-size (184px) e dimensões A4
-│   ├── textures.css           # Texturas SVG (grão, amassado, dobra), manchas, queimado lateral, rasgos, fitas, orelha dobrada e cursores
-│   └── global.css             # Reset, palco da mesa (.desk-stage), :focus-visible e prefers-reduced-motion
-├── components/
-│   ├── sheet.css              # Folha base oficial (.sheet-stack, .back-sheet, .paper-sheet, .paper-sheet__shadow, .paper-sheet__bg, .paper-sheet__content)
-│   ├── paperclip.css          # Componente independente: clipe metálico em 2 camadas + posição sutil por folha + animação ao clicar
-│   ├── bookmarks.css          # Componente independente: 4 marca-páginas diferentes (desktop lateral / mobile barra superior)
-│   ├── pencil-canvas.js       # Componente independente: desenho a lápis grafite + borracha contínua sem lag (60fps)
-│   └── paper-sfx.js           # Componente independente: sons táteis sutis via Web Audio API (clipe, folha, orelha, lápis, borracha)
-├── vendor/
-│   └── perfect-freehand.js    # Biblioteca perfect-freehand v1.2.3 (MIT, 4.6 KB) vendored para uso offline/local
-└── pages/
-    └── 00-folha.html          # Bancada interativa das 6 variações da folha oficial + lápis/borracha + sons
+├── index.html                           # Hub visual do laboratório (links e status)
+├── README.md                            # Esta visão geral
+├── STANDARDS.md                         # Padrões, taxonomia, regras de pauta/CSS e checklist
+│
+├── foundations/                         # Regras globais e tokens (NÃO são componentes)
+│   ├── layers.css                       # Ordem das CSS Cascade Layers (@layer)
+│   ├── tokens.css                       # Fonte única de tokens (3 níveis: superfície, escrita/tintas, texturas)
+│   ├── reset.css                        # Reset, .desk-stage, :focus-visible, .sr-only, reduced-motion
+│   ├── typography.css                   # Tipografia oficial (Lora + Handlee + Caveat + Mono) + 5 tintas
+│   ├── baseline.css                     # Contrato da pauta de 2rem (.bl-*, .sheet-overlay, debug grid)
+│   └── svg-defs.js                      # Fonte única de <svg><defs> (filtros, gradientes e símbolos)
+│
+├── components/                          # Peças visuais reutilizáveis (1 pasta por componente)
+│   ├── notebook-sheet/                  # Folha oficial + 6 presets de desgaste + orelha dobrada
+│   │   ├── notebook-sheet.css
+│   │   └── notebook-sheet.js
+│   ├── paperclip/                       # Clipe metálico em 2 camadas + wiggle suave ao clicar
+│   │   ├── paperclip.css
+│   │   └── paperclip.js
+│   ├── bookmarks/                       # 8 marca-páginas físicos (intercalação real + mobile vertical)
+│   │   └── bookmarks.css
+│   └── pencil-overlay/                  # [Ilha interativa] Lápis 2B + borracha 3–4 passadas + texto apagável
+│       ├── pencil-overlay.css
+│       └── pencil-canvas.js
+│
+├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
+│   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
+│   └── handwriting.js                   # Micro-imperfeições determinísticas por palavra ([data-hand])
+│
+├── vendor/                              # Bibliotecas externas (no Astro -> package.json)
+│   └── perfect-freehand.js              # perfect-freehand v1.2.3 (MIT, 4.6 KB)
+│
+├── lab/                                 # Infraestrutura exclusiva do laboratório (não vai para produção)
+│   ├── lab-shell.css                    # Barra .lab-bar/.lab-btn + toggles de depuração
+│   └── bundle.py                        # Gera previews HTML standalone com CSS/JS embutidos
+│
+└── pages/                               # Bancadas interativas por módulo
+    ├── 00-folha.html                    # 6 variações da folha + clipe + lápis/borracha + sons
+    ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
+    └── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
 ```
 
 ---
 
-## Arquitetura dos componentes (e mapeamento futuro para Astro + React)
+## Mapeamento rápido para produção (Astro + React + Tailwind v4)
 
-Para facilitar manutenção e reuso, a folha não é um bloco monolítico — ela é composta por **5 peças independentes**:
-
-| Componente no `design-lab` | Responsabilidade | Mapeamento futuro (Astro + React) |
+| Peça no `design-lab/` | Tipo | Destino no Astro |
 | --- | --- | --- |
-| **Folha (`sheet.css` + `textures.css`)** | Papel pautado amassado, dobra central orgânica, linha de margem, folhas de fundo, orelha dobrada interativa e camadas de desgaste por `data-sheet`. | `<NotebookSheet variant="ficha \| diario \| capitulo \| grimorio \| guilda \| notas">` (`.astro`) |
-| **Clipe (`paperclip.css`)** | Clipe metálico em 2 camadas (`z-index: 1` atrás da folha e `z-index: 6` na frente), deslocamento bem sutil (`±4px`, `±0.8°`) entre páginas e balanço suave ao clicar. | `<Paperclip />` (`.astro` + micro-script leve) |
-| **Lápis e Borracha (`pencil-canvas.js` + `perfect-freehand.js`)** | Camada opcional sobre a folha (`pointer-events: none` por padrão). Lápis grafite com pressão simulada + borracha contínua que borra na 1ª passada e apaga 100% ao esfregar. | `<PencilOverlay client:idle />` (ilha React lazy-loaded dentro de `.paper-sheet__canvas-slot`) |
-| **Sons táteis (`paper-sfx.js`)** | Síntese sutil via Web Audio API (zero MP3 externo) para clipe, virar página, orelha dobrada, risco de lápis e fricção de borracha, com botão de ligar/silenciar. | Módulo utilitário `lib/paper-sfx.ts` com preferência salva em `localStorage` |
-| **Marca-páginas (`bookmarks.css`)** | Navegação principal entre as 4 seções com formatos e materiais distintos; vira barra superior fixa em telas `<= 860px`. | `<Bookmarks current={...} />` (`.astro`) |
+| `foundations/*.css` | Fundações & tokens | `src/styles/` (`@theme` + `@layer`) |
+| `foundations/svg-defs.js` | Sprite SVG global | `src/components/SvgDefs.astro` (montado no `BaseLayout.astro`) |
+| `components/notebook-sheet/` | Componente estático | `src/components/NotebookSheet.astro` |
+| `components/paperclip/` | Componente estático + micro-JS | `src/components/Paperclip.astro` |
+| `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
+| `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
+| `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
+| `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
+| `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
+| `lab/*` e `pages/*` | Apenas laboratório | Não migra |
 
 ---
 
-## Regras fixas da Folha Oficial
+## Inventário dos módulos aprovados
 
-1. **Base uniforme em todas as 6 páginas:** mesmo papel amarelado, pauta de caderno (`--line-step: 32px`), textura amassada (`opacity: 0.27`), dobra horizontal orgânica no meio e clipe metálico no topo.
-2. **Alinhamento ao baseline grid:** toda a tipografia futura deve seguir múltiplos de `--line-step: 32px` dentro de `.paper-sheet__content` (a letra segue a pauta, nunca o contrário).
-3. **Diâmetro físico padronizado do copo:** todos os anéis de café usam exatamente `--mug-size: 184px`.
-4. **Queimado lateral sutil:** sempre nas bordas laterais (nunca nos cantos de 90°), composto por halo tostado + camada caramelizada + borda fina escurecida.
-5. **Fitas adesivas como conserto real:** sempre coladas exatamente sobre um rasgo visível e recortadas rente à borda da folha via `.sheet-tapes` (`overflow: hidden`), como fita dobrada para trás da página.
-6. **Orelha dobrada sem fresta:** `clip-path` da folha e tamanho do botão `.corner-dogear` compartilham a mesma variável `--dogear-size` (`52px` -> `59px` no hover/foco), com verso fosco de papel.
+### 00 — Folha Oficial, Clipe, Lápis/Borracha e Sons (`pages/00-folha.html`)
+- **Base uniforme:** papel amarelado, pauta de `2rem` (`32px`), amassado (`opacity: 0.27`), dobra central orgânica, anel de copo padronizado (`--mug-size: 184px`), queimado lateral sutil (nunca nas quinas), fitas de conserto recortadas rente sobre rasgos reais e orelha dobrada sem fresta (`--dogear-size: 52px → 59px`).
+- **6 variações (`data-sheet`):** `ficha`, `diario`, `capitulo`, `grimorio`, `guilda`, `notas`.
+- **Lápis 2B & Borracha 60fps:** 2 canvases (`#pencil-committed` + `#pencil-live`), DPR até `2`, `getCoalescedEvents()`, `rAF`, zero `ctx.filter('blur')`, padrão procedural 64×64 de dente do papel, borracha progressiva em 3–4 passadas com arrasto borrado direcional e apagamento pixel-a-pixel em textos `[data-erasable]`.
 
-### As 6 variações (`data-sheet`)
+### 01 — Marca-Páginas (`pages/01-bookmarks.html`)
+- **Intercalação real de pilha:** `<nav class="bookmarks">` vive dentro de `.sheet-stack`; inativos em `z-index: 1` (atrás de `.paper-sheet` `z-index: 2`), ativo em `z-index: 5` (na frente da folha com cola/fita/grampos visíveis).
+- **Física em 2 partes:** `.bm__stuck` (100% imóvel) + `.bm__free` (dobra suave na borda sem degrau).
+- **8 variações prontas:** 2 post-its sem fita (`.bm--postit-amarelo`, `.bm--postit-kraft`) + 6 modelos com fita larga ou grampos (`.bm--fita-bordo`, `.bm--fita-musgo`, `.bm--rasgado`, `.bm--fita-ocre`, `.bm--couro`, `.bm--bilhete`).
+- **Mobile (`<= 860px`):** pilha no topo (`top: -100px`), texto vertical de baixo para cima e fixações 100% dentro da folha.
 
-| Preset | Uso previsto | Orelha dobrada | Fita conserto | Queimado lateral | Destaques |
-| --- | --- | :---: | :---: | :---: | --- |
-| `1. ficha` | Perfil / Início (`/`) | Sim | Não | Não | Anel topo-dir, gotas, umidade, tinta, foxing, 6 rasgos |
-| `2. diario` | Lista de projetos (`/projetos`) | Não | Esquerda | Não | Café na borda inf-esq, anel lateral, borrado, umidade |
-| `3. capitulo` | Página de projeto (`/projetos/[slug]`) | Sim | Não | Direita | Anel inf-esq, borrado lateral, umidade, tinta, rasgos |
-| `4. grimorio` | Certificados (`/certificados`) | Sim | Topo | Direita baixa | Anel topo-dir, café no topo, umidade, tinta, rasgos |
-| `5. guilda` | Contato (`/contato`) | Sim | Não | Direita | Anel inf-esq, café no topo, tinta, umidade, rasgos |
-| `6. notas` | Páginas extras / 404 / notas | Não | Esq + Dir | Esq + Dir | Anéis duplos (mesmo copo), café na borda, folha mais vivida |
+### 02 — Tipografia Oficial & 5 Instrumentos (`pages/02-tipografia.html`)
+- **Modo Ficha Impressa + Preenchimento à Mão:** `Lora` (títulos `h1`/`h2`), `IBM Plex Mono` (rótulos/carimbos), `Handlee` (canetas com micro-variação natural via `lib/handwriting.js`) e `Caveat` (lápis 2B).
+- **Pauta de `2rem`:** todo texto pousa sempre **acima** da linha da pauta, no desktop e no mobile, escalando proporcionalmente com as configurações do navegador.
+- **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
 ---
 
-## Notas de performance do Lápis e Borracha (por que não trava)
+## Como gerar previews standalone
 
-- **Dois canvases empilhados:** `#pencil-committed` guarda o desenho consolidado e `#pencil-live` desenha apenas o traço atual, limitado a `requestAnimationFrame` (máx. 60fps). Desenhar um traço novo é sempre **O(1)**, independente de quantos traços já existam.
-- **Sombra da folha isolada (`.paper-sheet__shadow`):** o `filter: drop-shadow(...)` envolve apenas `.paper-sheet__bg`, e **não** o `.paper-sheet` inteiro. Assim, repintar o canvas nunca força o navegador a recalcular o `drop-shadow` nem os filtros SVG do papel.
-- **Borracha sem `ctx.filter('blur')`:** usa um pincel radial granulado pré-renderizado uma única vez na inicialização + micro-borrado por 4 cópias leves de um recorte `40×40px` (acelerado por GPU).
-- **Undo O(1):** pilha de até 15 snapshots em memória por folha (instantâneo, sem re-executar histórico).
-- **Isolamento de composição:** `.paper-sheet__canvas-slot` usa `contain: strict; isolation: isolate; will-change: transform;` e DPR limitado a `1.5`.
+```bash
+# Empacotar uma bancada específica
+python3 design-lab/lab/bundle.py pages/02-tipografia.html /tmp/lab_02_tipografia.html
 
----
-
-## Marca-Páginas Oficiais (`components/bookmarks.css` · `pages/01-bookmarks.html`)
-
-- **Intercalação real de pilha:** `<nav class="bookmarks">` fica **dentro** de `.sheet-stack` (sem `z-index` próprio). Os marcadores inativos ficam em `z-index: 1` (**atrás** de `.paper-sheet` `z-index: 2`), e somente o marcador da folha atual (`.bm-wrap.is-active`) sobe para `z-index: 5` (**na frente** da folha, com sua fita/grampo/cola visível sobre o papel).
-- **Física em 2 partes:** cada botão tem `.bm__stuck` (100% imóvel sobre a folha) + `.bm__free` (sobrepõe `10px` na borda e faz dobra suave apenas na ponta externa com vinco de luz e sombra difusa).
-- **Mobile (`<= 860px` e `[data-view="mobile"]`):** mesma pilha real de folhas no topo (`top: -100px` alinhado no pixel exato da borda superior), texto vertical **de baixo para cima**, fitas/grampos 100% dentro da folha e rolagem horizontal quando há mais de 4 itens.
-
-### As 8 variações prontas
-
-| Classe | Tipo | Fixação | Uso padrão |
-| --- | --- | --- | --- |
-| `.bm--postit-amarelo` | Post-it amarelo amassado | Cola própria (faixa mais escura, sem fita) | **Ficha** (`Perfil`) |
-| `.bm--fita-bordo` | Fita gorgurão bordô (ponta em V) | `.bm-tape--vert` | **Diário** (`Projetos`) |
-| `.bm--fita-musgo` | Fita linho verde-musgo (chanfrada) | `.bm-tape--horiz` | **Grimório** (`Certificados`) |
-| `.bm--postit-kraft` | Post-it kraft amassado | Cola própria (faixa mais escura, sem fita) | **Guilda** (`Contato`) |
-| `.bm--rasgado` | Papel quadriculado rasgado dos dois lados | `.bm-staples` (2 grampos) | Extra (`Notas`) |
-| `.bm--fita-ocre` | Fita algodão ocre (chanfrada invertida) | `.bm-staples` (2 grampos) | Extra (`Capítulo`) |
-| `.bm--couro` | Tira de couro marrom costurada | `.bm-tape--vert` | Extra (`Rascunhos`) |
-| `.bm--bilhete` | Bilhete/canhoto picotado dos dois lados | `.bm-tape--vert` | Extra (`Inventário`) |
+# Empacotar todas as bancadas de uma vez
+python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
+```
 
 ---
 
-## Acessibilidade obrigatória
+## Roadmap
 
-- Contraste WCAG AA garantido no centro de leitura (todas as manchas têm opacidade controlada e ficam concentradas nas margens/bordas).
-- Modo lápis desligado por padrão (`pointer-events: none`), sem bloquear seleção de texto, links ou rolagem; tecla `Esc` sai do modo desenho.
-- `prefers-reduced-motion: reduce` desativa transições e animações do clipe e da orelha dobrada.
-- Navegação por teclado com `:focus-visible` explícito em todos os controles interativos.
-
----
-
-## Próximos passos (próxima sessão)
-
-- [x] **00 — Folha Oficial + Clipe + Lápis/Borracha + Sons** (`pages/00-folha.html`)
-- [x] **01 — Marca-páginas** (`pages/01-bookmarks.html` · 8 variações prontas, física em 2 partes com levantamento suave, desgaste/amassado, intercalação real de pilha de folhas e mobile vertical de baixo para cima)
-- [ ] **02 — Tipografia + Rasura a grafite** (fontes alinhadas ao grid de `32px`, títulos, notas de margem, variação de texto rasurado)
+- [x] **00 — Folha Oficial + Clipe + Lápis 2B/Borracha + Sons** (`pages/00-folha.html`)
+- [x] **01 — Marca-Páginas Físicos (8 variações + mobile)** (`pages/01-bookmarks.html`)
+- [x] **02 — Tipografia Oficial + Pauta `2rem` + 5 Instrumentos** (`pages/02-tipografia.html`)
+- [x] **Reorganização & Padrões do Design System** (`foundations/`, `components/`, `lib/`, `lab/`, `STANDARDS.md`)
 - [ ] **03 — Blocos da Ficha** (cabeçalho de personagem, atributos/skills, experiência, resumo)
 - [ ] **04 — Grimório** (cards de certificados + selos/credenciais)
 - [ ] **05 — Guilda** (cartão de contato, links e ações)
-- [ ] *(Depois)* **Diário de Projetos**, modo escuro e migração para **Astro + React + MDX + Tailwind**.
+- [ ] **06 — Diário de Projetos** + marcações especiais (palimpsesto, rasura, marca-texto, notas de margem)
+- [ ] *(Depois)* Modo escuro, `AGENTS.md` + skill `novo-relato-diario`, migração para **Astro + React + MDX + Tailwind v4**.

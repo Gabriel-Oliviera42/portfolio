@@ -1,0 +1,69 @@
+/* Contrato oficial da Pauta (Baseline Grid de 2rem = 32px).
+ *
+ * REGRAS PERMANENTES PARA TODOS OS COMPONENTES FUTUROS (Ficha, Grimório, Guilda, Diário):
+ * 1. Toda altura de linha (line-height), margem vertical e altura mínima de blocos escritos
+ *    diretamente na folha DEVE ser múltiplo exato de --line-step (2rem).
+ * 2. NUNCA usar border-bottom: 1px / border-top: 1px no fluxo sem compensar — isso desloca
+ *    todas as linhas abaixo em 1px! Use `.bl-field-line` (box-shadow inset) ou `.bl-divider`.
+ * 3. O ajuste fino para o texto ficar SEMPRE ACIMA da pauta usa `position: relative; top: var(--bl-*)`
+ *    (desloca só o visual, zero impacto no fluxo vertical).
+ * 4. Elementos colados por cima da folha (cards, fotos, post-its) usam `.sheet-overlay`:
+ *    cobrem a pauta com fundo próprio e mantêm margem externa múltipla de 2rem.
+ */
+
+@layer utilities {
+  .bl-row  { line-height: var(--line-step); }
+  .bl-h-1  { min-height: var(--line-step); }
+  .bl-h-2  { min-height: calc(var(--line-step) * 2); }
+  .bl-h-3  { min-height: calc(var(--line-step) * 3); }
+  .bl-h-4  { min-height: calc(var(--line-step) * 4); }
+
+  .bl-mt-0 { margin-top: 0; }
+  .bl-mt-1 { margin-top: var(--line-step); }
+  .bl-mt-2 { margin-top: calc(var(--line-step) * 2); }
+  .bl-mb-0 { margin-bottom: 0; }
+  .bl-mb-1 { margin-bottom: var(--line-step); }
+  .bl-mb-2 { margin-bottom: calc(var(--line-step) * 2); }
+
+  /* Divisória horizontal que ocupa exatamente 1 linha (2rem) e nunca desloca a pauta */
+  .bl-divider {
+    height: var(--line-step);
+    position: relative;
+  }
+  .bl-divider::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgba(92, 68, 34, 0.32);
+  }
+
+  /* Sublinhado de campo sem somar 1px de altura */
+  .bl-field-line {
+    box-shadow: inset 0 -1px 0 rgba(92, 68, 34, 0.34);
+  }
+
+  /* Bloco colado por cima da folha (cards do Grimório, fotos, post-its) */
+  .sheet-overlay {
+    position: relative;
+    z-index: 2;
+    margin-block: var(--line-step);
+  }
+
+  /* Auditoria visual da grade de 2rem (ativada por [data-debug-grid="on"]) */
+  [data-debug-grid="on"] .paper-sheet__content {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(210, 40, 120, 0.08) 0 calc(var(--line-step) - 1px),
+      rgba(210, 40, 120, 0.42) calc(var(--line-step) - 1px) var(--line-step)
+    );
+    background-position: 0 var(--sheet-pad-top);
+  }
+  @media (max-width: 860px) {
+    [data-debug-grid="on"] .paper-sheet__content {
+      background-position: 0 var(--line-step);
+    }
+  }
+}

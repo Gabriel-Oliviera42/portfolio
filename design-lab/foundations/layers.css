@@ -1,0 +1,13 @@
+/* Ordem oficial das CSS Cascade Layers do Design System.
+ *
+ * DEVE ser o primeiro stylesheet importado em qualquer página.
+ * Elimina brigas de especificidade e mapeia 1:1 para Tailwind v4 na migração Astro:
+ *   reset      -> reset mínimo e acessibilidade global
+ *   tokens     -> custom properties (3 níveis: superfície, semântico/escrita, texturas)
+ *   base       -> tipografia oficial e os 5 instrumentos de escrita
+ *   layout     -> palco da mesa (.desk-stage) e grids estruturais
+ *   components -> peças visuais independentes (folha, clipe, marca-páginas, canvas, blocos...)
+ *   utilities  -> contrato da pauta de 2rem (.bl-*, .sheet-overlay)
+ *   lab        -> controles exclusivos das bancadas do Design Lab (não vai para produção)
+ */
+@layer reset, tokens, base, layout, components, utilities, lab;

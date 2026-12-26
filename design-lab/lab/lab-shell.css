@@ -1,0 +1,90 @@
+/* Infraestrutura exclusiva das bancadas do Design Lab (NÃO vai para produção no Astro).
+ *
+ * Centraliza a barra de controles (.lab-bar/.lab-btn) e os toggles de inspeção de camadas
+ * ([data-coffee="off"], [data-view="mobile"], etc.) em @layer lab.
+ */
+
+@layer lab {
+  .lab-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.68rem 1rem;
+    background: rgba(16, 11, 8, 0.92);
+    border-bottom: 1px solid rgba(255, 236, 200, 0.14);
+    color: #efe4ce;
+    font-size: 0.82rem;
+  }
+
+  .lab-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .lab-label {
+    opacity: 0.72;
+    margin-right: 0.2rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  .lab-btn {
+    min-height: 30px;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 236, 200, 0.26);
+    background: transparent;
+    color: #efe4ce;
+    font: 500 0.78rem/1 inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .lab-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .lab-btn[aria-pressed="true"] {
+    background: #e4ca82;
+    border-color: #e4ca82;
+    color: #1f1a14;
+  }
+
+  .lab-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 236, 200, 0.18);
+    margin: 0 0.2rem;
+  }
+
+  /* Toggles de inspeção de camadas da folha */
+  [data-coffee="off"] .stain-coffee { opacity: 0; }
+  [data-crease="off"] .sheet-crease { opacity: 0; }
+  [data-crumple="off"] .sheet-crumple { opacity: 0; }
+  [data-extras="off"] .wear-scorch,
+  [data-extras="off"] .wear-tape,
+  [data-extras="off"] .wear-water,
+  [data-extras="off"] .wear-inkblot,
+  [data-extras="off"] .wear-foxing,
+  [data-extras="off"] .wear-thumb,
+  [data-extras="off"] .wear-rip { opacity: 0; }
+  [data-clip="off"] .paperclip-back,
+  [data-clip="off"] .paperclip-front { opacity: 0; pointer-events: none; }
+  [data-margin="off"] .sheet-margin-line { opacity: 0; }
+  [data-margin="off"] .paper-sheet__content { padding-left: var(--sheet-pad-x); }
+
+  /* Simulador mobile no desktop (usado na bancada 01-bookmarks) */
+  [data-view="mobile"] .desk-stage {
+    padding-right: 0.65rem;
+  }
+}

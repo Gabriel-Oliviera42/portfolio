@@ -1,0 +1,242 @@
+/* Tipografia oficial e os 5 instrumentos físicos de escrita no papel.
+ *
+ * Consome os tokens definidos em foundations/tokens.css:
+ * - Títulos impressos da ficha (.sheet-h1, .sheet-h2): Lora
+ * - Rótulos / Carimbo (.sheet-h3, .ink-stamp):         IBM Plex Mono
+ * - Preenchimento à caneta (.sheet-p, .sheet-list):    Handlee
+ * - Anotações a lápis 2B (.ink-pencil):                Caveat (apagável pixel-a-pixel se [data-erasable])
+ */
+
+@layer base {
+  .sheet-typo {
+    font-family: var(--font-body);
+    font-feature-settings: "calt" 1, "liga" 1;
+    font-variant-ligatures: contextual common-ligatures;
+    color: var(--ink-nanquim-hex);
+    isolation: isolate;
+  }
+
+  /* Micro-imperfeições determinísticas por palavra (geradas por lib/handwriting.js) */
+  .hw-word {
+    display: inline-block;
+    transform:
+      translateY(calc(var(--hw-y, 0px) * var(--hw-scale)))
+      rotate(calc(var(--hw-r, 0deg) * var(--hw-scale)));
+    opacity: calc(1 - (1 - var(--hw-o, 1)) * var(--hw-scale));
+  }
+
+  /* ==========================================================================
+     OS 5 INSTRUMENTOS DE ESCRITA REAIS NO PAPEL
+     ========================================================================== */
+
+  /* 1. Caneta Nanquim (Preta / Sépia líquida) */
+  .ink-nanquim {
+    color: var(--ink-nanquim-hex);
+    mix-blend-mode: multiply;
+  }
+  .ink-nanquim .hw-word,
+  .ink-nanquim:not([data-hand]) {
+    background-image: var(--tex-ink-nanquim), linear-gradient(180deg, #130f0b, #1d1712);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 0.45px rgba(20, 15, 11, 0.32));
+  }
+
+  /* Absorção orgânica nas fibras (usar SOMENTE em títulos curtos h1/h2 — 60fps garantido) */
+  .ink-organic {
+    filter: url(#ink-bleed);
+  }
+
+  /* 2. Caneta Esferográfica (Azul BIC — óleo seco com micro-grão de esfera) */
+  .ink-bic {
+    color: var(--ink-bic-hex);
+    mix-blend-mode: multiply;
+  }
+  .ink-bic .hw-word,
+  .ink-bic:not([data-hand]) {
+    padding: 0 0.04em;
+    margin: 0 -0.04em;
+    background-image: var(--tex-ink-bic), linear-gradient(180deg, #153264, #1e427d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 0.3px rgba(22, 51, 102, 0.22));
+  }
+
+  /* 3. Caneta Vermelha / Bordô (revisões e destaques pontuais) */
+  .ink-red {
+    color: var(--ink-red-hex);
+    mix-blend-mode: multiply;
+  }
+  .ink-red .hw-word,
+  .ink-red:not([data-hand]) {
+    padding: 0 0.04em;
+    margin: 0 -0.04em;
+    background-image: var(--tex-ink-red), linear-gradient(180deg, #7a1e16, #8d291f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 0.35px rgba(124, 31, 23, 0.2));
+  }
+
+  /* 4. Lápis Grafite 2B (modo CSS fixo ou fallback antes de rasterizar no canvas) */
+  .ink-pencil {
+    font-family: var(--font-pencil);
+    color: var(--ink-pencil-hex);
+    mix-blend-mode: multiply;
+  }
+  .ink-pencil .hw-word,
+  .ink-pencil:not([data-hand]) {
+    padding: 0 0.08em;
+    margin: 0 -0.04em;
+    background-image: var(--tex-ink-pencil), linear-gradient(180deg, #35322d, #49453e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0.25px 0.3px 0.25px rgba(42, 38, 33, 0.18));
+  }
+
+  /* 5. Carimbo / Máquina de Escrever (rótulos técnicos impressos da ficha) */
+  .ink-stamp {
+    font-family: var(--font-mono);
+    color: var(--ink-stamp-hex);
+    mix-blend-mode: multiply;
+    background-image: var(--tex-ink-stamp), linear-gradient(180deg, #43382c, #544738);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ==========================================================================
+     HIERARQUIA TIPOGRÁFICA TRAVADA NA PAUTA (--line-step: 2rem = 32px)
+     Todo texto pousa SEMPRE ACIMA da linha horizontal, igual escrita real!
+     ========================================================================== */
+
+  .sheet-h1 {
+    position: relative;
+    top: var(--bl-h1);
+    font-family: var(--font-printed);
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: calc(var(--line-step) * 2);
+    margin: 0 0 var(--line-step);
+    letter-spacing: -0.015em;
+  }
+  .sheet-h1 .hw-word { transform: none; opacity: 1; }
+  @media (max-width: 860px) {
+    .sheet-h1 { font-size: 1.9rem; top: 11px; }
+  }
+
+  .sheet-h2 {
+    position: relative;
+    top: var(--bl-h2);
+    font-family: var(--font-printed);
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: var(--line-step);
+    margin: var(--line-step) 0 0;
+    letter-spacing: -0.01em;
+  }
+  .sheet-h2 .hw-word { transform: none; opacity: 1; }
+
+  .sheet-h3 {
+    position: relative;
+    top: var(--bl-h3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: var(--line-step);
+    margin: var(--line-step) 0 0;
+  }
+
+  .sheet-p {
+    position: relative;
+    top: var(--bl-body);
+    font-size: var(--body-size);
+    font-weight: 400;
+    line-height: var(--line-step);
+    margin: 0 0 var(--line-step);
+  }
+
+  .sheet-p.ink-pencil {
+    top: var(--bl-pencil);
+    font-size: var(--pencil-size);
+    font-weight: 500;
+    line-height: var(--line-step);
+  }
+
+  .sheet-list {
+    position: relative;
+    top: var(--bl-body);
+    margin: 0 0 var(--line-step);
+    padding-left: 1.35rem;
+    list-style: none;
+  }
+  .sheet-list li {
+    position: relative;
+    font-size: var(--body-size);
+    line-height: var(--line-step);
+  }
+  .sheet-list li::before {
+    content: "–";
+    position: absolute;
+    left: -1.1rem;
+    opacity: 0.65;
+  }
+
+  /* Campos base de ficha alinhados na pauta (mínimo 2 linhas = 4rem) */
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0 1.25rem;
+    margin: 0 0 var(--line-step);
+  }
+  .field-item {
+    min-height: calc(var(--line-step) * 2);
+    position: relative;
+  }
+  .field-item__label {
+    display: block;
+    position: relative;
+    top: var(--bl-h3);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: var(--line-step);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .field-item__value {
+    display: block;
+    position: relative;
+    top: var(--bl-body);
+    font-size: calc(var(--body-size) * 1.04);
+    font-weight: 400;
+    line-height: var(--line-step);
+  }
+  .field-item__value.ink-pencil {
+    top: var(--bl-pencil);
+    font-size: var(--pencil-size);
+    font-weight: 500;
+  }
+
+  /* Modo canvas-rendered para lápis apagável pixel-a-pixel:
+     preserva seleção, cópia, Ctrl+F e leitores de tela no HTML subjacente. */
+  .is-canvas-rendered,
+  .is-canvas-rendered .hw-word {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    background-image: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+  .is-canvas-rendered::selection,
+  .is-canvas-rendered .hw-word::selection {
+    background: rgba(180, 146, 72, 0.35);
+  }
+}

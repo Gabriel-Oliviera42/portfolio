@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-debug-grid="off" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 02 — Tipografia Oficial (Lora + Handlee + Caveat + Mono)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Apenas as 4 fontes oficiais escolhidas -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../foundations/layers.css">
+  <link rel="stylesheet" href="../foundations/tokens.css">
+  <link rel="stylesheet" href="../foundations/reset.css">
+  <link rel="stylesheet" href="../foundations/typography.css">
+  <link rel="stylesheet" href="../foundations/baseline.css">
+  <link rel="stylesheet" href="../components/notebook-sheet/notebook-sheet.css">
+  <link rel="stylesheet" href="../components/paperclip/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
+  <link rel="stylesheet" href="../components/pencil-overlay/pencil-overlay.css">
+  <link rel="stylesheet" href="../lab/lab-shell.css">
+</head>
+<body>
+  <script src="../foundations/svg-defs.js"></script>
+
+  <div class="lab-bar" role="region" aria-label="Ferramentas da folha">
+    <div class="lab-row">
+      <span class="lab-label">Tipografia Oficial: Lora + Handlee + Caveat + Mono</span>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" type="button" id="tool-pencil" aria-pressed="false">✏️ Lápis 2B</button>
+      <button class="lab-btn" type="button" id="tool-eraser" aria-pressed="false">Borracha</button>
+      <button class="lab-btn" type="button" id="tool-undo" disabled>Desfazer</button>
+      <button class="lab-btn" type="button" id="tool-restore">Restaurar lápis</button>
+      <span class="lab-sep" aria-hidden="true"></span>
+      <button class="lab-btn" type="button" id="toggle-grid" aria-pressed="false">📏 Grade 2rem</button>
+      <button class="lab-btn" type="button" id="toggle-sfx" aria-pressed="true">🔊 Sons</button>
+    </div>
+  </div>
+
+  <div class="desk-stage">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <nav class="bookmarks" aria-label="Páginas do caderno">
+        <ul class="bookmarks__list">
+          <li class="bm-wrap is-active" data-depth="deep"><button class="bm bm--postit-amarelo" type="button" aria-current="page"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Ficha</span><span class="bm__sub">Perfil</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="mid"><span class="bm-tape bm-tape--vert" aria-hidden="true"></span><button class="bm bm--fita-bordo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Diário</span><span class="bm__sub">Projetos</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="deep"><span class="bm-tape bm-tape--horiz" aria-hidden="true"></span><button class="bm bm--fita-musgo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Grimório</span><span class="bm__sub">Certificados</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="out"><button class="bm bm--postit-kraft" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Guilda</span><span class="bm__sub">Contato</span></span></span></button></li>
+        </ul>
+      </nav>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <div class="paper-sheet__canvas-slot">
+          <canvas class="pencil-canvas pencil-canvas--committed" id="pencil-committed" aria-hidden="true"></canvas>
+          <canvas class="pencil-canvas" id="pencil-live" aria-label="Área de desenho a lápis sobre a folha"></canvas>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content sheet-typo">
+          <h1 class="sheet-h1 ink-nanquim ink-organic">Gabriel Lourenço</h1>
+
+          <div class="field-grid">
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Classe · Azul BIC</span>
+              <span class="field-item__value ink-bic" data-hand>Eng. de Software</span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Nível · Lápis 2B</span>
+              <span class="field-item__value ink-pencil" data-hand data-erasable>NV. 24 · Full-Stack</span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Status · Vermelha</span>
+              <span class="field-item__value ink-red" data-hand>Disponível p/ projetos</span>
+            </div>
+          </div>
+
+          <h2 class="sheet-h2 ink-nanquim ink-organic">1. Caneta Nanquim (Preta — Preenchimento Fixo)</h2>
+          <p class="sheet-p ink-nanquim" data-hand>
+            Escrita definitiva assentada sempre acima da linha da pauta, como no caderno real. Repare nos acentos em português — páginas, associação, acessível, correria, ferramenta — e na textura da tinta absorvida no papel.
+          </p>
+
+          <h3 class="sheet-h3 ink-stamp">2. Caneta Esferográfica Azul (BIC — Campos e Descrições)</h3>
+          <p class="sheet-p ink-bic" data-hand>
+            A esferográfica azul traz um traço levemente mais seco e oleoso, típico de anotações reais. Ideal para preencher campos definitivos da ficha, descrições técnicas e blocos de experiência sem cansar a leitura.
+          </p>
+
+          <h3 class="sheet-h3 ink-stamp">3. Caneta Vermelha / Bordô (Revisões e Destaques)</h3>
+          <p class="sheet-p ink-red" data-hand>
+            Usada com moderação para observações importantes, revisões de código ou alertas pontuais — mantendo contraste alto sobre o papel.
+          </p>
+
+          <h3 class="sheet-h3 ink-stamp">4. Lápis Grafite 2B (Apagável Pixel-a-Pixel)</h3>
+          <p class="sheet-p ink-pencil" data-hand data-erasable>
+            Este bloco inteiro é escrito com grafite 2B sobre o dente do papel: ative a Borracha acima e esfregue 3 a 4 vezes em qualquer letra para borrar e apagar exatamente onde passar!
+          </p>
+
+          <h3 class="sheet-h3 ink-stamp">5. Lista na Pauta (Ritmo de 2rem)</h3>
+          <ul class="sheet-list ink-nanquim">
+            <li data-hand>Cada linha pousa sempre acima da pauta, tanto no desktop quanto no celular.</li>
+            <li data-hand>HTML semântico preservado por baixo para seleção, busca e leitores de tela.</li>
+            <li data-hand>Cinco instrumentos prontos para usar na Ficha, Grimório, Guilda e Diário.</li>
+          </ul>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../vendor/perfect-freehand.js"></script>
+  <script src="../lib/paper-sfx.js"></script>
+  <script src="../lib/handwriting.js"></script>
+  <script src="../components/paperclip/paperclip.js"></script>
+  <script src="../components/notebook-sheet/notebook-sheet.js"></script>
+  <script src="../components/pencil-overlay/pencil-canvas.js"></script>
+  <script>
+    const root = document.documentElement;
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const liveCanvas = document.getElementById('pencil-live');
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    window.initPaperclip({ stackEl: stack, clipBtn: document.getElementById('clip-btn'), sfx });
+    window.initDogear({ sheetEl: sheet, dogearBtn: document.getElementById('dogear-btn'), sfx });
+    window.initHandwriting(sheet);
+
+    const erasableEls = Array.from(sheet.querySelectorAll('[data-erasable]'));
+    const btnPencil = document.getElementById('tool-pencil');
+    const btnEraser = document.getElementById('tool-eraser');
+    const btnUndo = document.getElementById('tool-undo');
+
+    const pencilApi = window.initPencilCanvas({
+      sheetEl: sheet,
+      committedCanvas: document.getElementById('pencil-committed'),
+      liveCanvas,
+      sfx,
+      onStateChange({ tool, canUndo }) {
+        btnPencil.setAttribute('aria-pressed', String(tool === 'pencil'));
+        btnEraser.setAttribute('aria-pressed', String(tool === 'eraser'));
+        btnUndo.disabled = !canUndo;
+      }
+    });
+
+    function stampAllPencilText() {
+      if (!pencilApi) return;
+      erasableEls.forEach(el => el.classList.remove('is-canvas-rendered'));
+      requestAnimationFrame(() => {
+        pencilApi.clear();
+        pencilApi.stampErasableTexts(erasableEls);
+      });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(stampAllPencilText);
+    } else {
+      window.addEventListener('load', stampAllPencilText);
+    }
+
+    let lastSheetW = sheet.clientWidth;
+    let lastSheetH = sheet.clientHeight;
+    let resizeTimer = 0;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (Math.abs(sheet.clientWidth - lastSheetW) < 4 && Math.abs(sheet.clientHeight - lastSheetH) < 4) return;
+        lastSheetW = sheet.clientWidth;
+        lastSheetH = sheet.clientHeight;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(stampAllPencilText, 160);
+      }).observe(sheet);
+    }
+
+    btnPencil.addEventListener('click', () => pencilApi && pencilApi.setTool(pencilApi.getTool() === 'pencil' ? 'off' : 'pencil'));
+    btnEraser.addEventListener('click', () => pencilApi && pencilApi.setTool(pencilApi.getTool() === 'eraser' ? 'off' : 'eraser'));
+    btnUndo.addEventListener('click', () => pencilApi && pencilApi.undo());
+    document.getElementById('tool-restore').addEventListener('click', stampAllPencilText);
+
+    document.getElementById('toggle-grid').addEventListener('click', (e) => {
+      const next = root.dataset.debugGrid !== 'on';
+      root.dataset.debugGrid = next ? 'on' : 'off';
+      e.currentTarget.setAttribute('aria-pressed', String(next));
+    });
+
+    document.getElementById('toggle-sfx').addEventListener('click', (e) => {
+      if (!sfx) return;
+      const next = !sfx.isEnabled();
+      sfx.setEnabled(next);
+      e.currentTarget.setAttribute('aria-pressed', String(next));
+      e.currentTarget.textContent = next ? '🔊 Sons' : '🔇 Sem som';
+    });
+  </script>
+</body>
+</html>

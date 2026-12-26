@@ -1,0 +1,116 @@
+/* Fonte única da verdade para todos os Design Tokens (3 níveis).
+ *
+ * Nível 1 — Superfície & Geometria (mesa, papel, sombras, formato A4, desgastes físicos)
+ * Nível 2 — Semântico & Escrita (pauta 2rem, fontes oficiais, offsets ópticos, 5 tintas WCAG AA/AAA)
+ * Nível 3 — Texturas procedurais reutilizáveis (papel, mesa, amassado, pauta, tintas)
+ *
+ * Migração Astro + Tailwind v4:
+ *   Os níveis 1 e 2 viram diretamente `@theme` em `src/styles/tokens.css`.
+ */
+
+@layer tokens {
+  :root {
+    /* ======================================================================
+       NÍVEL 1 — SUPERFÍCIE, SOMBRAS & GEOMETRIA DO CADERNO
+       ====================================================================== */
+    /* Mesa (palco ao redor da pilha de folhas) */
+    --desk-bg: #2a201a;
+    --desk-vignette: rgba(10, 6, 4, 0.56);
+    --desk-glow: rgba(214, 168, 108, 0.13);
+
+    /* Papel amarelado base */
+    --paper-center: #f3e8cc;
+    --paper-mid: #ecdcb8;
+    --paper-edge: #dfc99b;
+    --paper-border: #bfa574;
+
+    /* Folhas soltas atrás na pilha */
+    --paper-back-1: #e4d2aa;
+    --paper-back-2: #d6c194;
+
+    /* Sombras físicas em 3 camadas */
+    --shadow-contact: rgba(15, 9, 4, 0.32);
+    --shadow-lift: rgba(15, 9, 4, 0.28);
+    --shadow-ambient: rgba(10, 6, 3, 0.24);
+
+    /* Geometria A4 / Caderno Universitário (altura múltipla exata de --line-step) */
+    --line-step: 2rem; /* 32px padrão; escala proporcionalmente com a fonte do navegador */
+    --sheet-max-w: 776px;
+    --sheet-min-h: calc(var(--line-step) * 34); /* 68rem = 1088px */
+    --sheet-pad-top: calc(var(--line-step) * 2);
+    --sheet-pad-x: clamp(2rem, 4.5vw, 3.5rem);
+    --bookmarks-w: 152px;
+
+    /* Pauta, margem e padronização física de desgastes */
+    --rule-line: rgba(106, 86, 56, 0.21);
+    --margin-line: rgba(164, 72, 56, 0.28);
+    --mug-size: 184px;       /* Mesmo diâmetro de copo/caneca em TODAS as folhas */
+    --coffee-opacity: 0.25;
+    --edge-wear: rgba(94, 62, 24, 0.17);
+    --dogear-size: 52px;     /* Sincroniza clip-path da folha e botão .corner-dogear */
+
+    /* ======================================================================
+       NÍVEL 2 — SEMÂNTICO, TIPOGRAFIA OFICIAL & TINTAS (WCAG AA/AAA)
+       ====================================================================== */
+    --ink: #1f1a14;
+    --ink-muted: #554a3c;
+    --focus: #0b57d0;
+
+    /* 4 fontes oficiais: Ficha Impressa (Lora + Mono) + Preenchimento à Mão (Handlee + Caveat) */
+    --font-printed: "Lora", Georgia, serif;
+    --font-body: "Handlee", system-ui, sans-serif;
+    --font-pencil: "Caveat", cursive;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+    /* Escalas base */
+    --body-size: 1.12rem;
+    --pencil-size: 1.42rem;
+
+    /* Offset óptico para os pés das letras ficarem SEMPRE ACIMA da linha da pauta */
+    --bl-h1: 13px;
+    --bl-h2: 5px;
+    --bl-h3: 7px;
+    --bl-body: 5px;
+    --bl-pencil: 5px;
+
+    /* 5 tintas calibradas para contraste AA/AAA sobre papel #ecdcb8 */
+    --ink-nanquim-hex: #16110d;
+    --ink-bic-hex: #163366;
+    --ink-red-hex: #7c1f17;
+    --ink-pencil-hex: #34312c;
+    --ink-stamp-hex: #43382c;
+
+    /* Intensidade oficial das micro-imperfeições humanas (handwriting.js) */
+    --hw-scale: 1;
+
+    /* ======================================================================
+       NÍVEL 3 — TEXTURAS PROCEDURAIS REUTILIZÁVEIS (SVG data-URI, 60fps)
+       ====================================================================== */
+    --tex-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    --tex-paper-blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.022' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .36 0 0 0 0 .14 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+    --tex-desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+    --tex-crumple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.015 0.021' numOctaves='3' seed='14' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23fff8e8' surfaceScale='2.7'%3E%3CfeDistantLight azimuth='52' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+
+    --pattern-ruled: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--line-step) - 1px),
+      var(--rule-line) calc(var(--line-step) - 1px) var(--line-step)
+    );
+
+    --tex-ink-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.55 1.25' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .20 0 0 0 0 .19 0 0 0 0 .17 0 0 0 .68 .36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+    --tex-ink-nanquim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .10 0 0 0 0 .08 0 0 0 0 .06 0 0 0 .28 .76'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --tex-ink-bic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35 0.9' numOctaves='3' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .20 0 0 0 0 .42 0 0 0 .46 .58'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+    --tex-ink-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25 0.95' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .49 0 0 0 0 .12 0 0 0 0 .09 0 0 0 .42 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+    --tex-ink-stamp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.45' numOctaves='2' seed='31' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .26 0 0 0 0 .22 0 0 0 0 .17 0 0 0 .52 .52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  }
+
+  /* Variação de mesa mais clara */
+  [data-desk="clara"] {
+    --desk-bg: #cfc2aa;
+    --desk-vignette: rgba(88, 66, 36, 0.22);
+    --desk-glow: rgba(255, 250, 236, 0.35);
+    --shadow-contact: rgba(56, 38, 16, 0.2);
+    --shadow-lift: rgba(56, 38, 16, 0.16);
+    --shadow-ambient: rgba(56, 38, 16, 0.12);
+  }
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · Caderno de Campo (Índice)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./foundations/layers.css">
+  <link rel="stylesheet" href="./foundations/tokens.css">
+  <link rel="stylesheet" href="./foundations/reset.css">
+  <link rel="stylesheet" href="./foundations/typography.css">
+  <link rel="stylesheet" href="./foundations/baseline.css">
+  <link rel="stylesheet" href="./components/notebook-sheet/notebook-sheet.css">
+  <link rel="stylesheet" href="./components/paperclip/paperclip.css">
+  <style>
+    @layer lab {
+      .desk-stage { padding: 0 1.25rem; }
+      .lab-index-list { list-style: none; padding: 0; margin: 0 0 var(--line-step); }
+      .lab-index-item {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+        min-height: var(--line-step); line-height: var(--line-step);
+      }
+      .lab-index-link {
+        position: relative; top: var(--bl-body);
+        color: var(--ink-bic-hex); font-size: var(--body-size);
+        text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+      }
+      .lab-index-link:hover { color: var(--ink-red-hex); }
+      .lab-index-soon { position: relative; top: var(--bl-body); color: var(--ink-muted); font-size: var(--body-size); }
+      .lab-badge {
+        position: relative; top: var(--bl-h3);
+        font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
+      }
+      .lab-badge--done { color: #244b3c; }
+      .lab-badge--next { color: var(--ink-red-hex); }
+      .lab-badge--todo { color: var(--ink-muted); }
+    }
+  </style>
+</head>
+<body>
+  <script src="./foundations/svg-defs.js"></script>
+
+  <div class="desk-stage">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content sheet-typo">
+          <h1 class="sheet-h1 ink-nanquim ink-organic">Design Lab · Caderno de Campo</h1>
+
+          <p class="sheet-p ink-nanquim">
+            Laboratório modular do portfólio (branch <code>design-lab</code>). Cada bancada isola uma peça real do sistema antes da migração para Astro + React + MDX + Tailwind v4.
+          </p>
+
+          <h2 class="sheet-h2 ink-nanquim ink-organic">Bancadas Prontas</h2>
+          <ul class="lab-index-list">
+            <li class="lab-index-item bl-field-line">
+              <a class="lab-index-link" href="./pages/00-folha.html">00 — Folha Oficial, 6 Variações, Clipe, Lápis 2B &amp; Sons</a>
+              <span class="lab-badge lab-badge--done">✓ Aprovado</span>
+            </li>
+            <li class="lab-index-item bl-field-line">
+              <a class="lab-index-link" href="./pages/01-bookmarks.html">01 — Marca-Páginas Físicos (8 Variações + Mobile Vertical)</a>
+              <span class="lab-badge lab-badge--done">✓ Aprovado</span>
+            </li>
+            <li class="lab-index-item bl-field-line">
+              <a class="lab-index-link" href="./pages/02-tipografia.html">02 — Tipografia Oficial (Lora + Handlee + Caveat + Mono) &amp; 5 Tintas</a>
+              <span class="lab-badge lab-badge--done">✓ Aprovado</span>
+            </li>
+          </ul>
+
+          <h2 class="sheet-h2 ink-nanquim ink-organic">Próximos Módulos</h2>
+          <ul class="lab-index-list">
+            <li class="lab-index-item bl-field-line">
+              <span class="lab-index-soon">03 — Blocos da Ficha (Cabeçalho, Atributos/Skills, Experiência, Resumo)</span>
+              <span class="lab-badge lab-badge--next">→ Próximo</span>
+            </li>
+            <li class="lab-index-item bl-field-line">
+              <span class="lab-index-soon">04 — Grimório (Cards de Certificados + Selos/Credenciais)</span>
+              <span class="lab-badge lab-badge--todo">Na fila</span>
+            </li>
+            <li class="lab-index-item bl-field-line">
+              <span class="lab-index-soon">05 — Guilda (Cartão de Contato, Links e Ações)</span>
+              <span class="lab-badge lab-badge--todo">Na fila</span>
+            </li>
+            <li class="lab-index-item bl-field-line">
+              <span class="lab-index-soon">06 — Diário de Projetos + Marcações Especiais (Palimpsesto/Rasura)</span>
+              <span class="lab-badge lab-badge--todo">Depois</span>
+            </li>
+          </ul>
+
+          <h3 class="sheet-h3 ink-stamp">Documentação Oficial</h3>
+          <p class="sheet-p ink-pencil">
+            Consulte README.md (visão geral) e STANDARDS.md (camadas CSS, tokens, taxonomia e checklist de novos componentes).
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="./lib/paper-sfx.js"></script>
+  <script src="./components/paperclip/paperclip.js"></script>
+  <script src="./components/notebook-sheet/notebook-sheet.js"></script>
+  <script>
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+    window.initPaperclip({ stackEl: document.getElementById('stack'), clipBtn: document.getElementById('clip-btn'), sfx });
+    window.initDogear({ sheetEl: document.getElementById('sheet'), dogearBtn: document.getElementById('dogear-btn'), sfx });
+  </script>
+</body>
+</html>
