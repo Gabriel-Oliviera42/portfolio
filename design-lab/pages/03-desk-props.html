@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 03 — Objetos da Mesa (Lápis, Borracha, Dado d20 e Som)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../foundations/layers.css">
+  <link rel="stylesheet" href="../foundations/tokens.css">
+  <link rel="stylesheet" href="../foundations/reset.css">
+  <link rel="stylesheet" href="../foundations/typography.css">
+  <link rel="stylesheet" href="../foundations/baseline.css">
+  <link rel="stylesheet" href="../components/notebook-sheet/notebook-sheet.css">
+  <link rel="stylesheet" href="../components/paperclip/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
+  <link rel="stylesheet" href="../components/pencil-overlay/pencil-overlay.css">
+  <link rel="stylesheet" href="../components/desk-props/desk-props.css">
+</head>
+<body>
+  <script src="../foundations/svg-defs.js"></script>
+
+  <!-- Zero barras de botões: apenas a mesa, os objetos físicos reais à esquerda e o caderno centralizado -->
+  <div class="desk-stage desk-stage--with-props">
+    <aside class="desk-props" id="desk-props" aria-label="Objetos sobre a mesa"></aside>
+
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <nav class="bookmarks" aria-label="Páginas do caderno">
+        <ul class="bookmarks__list">
+          <li class="bm-wrap is-active" data-depth="deep"><button class="bm bm--postit-amarelo" type="button" aria-current="page"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Ficha</span><span class="bm__sub">Perfil</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="mid"><span class="bm-tape bm-tape--vert" aria-hidden="true"></span><button class="bm bm--fita-bordo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Diário</span><span class="bm__sub">Projetos</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="deep"><span class="bm-tape bm-tape--horiz" aria-hidden="true"></span><button class="bm bm--fita-musgo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Grimório</span><span class="bm__sub">Certificados</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="out"><button class="bm bm--postit-kraft" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Guilda</span><span class="bm__sub">Contato</span></span></span></button></li>
+        </ul>
+      </nav>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <div class="paper-sheet__canvas-slot">
+          <canvas class="pencil-canvas pencil-canvas--committed" id="pencil-committed" aria-hidden="true"></canvas>
+          <canvas class="pencil-canvas" id="pencil-live" aria-label="Área de desenho a lápis sobre a folha"></canvas>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content sheet-typo">
+          <h1 class="sheet-h1 ink-nanquim ink-organic">Gabriel Lourenço</h1>
+
+          <div class="field-grid">
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Classe</span>
+              <span class="field-item__value ink-bic" data-hand>Eng. de Software</span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Nível · Lápis 2B</span>
+              <span class="field-item__value ink-pencil" data-hand data-erasable>NV. 24 · Full-Stack</span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Status</span>
+              <span class="field-item__value ink-red" data-hand>Disponível p/ projetos</span>
+            </div>
+          </div>
+
+          <h2 class="sheet-h2 ink-nanquim ink-organic">Objetos sobre a mesa (sem barra de botões)</h2>
+          <p class="sheet-p ink-nanquim" data-hand>
+            Em vez de botões de interface flutuando no topo, os próprios objetos físicos descansam sobre a madeira ao lado da folha — todos em SVG 2D super leve (zero 3D, 60fps constante e navegação completa por teclado).
+          </p>
+
+          <h3 class="sheet-h3 ink-stamp">Experimente mexer nos objetos ao lado</h3>
+          <ul class="sheet-list ink-bic">
+            <li data-hand>Clique no lápis 2B para começar a rabiscar na folha (clique de novo ou aperte Esc para guardar).</li>
+            <li data-hand>Clique na borracha para ligar o modo apagar — e esfregue por cima do texto a lápis abaixo.</li>
+            <li data-hand>A tira de papel "Desfazer / Restaurar" só aparece na mesa depois que você risca ou apaga algo.</li>
+            <li data-hand>Clique no dado d20 para rolar uma iniciativa rápida (1 a 20) com som de dado na madeira.</li>
+            <li data-hand>Clique na moeda de latão para ligar ou silenciar os sons táteis do caderno.</li>
+          </ul>
+
+          <h3 class="sheet-h3 ink-stamp">Anotação a lápis 2B (teste a borracha aqui!)</h3>
+          <p class="sheet-p ink-pencil" data-hand data-erasable>
+            Pegue a borracha na mesa ao lado e esfregue em qualquer palavra deste trecho — ou pegue o lápis 2B e faça uma anotação livre na margem da folha!
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../vendor/perfect-freehand.js"></script>
+  <script src="../lib/paper-sfx.js"></script>
+  <script src="../lib/handwriting.js"></script>
+  <script src="../components/paperclip/paperclip.js"></script>
+  <script src="../components/notebook-sheet/notebook-sheet.js"></script>
+  <script src="../components/pencil-overlay/pencil-canvas.js"></script>
+  <script src="../components/desk-props/desk-props.js"></script>
+  <script>
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    window.initPaperclip({ stackEl: stack, clipBtn: document.getElementById('clip-btn'), sfx });
+    window.initDogear({ sheetEl: sheet, dogearBtn: document.getElementById('dogear-btn'), sfx });
+    window.initHandwriting(sheet);
+
+    const erasableEls = Array.from(sheet.querySelectorAll('[data-erasable]'));
+    let deskPropsApi = null;
+
+    const pencilApi = window.initPencilCanvas({
+      sheetEl: sheet,
+      committedCanvas: document.getElementById('pencil-committed'),
+      liveCanvas: document.getElementById('pencil-live'),
+      sfx,
+      onStateChange(state) {
+        if (deskPropsApi) deskPropsApi.syncToolState(state);
+      }
+    });
+
+    function stampAllPencilText() {
+      if (!pencilApi) return;
+      erasableEls.forEach(el => el.classList.remove('is-canvas-rendered'));
+      requestAnimationFrame(() => {
+        pencilApi.clear();
+        pencilApi.stampErasableTexts(erasableEls);
+      });
+    }
+
+    deskPropsApi = window.initDeskProps({
+      containerEl: document.getElementById('desk-props'),
+      pencilApi,
+      sfx,
+      onRestore: stampAllPencilText
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(stampAllPencilText);
+    } else {
+      window.addEventListener('load', stampAllPencilText);
+    }
+
+    let lastSheetW = sheet.clientWidth;
+    let lastSheetH = sheet.clientHeight;
+    let resizeTimer = 0;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (Math.abs(sheet.clientWidth - lastSheetW) < 4 && Math.abs(sheet.clientHeight - lastSheetH) < 4) return;
+        lastSheetW = sheet.clientWidth;
+        lastSheetH = sheet.clientHeight;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(stampAllPencilText, 160);
+      }).observe(sheet);
+    }
+  </script>
+</body>
+</html>

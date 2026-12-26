@@ -205,6 +205,74 @@
       }
     }
 
+    function pencilTap() {
+      // Toque leve e seco de madeira de lápis na mesa
+      playNoiseBurst({ duration: 0.042, freqStart: 1250, freqEnd: 720, q: 2.1, peakGain: 0.04, attack: 0.004 });
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(640 + Math.random() * 80, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.036);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.03, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    }
+
+    function eraserThud() {
+      // Toque macio e abafado de borracha na madeira
+      playNoiseBurst({ duration: 0.06, freqStart: 420, freqEnd: 210, q: 1.1, peakGain: 0.045, attack: 0.008 });
+    }
+
+    function brassClick() {
+      // Clique abafado de moeda/latão fosco na mesa
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      [1820, 3140].forEach((f, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.05);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(i === 0 ? 0.032 : 0.016, now + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      });
+    }
+
+    function diceRoll() {
+      // 4 quiques curtos de dado de resina/osso desacelerando na madeira
+      const hits = [
+        { delay: 0,   freq: 1480, gain: 0.052, dur: 0.036 },
+        { delay: 95,  freq: 1620, gain: 0.044, dur: 0.032 },
+        { delay: 205, freq: 1340, gain: 0.036, dur: 0.028 },
+        { delay: 335, freq: 1180, gain: 0.026, dur: 0.024 }
+      ];
+      hits.forEach(h => {
+        setTimeout(() => {
+          playNoiseBurst({
+            duration: h.dur,
+            freqStart: h.freq + (Math.random() * 180 - 90),
+            freqEnd: h.freq * 0.55,
+            q: 2.2,
+            peakGain: h.gain,
+            attack: 0.003
+          });
+        }, h.delay);
+      });
+    }
+
     return {
       isEnabled() {
         return enabled;
@@ -219,6 +287,10 @@
       dogearFlick,
       bookmarkHover,
       bookmarkClick,
+      pencilTap,
+      eraserThud,
+      brassClick,
+      diceRoll,
       setStrokeMotion,
       stopStrokeSound
     };

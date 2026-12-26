@@ -66,11 +66,47 @@
     align-items: start;
   }
 
+  .desk-stage > .sheet-stack {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* Quando há objetos táteis na mesa (.desk-props), reserva uma faixa limpa à esquerda
+     no desktop (>= 1121px) equilibrando com os marca-páginas à direita -> folha perfeitamente centralizada! */
+  .desk-stage--with-props {
+    max-width: calc(132px + 1.5rem + var(--sheet-max-w) + var(--bookmarks-w) + 3rem);
+    grid-template-columns: 132px minmax(0, var(--sheet-max-w));
+    column-gap: 1.5rem;
+  }
+  .desk-stage--with-props > .desk-props {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .desk-stage--with-props > .sheet-stack {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  @media (max-width: 1120px) {
+    .desk-stage--with-props {
+      max-width: calc(var(--sheet-max-w) + var(--bookmarks-w) + 3rem);
+      grid-template-columns: minmax(0, var(--sheet-max-w));
+      column-gap: 0;
+      padding-bottom: 4.5rem;
+    }
+    .desk-stage--with-props > .sheet-stack {
+      grid-column: 1;
+    }
+  }
+
   @media (max-width: 860px) {
     .desk-stage {
       grid-template-columns: 1fr;
       margin: 0 auto 2rem;
       padding: 0 0.5rem;
+    }
+    .desk-stage--with-props {
+      padding-bottom: 5rem;
     }
   }
 }

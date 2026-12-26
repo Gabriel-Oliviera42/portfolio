@@ -33,9 +33,12 @@ design-lab/
 │   │   └── paperclip.js
 │   ├── bookmarks/                       # 8 marca-páginas físicos (intercalação real + mobile vertical)
 │   │   └── bookmarks.css
-│   └── pencil-overlay/                  # [Ilha interativa] Lápis 2B + borracha 3–4 passadas + texto apagável
-│       ├── pencil-overlay.css
-│       └── pencil-canvas.js
+│   ├── pencil-overlay/                  # [Ilha interativa] Lápis 2B + borracha 3–4 passadas + texto apagável
+│   │   ├── pencil-overlay.css
+│   │   └── pencil-canvas.js
+│   └── desk-props/                      # [Ilha interativa] Objetos físicos na mesa (Lápis, Borracha, d20, Som)
+│       ├── desk-props.css
+│       └── desk-props.js
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
 │   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
@@ -51,7 +54,8 @@ design-lab/
 └── pages/                               # Bancadas interativas por módulo
     ├── 00-folha.html                    # 6 variações da folha + clipe + lápis/borracha + sons
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
-    └── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
+    ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
+    └── 03-desk-props.html               # Mesa sem barra de botões: Lápis 2B, Borracha, Dado d20 e Moeda de Som
 ```
 
 ---
@@ -66,6 +70,7 @@ design-lab/
 | `components/paperclip/` | Componente estático + micro-JS | `src/components/Paperclip.astro` |
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
+| `components/desk-props/` | **Ilha React interativa** | `src/components/islands/DeskProps.tsx` (`client:idle`) |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -91,13 +96,17 @@ design-lab/
 - **Pauta de `2rem`:** todo texto pousa sempre **acima** da linha da pauta, no desktop e no mobile, escalando proporcionalmente com as configurações do navegador.
 - **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
+### 03 — Objetos da Mesa (`pages/03-desk-props.html`) *(Em revisão)*
+- **Zero barra de botões:** objetos 2D leves em SVG + CSS (0% 3D/WebGL, 60fps) descansando na faixa esquerda da madeira no desktop (`>= 1121px`, mantendo a folha perfeitamente centralizada) e convertendo-se em doca compacta flutuante na base no tablet/mobile (`<= 1120px`).
+- **Peças:** Lápis Grafite 2B (toggle desenho + toque de madeira), Borracha com cinta vintage e canto sujo de grafite (toggle borracha + som abafado), tira de papel contextual `Desfazer / Restaurar` (só aparece após riscar/apagar), Dado d20 top-down (rolagem 2D de `1..20` com quiques na madeira e destaque para `20` natural / `1`) e Moeda de latão (liga/desliga sons).
+
 ---
 
 ## Como gerar previews standalone
 
 ```bash
 # Empacotar uma bancada específica
-python3 design-lab/lab/bundle.py pages/02-tipografia.html /tmp/lab_02_tipografia.html
+python3 design-lab/lab/bundle.py pages/03-desk-props.html /tmp/lab_03_desk_props.html
 
 # Empacotar todas as bancadas de uma vez
 python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
@@ -111,8 +120,9 @@ python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
 - [x] **01 — Marca-Páginas Físicos (8 variações + mobile)** (`pages/01-bookmarks.html`)
 - [x] **02 — Tipografia Oficial + Pauta `2rem` + 5 Instrumentos** (`pages/02-tipografia.html`)
 - [x] **Reorganização & Padrões do Design System** (`foundations/`, `components/`, `lib/`, `lab/`, `STANDARDS.md`)
-- [ ] **03 — Blocos da Ficha** (cabeçalho de personagem, atributos/skills, experiência, resumo)
-- [ ] **04 — Grimório** (cards de certificados + selos/credenciais)
-- [ ] **05 — Guilda** (cartão de contato, links e ações)
-- [ ] **06 — Diário de Projetos** + marcações especiais (palimpsesto, rasura, marca-texto, notas de margem)
+- [ ] **03 — Objetos da Mesa** (`pages/03-desk-props.html` · Lápis 2B, Borracha, Dado d20 e Moeda de Som — em revisão)
+- [ ] **04 — Blocos da Ficha** (cabeçalho de personagem, atributos/skills, experiência, resumo)
+- [ ] **05 — Grimório** (cards de certificados + selos/credenciais)
+- [ ] **06 — Guilda** (cartão de contato, links e ações)
+- [ ] **07 — Diário de Projetos** + marcações especiais (palimpsesto, rasura, marca-texto, notas de margem)
 - [ ] *(Depois)* Modo escuro, `AGENTS.md` + skill `novo-relato-diario`, migração para **Astro + React + MDX + Tailwind v4**.

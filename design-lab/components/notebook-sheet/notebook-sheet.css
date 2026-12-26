@@ -7,8 +7,6 @@
 @layer components {
   .sheet-stack {
     position: relative;
-    grid-column: 1;
-    grid-row: 1;
     width: 100%;
     max-width: var(--sheet-max-w);
     justify-self: center;
