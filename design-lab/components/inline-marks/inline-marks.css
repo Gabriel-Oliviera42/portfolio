@@ -1,132 +1,161 @@
-/* Componente: InlineMarks (13 Marcações Táteis & Campos Vivos do Caderno)
+/* Componente: InlineMarks — Página 1 · Memória & Correção (#01, #02, #03)
  *
- * Tudo escrito com um único <span> ou <mark> semântico, sem quebrar a pauta de 2rem
- * e respeitando contraste WCAG AA/AAA sobre papel amarelado (#ecdcb8).
- *
- * Grupos incluídos:
- *   1. Memória & Atualização: .mark-erased (palimpsesto), .mark-strike, .mark-fix (rasura + ^),
- *      .mark-whiteout (errorex), .mark-tape-label (fita crepe)
- *   2. Ênfase & Leitura: .mark-hl (marca-texto), .mark-underline (--double / --wavy),
- *      .mark-circle, .mark-box
- *   3. Ficha & Bastidores: .mark-stamp, .mark-check, .mark-slot (integrado à borracha!),
- *      .mark-margin-note, .mark-redacted (segredo/rabisco)
- *
- * Extensível: novas marcações podem ser adicionadas aqui e hidratadas via
- * `window.registerInlineMark(selector, fn)` sem alterar o núcleo.
+ * Foco artesanal em realismo tátil (60fps, 0% WebGL, WCAG AA/AAA, pauta de 2rem preservada):
+ *   #01 .mark-erased   -> Palimpsesto real (erosão irregular SVG + grão seco de borracha + vinco + histórico)
+ *   #02 .mark-strike / .mark-fix -> Rasura com pressão real (perfect-freehand) + caret ^ feito à mão + correção
+ *   #03 .mark-whiteout -> Corretivo líquido ("Errorex") com pincelada acrílica fosca irregular cobrindo a pauta
  */
 
 @layer components {
   /* ==========================================================================
-     1. PALIMPSESTO — CAMPO APAGADO E REESCRITO (.mark-erased)
-     Uso: <span class="mark-erased" data-old="NV. 21|NV. 22|NV. 23">NV. 24</span>
+     #01 PALIMPSESTO — CAMPO APAGADO E REESCRITO (.mark-erased)
+     Uso: <span class="mark-erased" data-old="NV. 22|NV. 23">NV. 24</span>
      ========================================================================== */
   .mark-erased {
     position: relative;
     display: inline-block;
-    padding: 0 0.24em;
+    padding: 0 0.28em;
     line-height: inherit;
     vertical-align: baseline;
     cursor: help;
     isolation: isolate;
+    /* Isola o container de eventual .ink-* colocada nele (evita vazamento no tooltip!) */
+    mix-blend-mode: normal;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    -webkit-text-fill-color: initial;
+    filter: none;
+    z-index: 1;
   }
 
-  /* Mancha sutil de papel gasto/esfregado por borracha atrás do campo */
-  .mark-erased::before {
-    content: "";
+  .mark-erased:hover,
+  .mark-erased:focus-visible {
+    z-index: 40;
+  }
+
+  /* Camada 0: esfregão seco de borracha ancorado na altura real das letras */
+  .mark-erased__rub {
     position: absolute;
-    inset: 0.04em -0.34em -0.06em -0.34em;
-    border-radius: 44% 52% 48% 42% / 58% 42% 55% 45%;
-    background:
-      var(--tex-paper-grain),
-      radial-gradient(
-        ellipse at 48% 54%,
-        rgba(64, 56, 46, var(--erased-smudge, 0.16)) 0%,
-        rgba(84, 72, 56, calc(var(--erased-smudge, 0.16) * 0.56)) 58%,
-        transparent 88%
-      );
-    mix-blend-mode: multiply;
+    left: -0.68em;
+    width: calc(100% + 1.38em);
+    top: 50%;
+    height: 1.48em;
+    transform: translateY(-48%);
     pointer-events: none;
+    overflow: visible;
     z-index: 0;
   }
 
-  .mark-erased[data-wear="light"]  { --erased-smudge: 0.1; }
-  .mark-erased[data-wear="heavy"]  { --erased-smudge: 0.21; }
-
-  /* Camadas fantasmas dos textos antigos apagados meio mal por baixo */
+  /* Camada 1..N: fantasmas irregulares dos textos antigos apagados meio mal */
   .mark-erased__ghost {
     position: absolute;
-    left: 0.24em;
+    left: 0.28em;
     top: 0;
     white-space: nowrap;
-    color: #36312a;
-    -webkit-text-fill-color: #36312a;
+    color: #363129;
+    -webkit-text-fill-color: #363129;
     background: none;
-    opacity: var(--ghost-op, 0.24);
-    transform: translate(var(--ghost-x, -2.6px), var(--ghost-y, 1.8px)) rotate(var(--ghost-rot, -1.8deg));
-    filter: blur(var(--ghost-blur, 0.35px));
-    text-shadow:
-      -2.2px 0.5px 1.4px rgba(48, 44, 38, 0.32),
-      1.8px -0.4px 1.2px rgba(48, 44, 38, 0.24);
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    opacity: var(--ghost-op, 0.36);
+    transform: translate(var(--ghost-x, -2.5px), var(--ghost-y, 1.4px)) rotate(var(--ghost-rot, -1.6deg));
+    filter: url(#palimpsest-erased-a);
     mix-blend-mode: multiply;
     pointer-events: none;
     user-select: none;
     z-index: 1;
   }
 
-  /* Texto atual nítido por cima (WCAG AA/AAA) */
+  .mark-erased__ghost--older {
+    filter: url(#palimpsest-erased-b);
+  }
+
+  /* Camada topo: valor atual escrito firme por cima (contraste WCAG AA/AAA) */
   .mark-erased__current {
     position: relative;
     z-index: 2;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+    mix-blend-mode: multiply;
   }
 
-  /* Micro-tooltip com o histórico das versões anteriores (hover / foco por teclado) */
+  .ink-pencil .mark-erased__current,
+  .mark-erased.ink-pencil .mark-erased__current,
+  .mark-erased.ink-pencil .mark-erased__current .hw-word {
+    color: #322f2a;
+    background-image: var(--tex-ink-pencil), linear-gradient(180deg, #302d28, #46423b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0.25px 0.3px 0.25px rgba(42, 38, 33, 0.2));
+  }
+
+  .mark-erased.ink-bic .mark-erased__current,
+  .mark-erased.ink-bic .mark-erased__current .hw-word {
+    color: #163468;
+    background-image: var(--tex-ink-bic), linear-gradient(180deg, #153264, #1e427d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 0.3px rgba(22, 51, 102, 0.22));
+  }
+
+  .mark-erased.ink-red .mark-erased__current,
+  .mark-erased.ink-red .mark-erased__current .hw-word {
+    color: #7c1f17;
+    background-image: var(--tex-ink-red), linear-gradient(180deg, #7a1e16, #8d291f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Micro-tooltip com histórico (100% opaco, auto-alinhado p/ nunca sair da folha) */
   .mark-erased__tip {
     position: absolute;
     left: 0;
     bottom: calc(100% + 4px);
     transform: translateY(4px);
-    padding: 0.2rem 0.52rem;
+    padding: 0.24rem 0.6rem;
     border-radius: 3px;
-    background: rgba(22, 16, 11, 0.93);
-    border: 1px solid rgba(232, 206, 152, 0.26);
-    color: #f3e7cf;
-    -webkit-text-fill-color: #f3e7cf;
+    background: #1a130d;
+    border: 1px solid rgba(232, 206, 152, 0.34);
+    color: #f6ebd5;
+    -webkit-text-fill-color: #f6ebd5;
+    background-clip: border-box;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.64rem;
     font-weight: 400;
-    line-height: 1.35;
+    line-height: 1.38;
     letter-spacing: 0.03em;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(10, 5, 2, 0.36);
+    max-width: min(290px, 78vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 5px 14px rgba(8, 4, 1, 0.45);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.16s ease, transform 0.18s ease;
-    z-index: 30;
+    transition: opacity 0.16s ease, transform 0.18s ease, visibility 0.16s ease;
+    z-index: 50;
   }
+
+  .mark-erased.is-tip-right .mark-erased__tip {
+    left: auto;
+    right: 0;
+  }
+
   .mark-erased:hover .mark-erased__tip,
   .mark-erased:focus-visible .mark-erased__tip {
     opacity: 1;
+    visibility: visible;
     transform: translateY(0);
   }
 
   /* ==========================================================================
-     2. RASURADO À MÃO (.mark-strike) + CORREÇÃO POR CIMA (.mark-fix)
-     Uso: <span class="mark-strike">antigo</span>
-          <span class="mark-fix" data-wrong="2 dias">3 semanas</span>
+     #02 RASURADO À MÃO (.mark-strike) + CORREÇÃO COM CARET ^ (.mark-fix)
+     Traços reais com pressão variável (perfect-freehand), ancorados na altura do glifo
      ========================================================================== */
-  .mark-strike {
-    position: relative;
-    display: inline-block;
-    line-height: inherit;
-    vertical-align: baseline;
-    color: inherit;
-    opacity: 0.78;
-    --mark-ink: rgba(52, 49, 44, 0.86);
-  }
-  .mark-strike--red    { --mark-ink: rgba(134, 32, 22, 0.88); }
-  .mark-strike--bic    { --mark-ink: rgba(22, 51, 102, 0.86); }
-  .mark-strike--pencil { --mark-ink: rgba(52, 49, 44, 0.86); }
-
   .mark-svg-overlay {
     position: absolute;
     pointer-events: none;
@@ -134,46 +163,60 @@
     display: block;
   }
 
+  .mark-strike {
+    position: relative;
+    display: inline-block;
+    line-height: inherit;
+    vertical-align: baseline;
+    color: inherit;
+    opacity: 0.84;
+    --strike-ink: #34302a;
+  }
+  .mark-strike--pencil { --strike-ink: #2f2b26; }
+  .mark-strike--red    { --strike-ink: #881f16; }
+  .mark-strike--bic    { --strike-ink: #163366; }
+
+  /* Ancorado no centro vertical real do glifo (serve p/ minúsculas e maiúsculas/números) */
   .mark-strike__svg {
-    left: -3px;
-    right: -3px;
-    top: 0;
-    width: calc(100% + 6px);
-    height: 100%;
+    left: -0.18em;
+    width: calc(100% + 0.36em);
+    top: 50%;
+    height: 1.14em;
+    transform: translateY(-50%);
+    mix-blend-mode: multiply;
     z-index: 2;
   }
 
-  /* Correção completa em 1 span: texto riscado + acento ^ + correção acima */
+  /* Correção inline: palavra riscada + caret ^ feito à mão + texto novo erguido */
   .mark-fix {
     position: relative;
     display: inline-flex;
     align-items: baseline;
     line-height: inherit;
     vertical-align: baseline;
-    --fix-ink: var(--ink-red-hex);
+    --fix-ink: #841e15;
+    --strike-ink: var(--fix-ink);
   }
-  .mark-fix--bic    { --fix-ink: var(--ink-bic-hex); }
-  .mark-fix--pencil { --fix-ink: var(--ink-pencil-hex); }
+  .mark-fix--red    { --fix-ink: #841e15; --strike-ink: #841e15; }
+  .mark-fix--bic    { --fix-ink: #163366; --strike-ink: #163366; }
+  .mark-fix--pencil { --fix-ink: #2e2a25; --strike-ink: #2e2a25; }
 
   .mark-fix__wrong {
     position: relative;
     display: inline-block;
-    opacity: 0.68;
-    --mark-ink: var(--fix-ink);
+    opacity: 0.72;
   }
 
-  .mark-fix__caret {
+  .mark-fix__caret-svg {
+    position: relative;
     display: inline-block;
-    margin: 0 0.08em;
-    color: var(--fix-ink);
-    -webkit-text-fill-color: var(--fix-ink);
-    background: none;
-    font-family: var(--font-pencil);
-    font-size: 0.92em;
-    font-weight: 700;
-    line-height: 1;
-    transform: translateY(0.12em);
-    user-select: none;
+    width: 0.62em;
+    height: 0.68em;
+    margin: 0 -0.02em 0 0.06em;
+    transform: translateY(0.18em);
+    overflow: visible;
+    pointer-events: none;
+    flex: none;
   }
 
   .mark-fix__ins {
@@ -182,57 +225,98 @@
     color: var(--fix-ink);
     -webkit-text-fill-color: var(--fix-ink);
     background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
     font-family: var(--font-pencil);
-    font-size: 1.12em;
+    font-size: 1.18em;
     font-weight: 600;
     line-height: 1;
-    transform: translateY(-0.36em) rotate(-2.2deg);
+    margin-left: -0.02em;
+    transform: translateY(-0.34em) rotate(-1.6deg);
     white-space: nowrap;
   }
 
+  /* Reseta APENAS a tinta dos .hw-word internos (sem duplicar font-size nem translateY!) */
+  .mark-fix__ins .hw-word {
+    color: var(--fix-ink);
+    -webkit-text-fill-color: var(--fix-ink);
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+
+  /* Variação: correção compacta escrita diretamente EM CIMA da palavra riscada
+     (encaixada no respiro acima das letras sem colidir com a linha anterior!) */
+  .mark-fix--above {
+    display: inline-block;
+    padding: 0 0.14em;
+  }
+  .mark-fix--above .mark-fix__wrong {
+    white-space: nowrap;
+  }
+  .mark-fix--above .mark-fix__ins {
+    position: absolute;
+    left: 50%;
+    top: -0.44em;
+    margin-left: 0;
+    transform: translateX(-50%) rotate(-1.6deg);
+    font-size: 0.9em;
+    z-index: 4;
+    text-shadow: 0 0 3px rgba(236, 220, 184, 0.92);
+  }
+  .mark-fix--above .mark-fix__caret-svg {
+    display: none;
+  }
+
   /* ==========================================================================
-     3. CORRETIVO LÍQUIDO / "ERROREX" (.mark-whiteout)
-     Uso: <span class="mark-whiteout" data-under="bug antigo">Resolvido</span>
+     #03 CORRETIVO LÍQUIDO / "ERROREX" (.mark-whiteout)
+     Pincelada acrílica fosca irregular de corretivo líquido cobrindo a pauta
      ========================================================================== */
   .mark-whiteout {
     position: relative;
     display: inline-block;
-    padding: 0 0.24em;
+    padding: 0 0.44em;
     margin: 0 0.04em;
     line-height: inherit;
     vertical-align: baseline;
     isolation: isolate;
-    color: var(--ink-bic-hex);
-    -webkit-text-fill-color: var(--ink-bic-hex);
+    mix-blend-mode: normal;
+    color: #153162;
+    -webkit-text-fill-color: #153162;
+  }
+  .mark-whiteout--nanquim {
+    color: #18130e;
+    -webkit-text-fill-color: #18130e;
+  }
+  .mark-whiteout--red {
+    color: #7c1f17;
+    -webkit-text-fill-color: #7c1f17;
   }
 
-  /* Pincelada opaca de corretivo branco-creme cobrindo inclusive a pauta abaixo! */
-  .mark-whiteout::before {
-    content: "";
-    position: absolute;
-    inset: 0.16em -0.1em 0.06em -0.12em;
-    background:
-      var(--tex-paper-grain),
-      linear-gradient(172deg, #fbf9f2 0%, #f4efe3 62%, #ece5d5 100%);
-    border-radius: 5px 11px 4px 9px / 6px 4px 8px 5px;
-    transform: rotate(-0.7deg);
-    box-shadow:
-      0 1px 1.5px rgba(72, 52, 22, 0.24),
-      inset 0 1px 0 rgba(255, 255, 255, 0.94),
-      inset 0 -1px 1px rgba(176, 158, 128, 0.32);
+  /* Pincelada SVG opaca ancorada exatamente na altura do texto (cobre a pauta inteira) */
+  .mark-whiteout__svg {
+    left: -0.28em;
+    width: calc(100% + 0.7em);
+    top: 50%;
+    height: 1.66em;
+    transform: translateY(-49%);
     pointer-events: none;
+    overflow: visible;
     z-index: 0;
   }
 
+  /* Rastro bem sutil de tinta antiga sob uma demão fina de corretivo */
   .mark-whiteout__under {
     position: absolute;
-    left: 0.24em;
+    left: 0.38em;
     top: 0.04em;
     white-space: nowrap;
-    color: #2b241b;
-    -webkit-text-fill-color: #2b241b;
-    opacity: 0.075;
-    filter: blur(0.55px);
+    color: #202a3d;
+    -webkit-text-fill-color: #202a3d;
+    background: none;
+    opacity: 0.085;
+    filter: blur(0.8px);
+    transform: translate(1px, 1px) rotate(0.6deg);
     pointer-events: none;
     user-select: none;
     z-index: 1;
@@ -240,414 +324,22 @@
 
   .mark-whiteout__text {
     position: relative;
-    z-index: 2;
-  }
-
-  /* ==========================================================================
-     4. ETIQUETA / FITA CREPE COLADA POR CIMA (.mark-tape-label)
-     Uso: <span class="mark-tape-label">v2.0 · Reescrito</span>
-     ========================================================================== */
-  .mark-tape-label {
-    position: relative;
     display: inline-block;
-    padding: 0 0.48em;
-    margin: 0 0.08em;
-    line-height: inherit;
-    vertical-align: baseline;
-    color: #231c13;
-    -webkit-text-fill-color: #231c13;
-    isolation: isolate;
-  }
-
-  .mark-tape-label::before {
-    content: "";
-    position: absolute;
-    inset: 0.16em -0.06em 0.08em -0.06em;
-    background:
-      repeating-linear-gradient(
-        102deg,
-        rgba(255, 252, 240, 0.16) 0 2px,
-        rgba(148, 120, 68, 0.07) 2px 4px
-      ),
-      var(--tex-paper-grain),
-      linear-gradient(176deg, rgba(246, 236, 200, 0.9) 0%, rgba(232, 214, 164, 0.88) 100%);
-    clip-path: polygon(
-      2% 2%, 98% 0%, 96% 24%, 100% 50%, 97% 78%, 99% 100%,
-      1% 98%, 3% 74%, 0% 48%, 3% 22%
-    );
-    transform: rotate(-1.2deg);
-    box-shadow: 0 1px 3px rgba(48, 32, 10, 0.22);
-    border-top: 1px solid rgba(255, 252, 240, 0.65);
-    border-bottom: 1px solid rgba(146, 114, 62, 0.25);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .mark-tape-label--kraft::before {
-    background:
-      var(--tex-paper-grain),
-      linear-gradient(176deg, rgba(218, 192, 144, 0.92) 0%, rgba(198, 168, 118, 0.9) 100%);
-    transform: rotate(1.1deg);
-  }
-
-  .mark-tape-label > span,
-  .mark-tape-label {
-    z-index: 1;
-  }
-  .mark-tape-label__text {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* ==========================================================================
-     5. MARCA-TEXTO GASTO (.mark-hl — amarelo velho, verde-menta, salmão)
-     Uso: <mark class="mark-hl">texto importante</mark>
-     ========================================================================== */
-  .mark-hl {
-    --hl-mid: rgba(244, 210, 56, 0.44);
-    --hl-cap: rgba(236, 194, 34, 0.56);
-    background:
-      linear-gradient(
-        104deg,
-        transparent 0%,
-        var(--hl-cap) 1.6%,
-        var(--hl-mid) 5%,
-        var(--hl-mid) 94%,
-        var(--hl-cap) 98.2%,
-        transparent 100%
-      );
+    z-index: 2;
     color: inherit;
-    padding: 0.04em 0.24em 0.06em;
-    margin: 0 -0.1em;
-    border-radius: 0.34em 0.14em 0.3em 0.16em / 0.6em 0.45em;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .mark-hl--verde {
-    --hl-mid: rgba(114, 196, 134, 0.38);
-    --hl-cap: rgba(88, 174, 112, 0.5);
-  }
-  .mark-hl--rosa {
-    --hl-mid: rgba(236, 132, 114, 0.35);
-    --hl-cap: rgba(218, 108, 92, 0.46);
-  }
-
-  /* ==========================================================================
-     6. SUBLINHADO À MÃO (.mark-underline — simples, --double, --wavy)
-     Uso: <span class="mark-underline mark-underline--red">...</span>
-     ========================================================================== */
-  .mark-underline {
-    position: relative;
-    display: inline-block;
-    line-height: inherit;
-    vertical-align: baseline;
-    --mark-ink: rgba(22, 51, 102, 0.84);
-  }
-  .mark-underline--red    { --mark-ink: rgba(124, 31, 23, 0.88); }
-  .mark-underline--pencil { --mark-ink: rgba(52, 49, 44, 0.82); }
-  .mark-underline--bic    { --mark-ink: rgba(22, 51, 102, 0.84); }
-
-  .mark-underline__svg {
-    left: -2px;
-    width: calc(100% + 4px);
-    bottom: 0.06em;
-    height: 9px;
-    z-index: 1;
-  }
-
-  /* ==========================================================================
-     7. CIRCULADO À MÃO (.mark-circle)
-     Uso: <span class="mark-circle mark-circle--red">+4</span>
-     ========================================================================== */
-  .mark-circle {
-    position: relative;
-    display: inline-block;
-    padding: 0 0.28em;
-    margin: 0 0.06em;
-    line-height: inherit;
-    vertical-align: baseline;
-    --mark-ink: rgba(124, 31, 23, 0.86);
-  }
-  .mark-circle--bic    { --mark-ink: rgba(22, 51, 102, 0.84); }
-  .mark-circle--pencil { --mark-ink: rgba(52, 49, 44, 0.82); }
-  .mark-circle--red    { --mark-ink: rgba(124, 31, 23, 0.88); }
-
-  .mark-circle__svg {
-    left: -7px;
-    top: -2px;
-    width: calc(100% + 14px);
-    height: calc(100% + 4px);
-    z-index: 2;
-  }
-
-  /* ==========================================================================
-     8. CAIXA RABISCADA À MÃO (.mark-box)
-     Uso: <span class="mark-box">Foco atual</span>
-     ========================================================================== */
-  .mark-box {
-    position: relative;
-    display: inline-block;
-    padding: 0 0.34em;
-    margin: 0 0.08em;
-    line-height: inherit;
-    vertical-align: baseline;
-    --mark-ink: rgba(52, 49, 44, 0.82);
-  }
-  .mark-box--red { --mark-ink: rgba(124, 31, 23, 0.85); }
-  .mark-box--bic { --mark-ink: rgba(22, 51, 102, 0.82); }
-
-  .mark-box__svg {
-    left: -4px;
-    top: 1px;
-    width: calc(100% + 8px);
-    height: calc(100% - 2px);
-    z-index: 2;
-  }
-
-  /* ==========================================================================
-     9. CARIMBO DE TINTA GASTA (.mark-stamp)
-     Uso: <span class="mark-stamp mark-stamp--ok">Em Produção</span>
-     ========================================================================== */
-  .mark-stamp {
-    --stamp-color: #46392c;
-    --stamp-rot: -2.2deg;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    padding: 0.14em 0.56em 0.12em;
-    margin: 0 0.18em;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    color: var(--stamp-color);
-    -webkit-text-fill-color: var(--stamp-color);
-    border: 1.6px solid var(--stamp-color);
-    border-radius: 3px;
-    box-shadow: inset 0 0 0 1.5px rgba(236, 220, 184, 0.55), inset 0 0 0 2.4px currentColor;
-    transform: rotate(var(--stamp-rot)) translateY(-0.08em);
-    vertical-align: baseline;
-    opacity: 0.88;
-    mix-blend-mode: multiply;
-    /* Leve textura granulada de falha de tinta de carimbo */
-    background-image: var(--tex-ink-stamp);
-    background-size: 88px 88px;
-  }
-
-  .mark-stamp--ok    { --stamp-color: #21573f; --stamp-rot: -2.4deg; }
-  .mark-stamp--alert { --stamp-color: #822017; --stamp-rot: 2.1deg; }
-  .mark-stamp--ink   { --stamp-color: #1b3b6f; --stamp-rot: -1.4deg; }
-  .mark-stamp--sepia { --stamp-color: #543e25; --stamp-rot: 1.6deg; }
-
-  /* ==========================================================================
-     10. QUADRADINHO DE CHECK DE FICHA (.mark-check)
-     Uso: <span class="mark-check is-done">TypeScript</span>
-          <span class="mark-check" data-interactive>Rust (estudando)</span>
-     ========================================================================== */
-  .mark-check {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.42em;
-    line-height: inherit;
-    vertical-align: baseline;
-  }
-
-  .mark-check[data-interactive] {
-    cursor: pointer;
-  }
-
-  .mark-check__box {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 0.84em;
-    height: 0.84em;
-    flex: none;
-    transform: translateY(0.1em);
-    border: 1.4px solid rgba(67, 56, 44, 0.78);
-    border-radius: 1.5px;
-    background: rgba(255, 250, 236, 0.25);
-    box-shadow: inset 0 0 0 0.5px rgba(67, 56, 44, 0.16);
-    transition: border-color 0.16s ease, background-color 0.16s ease;
-  }
-
-  .mark-check[data-interactive]:hover .mark-check__box {
-    border-color: var(--ink-bic-hex);
-    background: rgba(255, 250, 236, 0.5);
-  }
-
-  .mark-check__glyph {
-    position: absolute;
-    left: -2px;
-    top: -4px;
-    width: calc(100% + 6px);
-    height: calc(100% + 5px);
-    overflow: visible;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.7);
-    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .mark-check.is-done .mark-check__glyph--check,
-  .mark-check.is-cross .mark-check__glyph--cross {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  /* ==========================================================================
-     11. CAMPO DE LÁPIS DE FICHA (.mark-slot — integrado à borracha via data-erasable!)
-     Uso: <span class="mark-slot" data-erasable>NV. 24</span>
-     ========================================================================== */
-  .mark-slot {
-    position: relative;
-    display: inline-block;
-    min-width: 3.4em;
-    padding: 0 0.5em;
-    margin: 0 0.08em;
-    text-align: center;
-    line-height: inherit;
-    vertical-align: baseline;
-    font-family: var(--font-pencil);
-    font-size: var(--pencil-size);
-    font-weight: 600;
-    color: var(--ink-pencil-hex);
-    border-bottom: 1.5px dotted rgba(67, 56, 44, 0.58);
-  }
-
-  /* Pequenos colchetes impressos de campo de ficha nas extremidades */
-  .mark-slot::before,
-  .mark-slot::after {
-    content: "";
-    position: absolute;
-    bottom: -1.5px;
-    width: 1.5px;
-    height: 6px;
-    background: rgba(67, 56, 44, 0.48);
-    pointer-events: none;
-  }
-  .mark-slot::before { left: 0; }
-  .mark-slot::after  { right: 0; }
-
-  /* ==========================================================================
-     12. NOTA DE MARGEM / RABISCO LATERAL (.mark-margin-note)
-     Uso: dentro de um bloco com position: relative (ex: .has-margin-note):
-          <span class="mark-margin-note mark-margin-note--arrow">obs: refatorei 2x!</span>
-     ========================================================================== */
-  .has-margin-note {
-    position: relative;
-  }
-
-  .mark-margin-note {
-    position: absolute;
-    left: -88px;
-    top: 0.06rem;
-    width: 70px;
-    font-family: var(--font-pencil);
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.08;
-    color: var(--ink-red-hex);
     -webkit-text-fill-color: currentColor;
-    background: none;
-    text-align: right;
-    transform: rotate(-3.5deg);
-    pointer-events: auto;
-    z-index: 4;
-  }
-  .mark-margin-note--pencil { color: var(--ink-pencil-hex); }
-  .mark-margin-note--bic    { color: var(--ink-bic-hex); }
-
-  .mark-margin-note__arrow {
-    position: absolute;
-    right: -19px;
-    top: 38%;
-    width: 18px;
-    height: 12px;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  /* Em telas <= 860px (onde a linha de margem esquerda some), vira anotação recuada limpa */
-  @media (max-width: 860px) {
-    .mark-margin-note {
-      position: static;
-      display: inline-block;
-      width: auto;
-      margin-left: 0.35rem;
-      padding: 0 0.38rem;
-      text-align: left;
-      font-size: 0.96rem;
-      line-height: 1.2;
-      transform: rotate(-1.2deg);
-      border-left: 2px solid currentColor;
-      opacity: 0.9;
-    }
-    .mark-margin-note__arrow {
-      display: none;
-    }
-  }
-
-  /* ==========================================================================
-     13. TRECHO CENSURADO / RABISCADO FORTE (.mark-redacted)
-     Uso: <span class="mark-redacted" tabindex="0">projeto confidencial</span>
-     ========================================================================== */
-  .mark-redacted {
-    position: relative;
-    display: inline-block;
-    padding: 0 0.28em;
-    line-height: inherit;
-    vertical-align: baseline;
-    cursor: pointer;
-    isolation: isolate;
-  }
-
-  .mark-redacted__text {
-    position: relative;
-    z-index: 0;
-    opacity: 0.08;
-    transition: opacity 0.24s ease;
-  }
-
-  .mark-redacted__svg {
-    left: -3px;
-    top: 1px;
-    width: calc(100% + 6px);
-    height: calc(100% - 2px);
-    z-index: 2;
-    transition: opacity 0.24s ease;
-  }
-
-  /* Espiadinha divertida no hover, foco ou clique fixado */
-  .mark-redacted:hover .mark-redacted__text,
-  .mark-redacted:focus-visible .mark-redacted__text,
-  .mark-redacted.is-revealed .mark-redacted__text {
-    opacity: 0.92;
-  }
-  .mark-redacted:hover .mark-redacted__svg,
-  .mark-redacted:focus-visible .mark-redacted__svg,
-  .mark-redacted.is-revealed .mark-redacted__svg {
-    opacity: 0.14;
-  }
-
-  /* Garante que marcações com tinta própria (ex: correção vermelha ou nota de margem)
-     não herdem o background-clip texturado de parágrafos .ink-bic/.ink-nanquim via .hw-word */
-  .mark-fix__ins,
-  .mark-fix__ins .hw-word,
-  .mark-margin-note,
-  .mark-margin-note .hw-word,
-  .mark-whiteout__text,
-  .mark-whiteout__text .hw-word,
-  .mark-tape-label__text,
-  .mark-tape-label__text .hw-word {
     background: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
+    transform: rotate(-0.45deg);
+    letter-spacing: 0.01em;
+  }
+
+  .mark-whiteout__text .hw-word {
+    color: inherit;
     -webkit-text-fill-color: currentColor;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
   }
 }

@@ -1,32 +1,27 @@
-# InlineMarks — Guia Rápido das 13 Marcações Táteis & Campos Vivos
+# InlineMarks — Marcações Táteis & Campos Vivos
 
-Tudo escrito com um único `<span>` ou `<mark>`, sem quebrar a pauta de `2rem` e com contraste WCAG AA/AAA garantido.
+Catálogo paginado e construído com foco artesanal em realismo físico (60fps, 0% WebGL, contraste WCAG AA/AAA e pauta de `2rem` preservada).
 
-## Referência rápida (copiar e usar)
+## Página 1 · Memória & Correção (`#01`–`#03`) — *Em revisão*
 
 | # | Marcação | Uso no HTML | Futuro componente MDX |
 | --- | --- | --- | --- |
-| 1 | **Palimpsesto (Apagado e Reescrito)** | `<span class="mark-erased" data-old="NV. 21\|NV. 22\|NV. 23">NV. 24</span>` | `<Reescrito antes={["NV. 21", "NV. 22", "NV. 23"]}>NV. 24</Reescrito>` |
-| 2 | **Rasurado à Mão** | `<span class="mark-strike mark-strike--red">monolito</span>` (`--double`, `--bic`, `--pencil`) | `<Rasurado cor="red">monolito</Rasurado>` |
-| 2b | **Rasura + Correção (`^`)** | `<span class="mark-fix" data-wrong="2 dias">3 semanas</span>` (`--bic`, `--pencil`) | `<Corrigido de="2 dias">3 semanas</Corrigido>` |
-| 3 | **Corretivo Líquido ("Errorex")** | `<span class="mark-whiteout" data-under="bug antigo">Resolvido</span>` | `<Errorex antes="bug antigo">Resolvido</Errorex>` |
-| 4 | **Fita Crepe / Etiqueta** | `<span class="mark-tape-label">v2.0 · Reescrito</span>` (`--kraft`) | `<EtiquetaFita>v2.0</EtiquetaFita>` |
-| 5 | **Marca-Texto Gasto** | `<mark class="mark-hl">48% mais rápido</mark>` (`--verde`, `--rosa`) | `<MarcaTexto cor="verde">48% mais rápido</MarcaTexto>` |
-| 6 | **Sublinhado à Mão** | `<span class="mark-underline mark-underline--double mark-underline--red">...</span>` (`--wavy`) | `<Sublinhado tipo="double" cor="red">...</Sublinhado>` |
-| 7 | **Circulado à Mão** | `<span class="mark-circle mark-circle--red">+4</span>` (`--bic`, `--pencil`) | `<Circulado cor="red">+4</Circulado>` |
-| 8 | **Caixa Rabiscada à Mão** | `<span class="mark-box">Foco atual</span>` (`--red`, `--bic`) | `<CaixaMao>Foco atual</CaixaMao>` |
-| 9 | **Carimbo de Tinta Gasta** | `<span class="mark-stamp mark-stamp--ok">Em Produção</span>` (`--alert`, `--ink`, `--sepia`) | `<Carimbo tipo="ok">Em Produção</Carimbo>` |
-| 10 | **Quadradinho de Check** | `<span class="mark-check is-done" data-interactive>TypeScript</span>` (`is-cross`) | `<Check marcado>TypeScript</Check>` |
-| 11 | **Campo de Lápis Apagável** | `<span class="mark-slot" data-erasable>NV. 24</span>` | `<CampoLapis>NV. 24</CampoLapis>` |
-| 12 | **Nota de Margem** | `<span class="mark-margin-note mark-margin-note--arrow">obs: refatorei 2x!</span>` | `<NotaMargem seta>obs: refatorei 2x!</NotaMargem>` |
-| 13 | **Trecho Censurado / Segredo** | `<span class="mark-redacted">projeto secreto</span>` | `<Segredo>projeto secreto</Segredo>` |
+| 01 | **Palimpsesto (Apagado e Reescrito)** | `<span class="mark-erased" data-old="NV. 22\|NV. 23">NV. 24</span>` (`data-wear="light\|medium\|heavy"`) | `<Reescrito antes={["NV. 22", "NV. 23"]}>NV. 24</Reescrito>` |
+| 02 | **Rasurado à Mão** | `<span class="mark-strike mark-strike--pencil">monolito</span>` (`--double`, `--scribble`, `--red`, `--bic`) | `<Rasurado tipo="double" cor="red">monolito</Rasurado>` |
+| 02b | **Rasura + Correção (`^`)** | `<span class="mark-fix mark-fix--red" data-wrong="2 dias">3 semanas</span>` (`--above`, `--bic`, `--pencil`) | `<Corrigido de="2 dias" acima>3 semanas</Corrigido>` |
+| 03 | **Corretivo Líquido ("Errorex")** | `<span class="mark-whiteout" data-under="bug crítico">resolvido</span>` (`--thick`, `--nanquim`, `--red`) | `<Errorex antes="bug crítico">resolvido</Errorex>` |
+
+### Próximas páginas planejadas (somente após aprovação da Página 1)
+- **Página 2 · Ênfase:** Marca-texto gasto, sublinhado à mão (simples/duplo/ondulado), circulado à mão e caixa rabiscada.
+- **Página 3 · Ficha & Carimbos:** Carimbo de tinta gasta, quadradinho de check interativo e campo de lápis apagável.
+- **Página 4 · Extras:** Fita crepe/etiqueta, nota de margem, trecho censurado e novas ideias.
 
 ---
 
-## Como adicionar novas marcações (#14, #15...)
+## Como adicionar novas marcações
 
 1. Adicione as classes visuais em `inline-marks.css` dentro de `@layer components`.
-2. Se a marcação precisar de SVG orgânico, camadas dinâmicas ou interatividade, registre-a sem tocar no núcleo:
+2. Se precisar de SVG orgânico (via `perfect-freehand` ou filtros em `foundations/svg-defs.js`), registre sem alterar o núcleo:
 
 ```js
 window.registerInlineMark('.mark-minha-nova', (el, { seed, sfx }) => {

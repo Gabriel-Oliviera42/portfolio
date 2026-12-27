@@ -52,6 +52,91 @@
       <feGaussianBlur stdDeviation="2.6"/>
     </filter>
 
+    <!-- Filtros físicos das Marcações Táteis (#01 Palimpsesto, #02 Rasura, #03 Errorex) -->
+    <!-- #01A: Apagamento irregular de borracha (come pedaços das letras antigas + arrasto horizontal + vinco no papel) -->
+    <filter id="palimpsest-erased-a" color-interpolation-filters="sRGB" x="-22%" y="-25%" width="144%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.07 0.24" numOctaves="3" seed="17" result="rubN"/>
+      <feColorMatrix in="rubN" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.9 -1.25" result="rubMask"/>
+      <feComposite in="SourceGraphic" in2="rubMask" operator="in" result="chipped"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.72 0.55" numOctaves="2" seed="5" result="toothN"/>
+      <feColorMatrix in="toothN" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.8 -0.35" result="toothMask"/>
+      <feComposite in="chipped" in2="toothMask" operator="in" result="powdery"/>
+      <!-- Arrasto horizontal de pó de grafite esfregado pela borracha -->
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.8 0.35" result="smearRaw"/>
+      <feComponentTransfer in="smearRaw" result="smear">
+        <feFuncA type="linear" slope="0.28"/>
+      </feComponentTransfer>
+      <!-- Vinco sutil (deboss) deixado pela ponta do lápis antigo no papel -->
+      <feOffset in="SourceGraphic" dx="0.65" dy="0.75" result="dentOff"/>
+      <feColorMatrix in="dentOff" type="matrix"
+        values="0 0 0 0 0.99  0 0 0 0 0.96  0 0 0 0 0.87  0 0 0 0.42 0" result="dentLight"/>
+      <feMerge>
+        <feMergeNode in="dentLight"/>
+        <feMergeNode in="smear"/>
+        <feMergeNode in="powdery"/>
+      </feMerge>
+    </filter>
+
+    <!-- #01B: Segunda semente p/ camadas mais antigas (ainda mais comidas pela borracha) -->
+    <filter id="palimpsest-erased-b" color-interpolation-filters="sRGB" x="-22%" y="-25%" width="144%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08 0.28" numOctaves="3" seed="43" result="rubN"/>
+      <feColorMatrix in="rubN" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3.1 -1.42" result="rubMask"/>
+      <feComposite in="SourceGraphic" in2="rubMask" operator="in" result="chipped"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.4 0.42" result="smearRaw"/>
+      <feComponentTransfer in="smearRaw" result="smear">
+        <feFuncA type="linear" slope="0.22"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="smear"/>
+        <feMergeNode in="chipped"/>
+      </feMerge>
+    </filter>
+
+    <!-- #01C: Mancha orgânica seca de borracha (poeira horizontal de grafite com grão fibroso do papel) -->
+    <filter id="palimpsest-rub" color-interpolation-filters="sRGB" x="-26%" y="-40%" width="152%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032 0.095" numOctaves="3" seed="29" result="warpN"/>
+      <feDisplacementMap in="SourceGraphic" in2="warpN" scale="9" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+      <feGaussianBlur in="warped" stdDeviation="6.2 2.9" result="soft"/>
+      <!-- Modula suavemente com micro-fibra seca de papel (evita aspecto "airbrush" de drop-shadow) -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.48 0.34" numOctaves="2" seed="7" result="grainN"/>
+      <feColorMatrix in="grainN" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.65 0.55" result="grainMask"/>
+      <feComposite in="soft" in2="grainMask" operator="in"/>
+    </filter>
+
+    <!-- #02: Dente de papel em riscos de grafite (perfect-freehand) -->
+    <filter id="graphite-strike" color-interpolation-filters="sRGB" x="-5%" y="-15%" width="110%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.92 0.68" numOctaves="2" seed="13" result="g"/>
+      <feColorMatrix in="g" type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.45 -0.18" result="tooth"/>
+      <feComposite in="SourceGraphic" in2="tooth" operator="in"/>
+    </filter>
+
+    <!-- #03: Textura acrílica fosca de corretivo líquido ("Errorex") seco rente ao papel -->
+    <filter id="whiteout-paint" color-interpolation-filters="sRGB" x="-8%" y="-24%" width="116%" height="148%">
+      <!-- 1. Borda orgânica de tinta líquida secando nas fibras do papel -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.16" numOctaves="3" seed="21" result="edgeN"/>
+      <feDisplacementMap in="SourceGraphic" in2="edgeN" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <!-- 2. Micro-textura fosca/giz interna (variação sutil de espessura da tinta acrílica) -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.24 0.72" numOctaves="3" seed="37" result="chalkN"/>
+      <feColorMatrix in="chalkN" type="matrix"
+        values="0 0 0 0 0.89  0 0 0 0 0.85  0 0 0 0 0.76  0 0 0 0.15 0" result="chalkTint"/>
+      <feComposite in="chalkTint" in2="rough" operator="in" result="chalkClip"/>
+      <!-- 3. Vinco microscópico de tinta seca encostada no papel (SEM drop-shadow flutuante de pílula!) -->
+      <feOffset in="rough" dx="0.25" dy="0.55" result="rimOff"/>
+      <feGaussianBlur in="rimOff" stdDeviation="0.32" result="rimBlur"/>
+      <feColorMatrix in="rimBlur" type="matrix"
+        values="0 0 0 0 0.44  0 0 0 0 0.34  0 0 0 0 0.18  0 0 0 0.24 0" result="rimShadow"/>
+      <feMerge>
+        <feMergeNode in="rimShadow"/>
+        <feMergeNode in="rough"/>
+        <feMergeNode in="chalkClip"/>
+      </feMerge>
+    </filter>
+
     <!-- Gradientes físicos compartilhados -->
     <linearGradient id="clip-metal" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#dfe4e8"/>

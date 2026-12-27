@@ -1,15 +1,7 @@
-/* Componente extensível: InlineMarks (Hidratação das 13 Marcações Táteis & Campos Vivos)
+/* Componente extensível: InlineMarks — Página 1 · Memória & Correção (#01, #02, #03)
  *
- * Arquitetura baseada em registro de plugins para facilitar novas ideias no futuro:
- *   window.registerInlineMark('.mark-nova', (el, ctx) => { ... });
- *   window.initInlineMarks(sheetEl, { sfx });
- *
- * Recursos:
- * - Determinístico: cada texto recebe uma semente única (hash) para traços orgânicos
- *   que nunca parecem robóticos nem piscam ao recarregar.
- * - Acessível (WCAG): camadas decorativas/fantasmas recebem aria-hidden="true" e
- *   elementos interativos (check, segredo, histórico) funcionam via teclado.
- * - Migração Astro + MDX: cada classe vira 1 componente MDX curto (<Reescrito>, <Riscado>, etc.).
+ * Arquitetura de registro aberto (`window.registerInlineMark`) pronta para receber
+ * as próximas páginas (#04+) sem mexer no núcleo.
  */
 (function (global) {
   'use strict';
@@ -36,7 +28,7 @@
 
   function createSvg(className, viewBox, preserveAspectRatio) {
     const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'mark-svg-overlay ' + className);
+    svg.setAttribute('class', className);
     svg.setAttribute('viewBox', viewBox);
     if (preserveAspectRatio) svg.setAttribute('preserveAspectRatio', preserveAspectRatio);
     svg.setAttribute('fill', 'none');
@@ -44,71 +36,132 @@
     return svg;
   }
 
-  function addPath(svg, d, opts) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    p.setAttribute('stroke', opts.stroke || 'var(--mark-ink, currentColor)');
-    p.setAttribute('stroke-width', String(opts.width || 1.8));
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('stroke-linejoin', 'round');
-    if (opts.opacity != null) p.setAttribute('opacity', String(opts.opacity));
-    p.setAttribute('vector-effect', 'non-scaling-stroke');
-    svg.appendChild(p);
-    return p;
-  }
-
-  function buildStrikeSvg(rng, isDouble) {
-    const svg = createSvg('mark-strike__svg', '0 0 100 28', 'none');
-    const y1 = 15 + (rng() * 3 - 1.5);
-    const y2 = 12.5 + (rng() * 3 - 1.5);
-    const cy = (y1 + y2) * 0.5 + (rng() * 3.2 - 1.6);
-    addPath(svg, `M 1 ${y1.toFixed(1)} Q 50 ${cy.toFixed(1)} 99 ${y2.toFixed(1)}`, { width: 1.9, opacity: 0.92 });
-    if (isDouble) {
-      const y3 = 18.5 + (rng() * 2.4 - 1.2);
-      const y4 = 10 + (rng() * 2.4 - 1.2);
-      const cy2 = (y3 + y4) * 0.5 + (rng() * 2.8 - 1.4);
-      addPath(svg, `M 4 ${y3.toFixed(1)} Q 48 ${cy2.toFixed(1)} 96 ${y4.toFixed(1)}`, { width: 1.5, opacity: 0.72 });
+  function outlineToSvgPath(stroke) {
+    if (!stroke || stroke.length < 2) return '';
+    const d = ['M', stroke[0][0].toFixed(2), stroke[0][1].toFixed(2), 'Q'];
+    for (let i = 0; i < stroke.length; i++) {
+      const p0 = stroke[i];
+      const p1 = stroke[(i + 1) % stroke.length];
+      d.push(
+        p0[0].toFixed(2),
+        p0[1].toFixed(2),
+        ((p0[0] + p1[0]) * 0.5).toFixed(2),
+        ((p0[1] + p1[1]) * 0.5).toFixed(2)
+      );
     }
-    return svg;
+    d.push('Z');
+    return d.join(' ');
   }
 
-  /* ==========================================================================
-     API DE REGISTRO DE MARCAÇÕES (fácil para adicionar novas ideias depois!)
-     ========================================================================== */
+  function appendFreehandStroke(svg, points, strokeOpts, fillColor, filterId, opacity) {
+    const getStrokeFn = global.getStroke;
+    if (typeof getStrokeFn === 'function') {
+      const outline = getStrokeFn(points, strokeOpts);
+      const d = outlineToSvgPath(outline);
+      if (!d) return;
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', fillColor);
+      if (opacity != null) path.setAttribute('fill-opacity', String(opacity));
+      if (filterId) path.setAttribute('filter', `url(#${filterId})`);
+      svg.appendChild(path);
+      return;
+    }
+    const d = points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', fillColor);
+    path.setAttribute('stroke-width', String(strokeOpts.size || 1.8));
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    if (opacity != null) path.setAttribute('stroke-opacity', String(opacity));
+    svg.appendChild(path);
+  }
+
   function registerInlineMark(selector, hydrateFn) {
     if (!selector || typeof hydrateFn !== 'function') return;
     registry.push({ selector, hydrateFn });
   }
 
-  /* 1. PALIMPSESTO — Campo apagado e reescrito (.mark-erased) */
+  /* ==========================================================================
+     #01 PALIMPSESTO REAL (.mark-erased)
+     Esfregão seco de borracha (poeira horizontal fibrosa) + fantasmas erodidos + histórico
+     ========================================================================== */
+  function buildRubSvg(rng, wearLevel) {
+    const svg = createSvg('mark-erased__rub', '0 0 200 56', 'none');
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('filter', 'url(#palimpsest-rub)');
+
+    const intensity = wearLevel === 'heavy' ? 1.18 : wearLevel === 'light' ? 0.62 : 0.92;
+    const tilt = (-3.5 - rng() * 3.5).toFixed(1);
+
+    // 1. Halo horizontal seco de pó de grafite esfregado na fibra (sutil, sem cara de drop-shadow)
+    const cloud = document.createElementNS(SVG_NS, 'path');
+    cloud.setAttribute(
+      'd',
+      `M 14 ${(22 + rng() * 4).toFixed(1)} C 54 ${(12 + rng() * 4).toFixed(1)}, 144 ${(11 + rng() * 5).toFixed(1)}, 184 ${(20 + rng() * 4).toFixed(1)} ` +
+      `C 194 ${(28 + rng() * 3).toFixed(1)}, 184 ${(38 + rng() * 3).toFixed(1)}, 162 ${(40 + rng() * 3).toFixed(1)} ` +
+      `C 118 ${(43 + rng() * 3).toFixed(1)}, 42 ${(42 + rng() * 3).toFixed(1)}, 14 ${(35 + rng() * 3).toFixed(1)} ` +
+      `C 6 ${(30 + rng() * 2).toFixed(1)}, 7 ${(25 + rng() * 2).toFixed(1)}, 14 ${(22 + rng() * 4).toFixed(1)} Z`
+    );
+    cloud.setAttribute('fill', '#4a4236');
+    cloud.setAttribute('fill-opacity', (0.088 * intensity).toFixed(3));
+    cloud.setAttribute('transform', `rotate(${tilt} 100 28)`);
+    g.appendChild(cloud);
+
+    // 2. Miolo raspado pela borracha (papel fica levemente mais claro e aveludado)
+    const abrade = document.createElementNS(SVG_NS, 'ellipse');
+    abrade.setAttribute('cx', (100 + (rng() * 12 - 6)).toFixed(1));
+    abrade.setAttribute('cy', (28 + (rng() * 4 - 2)).toFixed(1));
+    abrade.setAttribute('rx', '68');
+    abrade.setAttribute('ry', '12.5');
+    abrade.setAttribute('fill', '#fbf3df');
+    abrade.setAttribute('fill-opacity', (0.36 * intensity).toFixed(3));
+    abrade.setAttribute('transform', `rotate(${tilt} 100 28)`);
+    g.appendChild(abrade);
+
+    svg.appendChild(g);
+    return svg;
+  }
+
+  function updateTooltipAlignment(el, scope) {
+    const sheet = (scope && scope.closest ? scope.closest('.paper-sheet') : null) || el.closest('.paper-sheet');
+    if (!sheet) return;
+    const sRect = sheet.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    if (!sRect.width) return;
+    const relX = (eRect.left - sRect.left) / sRect.width;
+    el.classList.toggle('is-tip-right', relX > 0.52);
+  }
+
   registerInlineMark('.mark-erased', (el, ctx) => {
     const currentText = el.textContent.trim();
     const rawOld = (el.dataset.old || '').trim();
     const olds = rawOld ? rawOld.split('|').map(s => s.trim()).filter(Boolean) : [];
     const rng = makeRng(ctx.seed);
 
-    el.textContent = '';
-
-    // Gera camadas fantasmas em ordem (mais antiga = mais apagada e deslocada)
     const count = olds.length;
-    if (count >= 3 && !el.dataset.wear) el.dataset.wear = 'heavy';
+    const wearLevel = el.dataset.wear || (count >= 3 ? 'heavy' : count === 1 ? 'light' : 'medium');
+
+    el.textContent = '';
+    el.appendChild(buildRubSvg(rng, wearLevel));
+
     olds.forEach((oldVal, idx) => {
       const ghost = document.createElement('span');
-      ghost.className = 'mark-erased__ghost';
+      const isLatest = idx === count - 1;
+      ghost.className = 'mark-erased__ghost' + (isLatest ? '' : ' mark-erased__ghost--older');
       ghost.setAttribute('aria-hidden', 'true');
       ghost.setAttribute('data-no-hand', '');
       ghost.textContent = oldVal;
 
-      const recency = count === 1 ? 1 : idx / (count - 1); // 0 = mais antigo, 1 = mais recente
-      const op = (0.14 + recency * 0.14).toFixed(2);
-      const blur = (0.48 - recency * 0.24).toFixed(2);
+      const recency = count === 1 ? 1 : idx / (count - 1);
+      const op = (0.3 + recency * 0.24).toFixed(2);
       const dir = idx % 2 === 0 ? -1 : 1;
-      const gx = (dir * (2.4 + rng() * 3.2)).toFixed(1);
-      const gy = ((idx % 2 === 0 ? -1 : 1) * (1.8 + rng() * 2.1)).toFixed(1);
-      const grot = (dir * (1.3 + rng() * 2.1)).toFixed(1);
+      const gx = (dir * (2.6 + rng() * 3.4)).toFixed(1);
+      const gy = ((idx % 2 === 0 ? -1 : 1) * (1.8 + rng() * 2.2)).toFixed(1);
+      const grot = (dir * (1.2 + rng() * 2.0)).toFixed(1);
 
       ghost.style.setProperty('--ghost-op', op);
-      ghost.style.setProperty('--ghost-blur', blur + 'px');
       ghost.style.setProperty('--ghost-x', gx + 'px');
       ghost.style.setProperty('--ghost-y', gy + 'px');
       ghost.style.setProperty('--ghost-rot', grot + 'deg');
@@ -122,7 +175,7 @@
 
     if (olds.length > 0) {
       if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', `${currentText} (antes: ${olds.join(', ')})`);
+      el.setAttribute('aria-label', `${currentText} (anteriormente: ${olds.join(', ')})`);
 
       const tip = document.createElement('span');
       tip.className = 'mark-erased__tip';
@@ -130,21 +183,143 @@
       tip.setAttribute('data-no-hand', '');
       tip.textContent = 'Histórico: ' + olds.join(' → ') + ' → ' + currentText;
       el.appendChild(tip);
+
+      // Alinha à direita quando o campo fica na metade direita da folha (nunca cria overflow!)
+      const align = () => updateTooltipAlignment(el, ctx.scope);
+      requestAnimationFrame(align);
+      el.addEventListener('mouseenter', align);
+      el.addEventListener('focus', align);
     }
   });
 
-  /* 2A. RASURADO À MÃO (.mark-strike) */
+  /* ==========================================================================
+     #02 RASURA REAL COM PERFECT-FREEHAND (.mark-strike & .mark-fix)
+     Espessura fina e natural de lápis 2B e caneta esferográfica (nunca marcão grosso!)
+     ========================================================================== */
+  function buildFreehandStrikeSvg(rng, mode, isPencil) {
+    const svg = createSvg('mark-svg-overlay mark-strike__svg', '0 0 200 40', 'none');
+    const filterId = isPencil ? 'graphite-strike' : null;
+    const ink = 'var(--strike-ink, #34302a)';
+
+    function makeSlashPoints(x0, y0, x1, y1, bow, steps) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = x0 + (x1 - x0) * t;
+        const arc = Math.sin(t * Math.PI) * bow;
+        const jitter = (rng() * 1.4 - 0.7) * Math.sin(t * Math.PI);
+        const y = y0 + (y1 - y0) * t + arc + jitter;
+        const pressure = 0.68 - t * 0.42 + Math.sin(t * Math.PI) * 0.12;
+        pts.push([x, y, Math.max(0.12, Math.min(0.92, pressure))]);
+      }
+      return pts;
+    }
+
+    if (mode === 'scribble') {
+      // Rabisco enérgico de cancelamento à mão: zigue-zague diagonal fluido cruzando a palavra
+      const pts = [];
+      const passes = [
+        [6, 28, 192, 11, -3.4],
+        [192, 11, 14, 17, 3.6],
+        [14, 17, 194, 24, -4.0],
+        [194, 24, 9, 30, 3.0],
+        [9, 30, 188, 15, -2.5]
+      ];
+      passes.forEach(([x0, y0, x1, y1, bow], pi) => {
+        const seg = 9;
+        for (let i = (pi === 0 ? 0 : 1); i <= seg; i++) {
+          const t = i / seg;
+          const x = x0 + (x1 - x0) * t;
+          const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * bow + (rng() * 2.0 - 1.0);
+          const turnBoost = (t < 0.14 || t > 0.86) ? 0.18 : 0;
+          const fade = pi === passes.length - 1 ? (1 - t * 0.45) : 1;
+          const p = (0.42 + turnBoost + (rng() * 0.1 - 0.05)) * fade;
+          pts.push([x, y, Math.max(0.14, p)]);
+        }
+      });
+      appendFreehandStroke(
+        svg,
+        pts,
+        { size: isPencil ? 2.45 : 2.05, thinning: 0.58, smoothing: 0.5, streamline: 0.36, simulatePressure: false, taperStart: 6, taperEnd: 22 },
+        ink,
+        filterId,
+        0.9
+      );
+      return svg;
+    }
+
+    // Traço principal fino e orgânico cruzando o centro da palavra
+    const yStart = 23.0 + (rng() * 3.0 - 1.5);
+    const yEnd = 16.5 + (rng() * 3.0 - 1.5);
+    const bow1 = (rng() > 0.5 ? -1 : 1) * (1.8 + rng() * 2.4);
+    const p1 = makeSlashPoints(4, yStart, 196, yEnd, bow1, 14);
+    appendFreehandStroke(
+      svg,
+      p1,
+      { size: isPencil ? 2.75 : 2.25, thinning: 0.6, smoothing: 0.52, streamline: 0.42, simulatePressure: false, taperStart: 4, taperEnd: 26 },
+      ink,
+      filterId,
+      0.92
+    );
+
+    if (mode === 'double') {
+      const y2Start = 14.0 + (rng() * 3 - 1.5);
+      const y2End = 25.0 + (rng() * 3 - 1.5);
+      const bow2 = -bow1 * 0.65;
+      const p2 = makeSlashPoints(191, y2Start, 9, y2End, bow2, 13);
+      appendFreehandStroke(
+        svg,
+        p2,
+        { size: isPencil ? 2.2 : 1.85, thinning: 0.64, smoothing: 0.5, streamline: 0.4, simulatePressure: false, taperStart: 5, taperEnd: 24 },
+        ink,
+        filterId,
+        0.82
+      );
+    }
+
+    return svg;
+  }
+
+  function buildCaretSvg(rng, isPencil) {
+    const svg = createSvg('mark-fix__caret-svg', '0 0 24 24', 'xMidYMid meet');
+    const filterId = isPencil ? 'graphite-strike' : null;
+    const jx = (rng() * 1.2 - 0.6);
+    const pts = [
+      [3.8, 19.6, 0.36],
+      [7.8, 11.8, 0.6],
+      [12.0 + jx, 4.8, 0.78],
+      [16.2, 12.0, 0.54],
+      [20.2, 19.2, 0.26]
+    ];
+    appendFreehandStroke(
+      svg,
+      pts,
+      { size: 2.7, thinning: 0.54, smoothing: 0.44, streamline: 0.28, simulatePressure: false, taperStart: 4, taperEnd: 8 },
+      'var(--fix-ink, #841e15)',
+      filterId,
+      0.95
+    );
+    return svg;
+  }
+
   registerInlineMark('.mark-strike', (el, ctx) => {
     const rng = makeRng(ctx.seed);
-    const isDouble = el.classList.contains('mark-strike--double');
-    el.appendChild(buildStrikeSvg(rng, isDouble));
+    const mode = el.classList.contains('mark-strike--scribble')
+      ? 'scribble'
+      : el.classList.contains('mark-strike--double')
+        ? 'double'
+        : 'single';
+    const isPencil = el.classList.contains('mark-strike--pencil') ||
+      (!el.classList.contains('mark-strike--red') && !el.classList.contains('mark-strike--bic'));
+    el.appendChild(buildFreehandStrikeSvg(rng, mode, isPencil));
   });
 
-  /* 2B. RASURA + CORREÇÃO POR CIMA EM UM ÚNICO SPAN (.mark-fix) */
   registerInlineMark('.mark-fix', (el, ctx) => {
     const newText = el.textContent.trim();
     const wrongText = (el.dataset.wrong || '').trim();
     const rng = makeRng(ctx.seed);
+    const isPencil = el.classList.contains('mark-fix--pencil');
+    const strikeMode = el.dataset.strike || (el.classList.contains('mark-fix--above') ? 'single' : 'double');
 
     el.textContent = '';
 
@@ -152,15 +327,10 @@
       const wrong = document.createElement('span');
       wrong.className = 'mark-fix__wrong';
       wrong.textContent = wrongText;
-      wrong.appendChild(buildStrikeSvg(rng, true));
+      wrong.appendChild(buildFreehandStrikeSvg(rng, strikeMode, isPencil));
       el.appendChild(wrong);
 
-      const caret = document.createElement('span');
-      caret.className = 'mark-fix__caret';
-      caret.setAttribute('aria-hidden', 'true');
-      caret.setAttribute('data-no-hand', '');
-      caret.textContent = '^';
-      el.appendChild(caret);
+      el.appendChild(buildCaretSvg(rng, isPencil));
     }
 
     const ins = document.createElement('span');
@@ -173,12 +343,169 @@
     }
   });
 
-  /* 3. CORRETIVO LÍQUIDO / ERROREX (.mark-whiteout) */
-  registerInlineMark('.mark-whiteout', el => {
+  /* ==========================================================================
+     #03 CORRETIVO LÍQUIDO / "ERROREX" (.mark-whiteout)
+     Pincelada acrílica fosca assimétrica: pouso carregado à esquerda, corpo
+     ondulado à mão, saída com filetes macios de cerda à direita e textura giz!
+     (ZERO pílula simétrica de UI e ZERO drop-shadow flutuante!)
+     ========================================================================== */
+  function buildWhiteoutSvg(rng, isThick, uid) {
+    const svg = createSvg('mark-svg-overlay mark-whiteout__svg', '0 0 220 48', 'none');
+
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    const grad = document.createElementNS(SVG_NS, 'linearGradient');
+    const gradId = 'wo-grad-' + uid;
+    grad.setAttribute('id', gradId);
+    grad.setAttribute('x1', '0');
+    grad.setAttribute('y1', '0.15');
+    grad.setAttribute('x2', '1');
+    grad.setAttribute('y2', '0.85');
+    // Branco-titânio fosco levemente aquecido pela luz da mesa (realismo fotográfico no papel amarelado)
+    [
+      ['0%', '#f6f3ea'],
+      ['34%', '#f2ede0'],
+      ['74%', '#f6f2e7'],
+      ['100%', '#ece5d4']
+    ].forEach(([off, col]) => {
+      const st = document.createElementNS(SVG_NS, 'stop');
+      st.setAttribute('offset', off);
+      st.setAttribute('stop-color', col);
+      grad.appendChild(st);
+    });
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    // Silhueta assimétrica real de pincel/espuma de corretivo líquido:
+    // - Esquerda: pouso irregular levemente diagonal onde o fluido acumula
+    // - Meio: bordas superior/inferior guiadas à mão (espessura varia levemente)
+    // - Direita: 3 línguas macias e desiguais de cerda saindo do papel (dry-brush lift-off!)
+    function errorexBrushPath(yTop, yBot, xL, xR) {
+      const j = amp => (rng() * amp * 2 - amp);
+      const topLeftSkew = j(3.2);
+      const botLeftSkew = j(3.2);
+
+      const tL = yTop + j(1.8);
+      const t1 = yTop - 1.6 + j(2.2);
+      const t2 = yTop + 1.4 + j(2.2);
+      const t3 = yTop - 0.8 + j(2.0);
+      const tR = yTop + 1.2 + j(2.0);
+
+      const bR = yBot - 1.0 + j(2.0);
+      const b3 = yBot + 1.8 + j(2.2);
+      const b2 = yBot - 1.4 + j(2.2);
+      const b1 = yBot + 1.2 + j(2.2);
+      const bL = yBot + j(1.8);
+
+      // 3 línguas suaves de pincel levantando à direita (comprimentos desiguais, pontas arredondadas!)
+      const midY1 = yTop + (yBot - yTop) * (0.28 + j(0.04));
+      const midY2 = yTop + (yBot - yTop) * (0.66 + j(0.04));
+      const tip1X = xR + 6 + rng() * 8;
+      const dip1X = xR - 1 + rng() * 3.5;
+      const tip2X = xR + 4 + rng() * 10;
+      const dip2X = xR - 2 + rng() * 3.5;
+      const tip3X = xR + 3 + rng() * 7;
+
+      const xLTop = xL + topLeftSkew;
+      const xLBot = xL + botLeftSkew;
+      const lPoolX = Math.min(xLTop, xLBot) - (3.5 + rng() * 3.5);
+      const lMidY = yTop + (yBot - yTop) * (0.48 + j(0.08));
+
+      return [
+        // Borda superior em 2 curvas suaves (ondulação manual)
+        `M ${xLTop.toFixed(1)} ${tL.toFixed(1)}`,
+        `C ${(xL + 46).toFixed(1)} ${t1.toFixed(1)}, ${(xL + 92).toFixed(1)} ${t2.toFixed(1)}, ${(xL + 132).toFixed(1)} ${t3.toFixed(1)}`,
+        `C ${(xL + 162).toFixed(1)} ${(t3 - 0.8 + j(1.2)).toFixed(1)}, ${(xR - 14).toFixed(1)} ${(tR - 0.6).toFixed(1)}, ${xR.toFixed(1)} ${tR.toFixed(1)}`,
+        // Saída do pincel à direita: 3 filetes macios de cerda (não pílula, não serrilhado triangular!)
+        `C ${(tip1X + 2).toFixed(1)} ${(tR + 1.5).toFixed(1)}, ${tip1X.toFixed(1)} ${(midY1 - 2).toFixed(1)}, ${dip1X.toFixed(1)} ${midY1.toFixed(1)}`,
+        `C ${(tip2X + 2).toFixed(1)} ${(midY1 + 2.2).toFixed(1)}, ${tip2X.toFixed(1)} ${(midY2 - 2.2).toFixed(1)}, ${dip2X.toFixed(1)} ${midY2.toFixed(1)}`,
+        `C ${(tip3X + 2).toFixed(1)} ${(midY2 + 2).toFixed(1)}, ${tip3X.toFixed(1)} ${(bR - 1.5).toFixed(1)}, ${(xR - 3).toFixed(1)} ${bR.toFixed(1)}`,
+        // Borda inferior em 2 curvas suaves
+        `C ${(xR - 38).toFixed(1)} ${b3.toFixed(1)}, ${(xL + 114).toFixed(1)} ${b2.toFixed(1)}, ${(xL + 66).toFixed(1)} ${b1.toFixed(1)}`,
+        `C ${(xL + 36).toFixed(1)} ${(b1 + j(1.4)).toFixed(1)}, ${(xLBot + 10).toFixed(1)} ${(bL + 0.8).toFixed(1)}, ${xLBot.toFixed(1)} ${bL.toFixed(1)}`,
+        // Pouso irregular à esquerda (leve acúmulo de fluido ao encostar a pontinha)
+        `C ${lPoolX.toFixed(1)} ${(bL - 3).toFixed(1)}, ${(lPoolX + 0.8).toFixed(1)} ${(lMidY + 3).toFixed(1)}, ${(lPoolX + 1.8).toFixed(1)} ${lMidY.toFixed(1)}`,
+        `C ${(lPoolX + 0.4).toFixed(1)} ${(tL + 5).toFixed(1)}, ${(xLTop - 3).toFixed(1)} ${(tL + 0.5).toFixed(1)}, ${xLTop.toFixed(1)} ${tL.toFixed(1)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    const baseTilt = (rng() * 1.9 - 0.95).toFixed(2);
+    const paintGroup = document.createElementNS(SVG_NS, 'g');
+    paintGroup.setAttribute('filter', 'url(#whiteout-paint)');
+    paintGroup.setAttribute('transform', `rotate(${baseTilt} 110 24)`);
+
+    // 1ª demão acrílica opaca (cobre completamente a linha da pauta!)
+    const coat1 = document.createElementNS(SVG_NS, 'path');
+    coat1.setAttribute('d', errorexBrushPath(7.5, 39.5, 11, 200));
+    coat1.setAttribute('fill', `url(#${gradId})`);
+    // Sutil rebordo de tinta seca acumulada na beirada (menisco típico de Errorex!)
+    coat1.setAttribute('stroke', '#e2d9c4');
+    coat1.setAttribute('stroke-width', '0.75');
+    coat1.setAttribute('stroke-opacity', '0.72');
+    paintGroup.appendChild(coat1);
+
+    // 1 ou 2 filetes secos fininhos escapando do pincel na saída direita
+    const wispCount = isThick ? 2 : 1;
+    for (let w = 0; w < wispCount; w++) {
+      const wy = 14 + rng() * 20;
+      const wx0 = 196 + rng() * 6;
+      const wx1 = wx0 + 8 + rng() * 8;
+      const wisp = document.createElementNS(SVG_NS, 'path');
+      wisp.setAttribute('d', `M ${wx0.toFixed(1)} ${wy.toFixed(1)} Q ${((wx0 + wx1) * 0.5).toFixed(1)} ${(wy + rng() * 2 - 1).toFixed(1)} ${wx1.toFixed(1)} ${(wy + rng() * 2.4 - 1.2).toFixed(1)}`);
+      wisp.setAttribute('stroke', '#f5f1e6');
+      wisp.setAttribute('stroke-width', (1.8 + rng() * 1.4).toFixed(1));
+      wisp.setAttribute('stroke-linecap', 'round');
+      wisp.setAttribute('stroke-opacity', (0.58 + rng() * 0.22).toFixed(2));
+      paintGroup.appendChild(wisp);
+    }
+
+    // 2ª demão grossa levemente desalinhada em --thick (visivelmente pincelado duas vezes!)
+    if (isThick) {
+      const coat2 = document.createElementNS(SVG_NS, 'path');
+      const shiftY = rng() > 0.5 ? -2.2 : 2.0;
+      coat2.setAttribute('d', errorexBrushPath(7.2 + shiftY, 39.0 + shiftY, 15, 203));
+      coat2.setAttribute('fill', '#f8f5ec');
+      coat2.setAttribute('fill-opacity', '0.88');
+      coat2.setAttribute('stroke', '#ddd3bc');
+      coat2.setAttribute('stroke-width', '0.7');
+      coat2.setAttribute('stroke-opacity', '0.68');
+      coat2.setAttribute('transform', `rotate(${(rng() * 2.4 - 1.2).toFixed(2)} 110 24)`);
+      paintGroup.appendChild(coat2);
+    }
+
+    // Estrias orgânicas de impasto / cerdas secas dentro da pincelada (tinta mais grossa vs mais fina)
+    const streakCount = isThick ? 6 : 5;
+    for (let i = 0; i < streakCount; i++) {
+      const y = 11.5 + (i / (streakCount - 1)) * 23 + (rng() * 2.2 - 1.1);
+      const isThickRidge = i % 2 === 0;
+      const x0 = 15 + rng() * 18;
+      const x1 = 176 + rng() * 22;
+      const cy = y + (rng() * 3.0 - 1.5);
+      const streak = document.createElementNS(SVG_NS, 'path');
+      streak.setAttribute('d', `M ${x0.toFixed(1)} ${y.toFixed(1)} Q ${((x0 + x1) * 0.5).toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${(y + rng() * 2 - 1).toFixed(1)}`);
+      streak.setAttribute('stroke', isThickRidge ? '#fcfbf7' : '#ded4bd');
+      streak.setAttribute('stroke-width', isThickRidge ? (2.2 + rng() * 1.8).toFixed(1) : (0.85 + rng() * 0.65).toFixed(1));
+      streak.setAttribute('stroke-linecap', 'round');
+      streak.setAttribute('stroke-opacity', isThickRidge ? (0.58 + rng() * 0.2).toFixed(2) : (0.34 + rng() * 0.14).toFixed(2));
+      paintGroup.appendChild(streak);
+    }
+
+    svg.appendChild(paintGroup);
+    return svg;
+  }
+
+  registerInlineMark('.mark-whiteout', (el, ctx) => {
     const text = el.textContent.trim();
     const underText = (el.dataset.under || '').trim();
+    const isThick = el.classList.contains('mark-whiteout--thick');
+    const rng = makeRng(ctx.seed);
+
     el.textContent = '';
 
+    // 1. Pincelada acrílica fosca irregular de Errorex cobrindo papel + pauta
+    el.appendChild(buildWhiteoutSvg(rng, isThick, `${ctx.seed}-${ctx.idx}`));
+
+    // 2. Se houver tinta antiga por baixo, vulto ultradiscreto sem nenhuma caixa quadrada!
     if (underText) {
       const under = document.createElement('span');
       under.className = 'mark-whiteout__under';
@@ -188,200 +515,11 @@
       el.appendChild(under);
     }
 
+    // 3. Novo texto escrito a caneta por cima do corretivo seco
     const cur = document.createElement('span');
     cur.className = 'mark-whiteout__text';
     cur.textContent = text;
     el.appendChild(cur);
-  });
-
-  /* 4. ETIQUETA / FITA CREPE (.mark-tape-label) */
-  registerInlineMark('.mark-tape-label', el => {
-    const text = el.textContent;
-    el.textContent = '';
-    const span = document.createElement('span');
-    span.className = 'mark-tape-label__text';
-    span.textContent = text;
-    el.appendChild(span);
-  });
-
-  /* 6. SUBLINHADO À MÃO (.mark-underline — simples, --double, --wavy) */
-  registerInlineMark('.mark-underline', (el, ctx) => {
-    const rng = makeRng(ctx.seed);
-    const svg = createSvg('mark-underline__svg', '0 0 100 10', 'none');
-
-    if (el.classList.contains('mark-underline--wavy')) {
-      let d = 'M 1 5.5';
-      const segs = 10;
-      for (let i = 0; i < segs; i++) {
-        const xMid = ((i + 0.5) / segs) * 98 + 1;
-        const xEnd = ((i + 1) / segs) * 98 + 1;
-        const amp = i % 2 === 0 ? 2.2 + rng() * 0.8 : 8.2 + rng() * 0.8;
-        d += ` Q ${xMid.toFixed(1)} ${amp.toFixed(1)} ${xEnd.toFixed(1)} 5.4`;
-      }
-      addPath(svg, d, { width: 1.55, opacity: 0.88 });
-    } else if (el.classList.contains('mark-underline--double')) {
-      const mid1 = 3.2 + (rng() * 1.4 - 0.7);
-      const mid2 = 7.4 + (rng() * 1.2 - 0.6);
-      addPath(svg, `M 1 3.8 Q 50 ${mid1.toFixed(1)} 99 2.9`, { width: 1.65, opacity: 0.9 });
-      addPath(svg, `M 4 7.8 Q 48 ${mid2.toFixed(1)} 93 6.8`, { width: 1.35, opacity: 0.78 });
-    } else {
-      const mid = 4.6 + (rng() * 2.2 - 1.1);
-      addPath(svg, `M 1 5.8 Q 50 ${mid.toFixed(1)} 99 4.2`, { width: 1.8, opacity: 0.9 });
-    }
-
-    el.appendChild(svg);
-  });
-
-  /* 7. CIRCULADO À MÃO (.mark-circle — laço imperfeito com pontas cruzando) */
-  registerInlineMark('.mark-circle', (el, ctx) => {
-    const rng = makeRng(ctx.seed);
-    const svg = createSvg('mark-circle__svg', '0 0 120 44', 'none');
-    const j = () => (rng() * 2.4 - 1.2).toFixed(1);
-    const d = [
-      `M ${(96 + Number(j())).toFixed(1)} ${(9 + Number(j())).toFixed(1)}`,
-      `C 64 2, 10 5, 5 22`,
-      `C 2 38, 48 43, 88 40`,
-      `C 116 37, 120 18, 106 8`,
-      `C 96 2, 74 3, 62 5`
-    ].join(' ');
-    addPath(svg, d, { width: 1.85, opacity: 0.88 });
-    el.appendChild(svg);
-  });
-
-  /* 8. CAIXA RABISCADA À MÃO (.mark-box — 4 traços passando 2-3px dos cantos) */
-  registerInlineMark('.mark-box', (el, ctx) => {
-    const rng = makeRng(ctx.seed);
-    const svg = createSvg('mark-box__svg', '0 0 120 40', 'none');
-    const j = () => (rng() * 1.8 - 0.9).toFixed(1);
-    // Topo, base, esquerda e direita desenhados separadamente como esboço à mão
-    addPath(svg, `M 2 ${(5 + Number(j())).toFixed(1)} Q 60 ${(3.8 + Number(j())).toFixed(1)} 118 ${(5.4 + Number(j())).toFixed(1)}`, { width: 1.5, opacity: 0.86 });
-    addPath(svg, `M 3 ${(35 + Number(j())).toFixed(1)} Q 58 ${(36.2 + Number(j())).toFixed(1)} 117 ${(34.4 + Number(j())).toFixed(1)}`, { width: 1.55, opacity: 0.84 });
-    addPath(svg, `M ${(5.2 + Number(j())).toFixed(1)} 2 Q ${(4.4 + Number(j())).toFixed(1)} 20 ${(5.6 + Number(j())).toFixed(1)} 38`, { width: 1.45, opacity: 0.84 });
-    addPath(svg, `M ${(114.8 + Number(j())).toFixed(1)} 2 Q ${(115.6 + Number(j())).toFixed(1)} 20 ${(114.2 + Number(j())).toFixed(1)} 38`, { width: 1.45, opacity: 0.82 });
-    el.appendChild(svg);
-  });
-
-  /* 10. QUADRADINHO DE CHECK DE FICHA (.mark-check) */
-  registerInlineMark('.mark-check', (el, ctx) => {
-    const labelText = el.textContent.trim();
-    const interactive = el.hasAttribute('data-interactive');
-    el.textContent = '';
-
-    const box = document.createElement('span');
-    box.className = 'mark-check__box';
-    box.setAttribute('aria-hidden', 'true');
-
-    // Checkmark rabiscado saindo levemente pela quina superior direita
-    const svgCheck = createSvg('mark-check__glyph mark-check__glyph--check', '0 0 20 20');
-    addPath(svgCheck, 'M 3.2 11.4 L 8.2 16.2 Q 12.6 9.8 18.8 2.4', { stroke: '#1d4d38', width: 2.3, opacity: 0.95 });
-    box.appendChild(svgCheck);
-
-    // X rabiscado (para estado .is-cross)
-    const svgCross = createSvg('mark-check__glyph mark-check__glyph--cross', '0 0 20 20');
-    addPath(svgCross, 'M 3.6 4.2 Q 10 10.2 16.4 16.4', { stroke: '#7c1f17', width: 2.1, opacity: 0.9 });
-    addPath(svgCross, 'M 16.2 3.8 Q 10.2 10.4 3.4 16.2', { stroke: '#7c1f17', width: 2.0, opacity: 0.88 });
-    box.appendChild(svgCross);
-
-    const txt = document.createElement('span');
-    txt.className = 'mark-check__label';
-    txt.textContent = labelText;
-
-    el.appendChild(box);
-    el.appendChild(txt);
-
-    if (interactive) {
-      el.setAttribute('role', 'checkbox');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-checked', String(el.classList.contains('is-done')));
-
-      function toggle() {
-        const done = el.classList.toggle('is-done');
-        el.classList.remove('is-cross');
-        el.setAttribute('aria-checked', String(done));
-        if (ctx.sfx && typeof ctx.sfx.pencilTap === 'function') ctx.sfx.pencilTap();
-      }
-      el.addEventListener('click', toggle);
-      el.addEventListener('keydown', e => {
-        if (e.key === ' ' || e.key === 'Enter') {
-          e.preventDefault();
-          toggle();
-        }
-      });
-    }
-  });
-
-  /* 12. NOTA DE MARGEM COM SETA OPCIONAL (.mark-margin-note--arrow) */
-  registerInlineMark('.mark-margin-note--arrow', el => {
-    const svg = createSvg('mark-margin-note__arrow', '0 0 20 14');
-    addPath(svg, 'M 1 8 Q 9 5.5 17 7.2', { stroke: 'currentColor', width: 1.5, opacity: 0.86 });
-    addPath(svg, 'M 12.5 3.6 L 17.5 7.2 L 13 10.8', { stroke: 'currentColor', width: 1.5, opacity: 0.86 });
-    el.appendChild(svg);
-  });
-
-  /* 13. TRECHO CENSURADO / RABISCADO FORTE (.mark-redacted) */
-  registerInlineMark('.mark-redacted', (el, ctx) => {
-    const secret = el.textContent.trim();
-    const rng = makeRng(ctx.seed);
-    el.textContent = '';
-
-    const txt = document.createElement('span');
-    txt.className = 'mark-redacted__text';
-    txt.textContent = secret;
-    el.appendChild(txt);
-
-    // 3 passadas orgânicas irregulares (laços curvos + riscos horizontais rápidos cobrindo a palavra!)
-    const svg = createSvg('mark-redacted__svg', '0 0 120 30', 'none');
-    let loops = 'M 1 19';
-    let x = 2;
-    let dir = -1;
-    while (x < 116) {
-      const step = 4.5 + rng() * 5.5;
-      const cx = x + step * (0.35 + rng() * 0.4);
-      const cy = dir < 0 ? 4 + rng() * 7 : 20 + rng() * 8;
-      x = Math.min(118, x + step);
-      const ey = dir < 0 ? 11 + rng() * 4 : 16 + rng() * 4;
-      loops += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${ey.toFixed(1)}`;
-      dir *= -1;
-    }
-    addPath(svg, loops, { stroke: '#282420', width: 3.6, opacity: 0.9 });
-
-    // Passada rápida de volta (riscando denso na horizontal em 3 faixas tortas)
-    const bands = [
-      { y1: 11, y2: 14, w: 3.4, op: 0.88 },
-      { y1: 17, y2: 12, w: 4.1, op: 0.84 },
-      { y1: 21, y2: 18, w: 3.2, op: 0.82 }
-    ];
-    bands.forEach(b => {
-      const c1y = b.y1 + (rng() * 6 - 3);
-      const c2y = b.y2 + (rng() * 6 - 3);
-      const xStart = (rng() * 4).toFixed(1);
-      const xEnd = (116 + rng() * 4).toFixed(1);
-      addPath(
-        svg,
-        `M ${xStart} ${(b.y1 + rng() * 2 - 1).toFixed(1)} C 36 ${c1y.toFixed(1)}, 82 ${c2y.toFixed(1)}, ${xEnd} ${(b.y2 + rng() * 2 - 1).toFixed(1)}`,
-        { stroke: '#211e1a', width: b.w, opacity: b.op }
-      );
-    });
-
-    el.appendChild(svg);
-
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-    el.setAttribute('role', 'button');
-    el.setAttribute('aria-pressed', 'false');
-    el.setAttribute('aria-label', 'Trecho rabiscado — clique ou passe o mouse para espiar');
-
-    function toggleReveal() {
-      const shown = el.classList.toggle('is-revealed');
-      el.setAttribute('aria-pressed', String(shown));
-      if (ctx.sfx && typeof ctx.sfx.pencilTap === 'function') ctx.sfx.pencilTap();
-    }
-    el.addEventListener('click', toggleReveal);
-    el.addEventListener('keydown', e => {
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        toggleReveal();
-      }
-    });
   });
 
   /* ==========================================================================
@@ -395,8 +533,8 @@
       scope.querySelectorAll(selector).forEach((el, idx) => {
         if (el.dataset.markHydrated === '1') return;
         el.dataset.markHydrated = '1';
-        const seed = hashText((el.textContent || '') + '|' + (el.dataset.old || '') + '|' + selector + '|' + idx);
-        hydrateFn(el, { seed, idx, sfx });
+        const seed = hashText((el.textContent || '') + '|' + (el.dataset.old || '') + '|' + (el.dataset.wrong || '') + '|' + selector + '|' + idx);
+        hydrateFn(el, { seed, idx, sfx, scope });
       });
     });
   }
