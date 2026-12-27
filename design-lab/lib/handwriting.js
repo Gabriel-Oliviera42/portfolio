@@ -32,7 +32,10 @@
       const textNodes = [];
       let n;
       while ((n = walker.nextNode())) {
-        if (n.textContent && n.textContent.trim()) textNodes.push(n);
+        if (!n.textContent || !n.textContent.trim()) continue;
+        const parent = n.parentElement;
+        if (parent && parent.closest('[aria-hidden="true"], [data-no-hand], .mark-stamp')) continue;
+        textNodes.push(n);
       }
 
       textNodes.forEach(node => {

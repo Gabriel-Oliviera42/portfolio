@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 04 — Marcações &amp; Campos Vivos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../foundations/layers.css">
+  <link rel="stylesheet" href="../foundations/tokens.css">
+  <link rel="stylesheet" href="../foundations/reset.css">
+  <link rel="stylesheet" href="../foundations/typography.css">
+  <link rel="stylesheet" href="../foundations/baseline.css">
+  <link rel="stylesheet" href="../components/notebook-sheet/notebook-sheet.css">
+  <link rel="stylesheet" href="../components/paperclip/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
+  <link rel="stylesheet" href="../components/pencil-overlay/pencil-overlay.css">
+  <link rel="stylesheet" href="../components/desk-props/props-base.css">
+  <link rel="stylesheet" href="../components/desk-props/sound-coin.css">
+  <link rel="stylesheet" href="../components/desk-props/dice-d20.css">
+  <link rel="stylesheet" href="../components/desk-props/writing-tools.css">
+  <link rel="stylesheet" href="../components/desk-props/desk-props.css">
+  <link rel="stylesheet" href="../components/inline-marks/inline-marks.css">
+  <style>
+    @layer lab {
+      .marks-checklist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.4rem;
+        margin: 0 0 var(--line-step);
+      }
+      .marks-stamps-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem 0.65rem;
+        min-height: var(--line-step);
+        margin: 0 0 var(--line-step);
+      }
+      .marks-open-space {
+        min-height: calc(var(--line-step) * 5);
+        margin-top: var(--line-step);
+        padding-top: var(--line-step);
+        border-top: 1px dashed rgba(106, 86, 56, 0.34);
+      }
+      .marks-open-space__hint {
+        color: var(--ink-stamp-hex);
+        opacity: 0.78;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script src="../foundations/svg-defs.js"></script>
+
+  <div class="desk-stage desk-stage--with-props">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <aside class="desk-props" id="desk-props" aria-label="Objetos reais sobre a mesa"></aside>
+
+      <nav class="bookmarks" aria-label="Páginas do caderno">
+        <ul class="bookmarks__list">
+          <li class="bm-wrap is-active" data-depth="deep"><button class="bm bm--postit-amarelo" type="button" aria-current="page"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Ficha</span><span class="bm__sub">Perfil</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="mid"><span class="bm-tape bm-tape--vert" aria-hidden="true"></span><button class="bm bm--fita-bordo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Diário</span><span class="bm__sub">Projetos</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="deep"><span class="bm-tape bm-tape--horiz" aria-hidden="true"></span><button class="bm bm--fita-musgo" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Grimório</span><span class="bm__sub">Certificados</span></span></span></button></li>
+          <li class="bm-wrap" data-depth="out"><button class="bm bm--postit-kraft" type="button"><span class="bm__stuck" aria-hidden="true"></span><span class="bm__free"><span class="bm__text"><span class="bm__title">Guilda</span><span class="bm__sub">Contato</span></span></span></button></li>
+        </ul>
+      </nav>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <div class="paper-sheet__canvas-slot">
+          <canvas class="pencil-canvas pencil-canvas--committed" id="pencil-committed" aria-hidden="true"></canvas>
+          <canvas class="pencil-canvas" id="pencil-live" aria-label="Área de desenho a lápis sobre a folha"></canvas>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content sheet-typo">
+          <h1 class="sheet-h1 ink-nanquim ink-organic">Marcações &amp; Campos Vivos</h1>
+
+          <!-- Exemplo imediato na ficha: Palimpsesto + Carimbo -->
+          <div class="field-grid">
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Nível · Palimpsesto</span>
+              <span class="field-item__value ink-pencil"><span class="mark-erased" data-old="NV. 21|NV. 22|NV. 23">NV. 24</span></span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Classe · Atualizada</span>
+              <span class="field-item__value ink-bic"><span class="mark-erased" data-old="Estagiário|Dev Jr">Eng. Software</span></span>
+            </div>
+            <div class="field-item">
+              <span class="field-item__label ink-stamp">Status · Carimbo</span>
+              <span class="field-item__value"><span class="mark-stamp mark-stamp--ok">Disponível</span></span>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               GRUPO 1: MEMÓRIA & ATUALIZAÇÃO (#01 a #04)
+               ================================================================ -->
+          <h2 class="sheet-h2 ink-nanquim ink-organic">1. Memória &amp; Atualização</h2>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#01 Palimpsesto</strong> — passe o mouse para ver o histórico: a folha guarda o rastro apagado da stack <span class="mark-erased ink-pencil" data-old="HTML puro|jQuery|Vue 2">Astro + React</span> e da versão <span class="mark-erased ink-bic" data-old="v0.8|v1.3">v2.0</span> sem perder a leitura limpa por cima.
+          </p>
+
+          <p class="sheet-p ink-bic" data-hand>
+            <strong>#02 Rasurado + Correção (^)</strong> — achei que ia levar <span class="mark-fix" data-wrong="2 dias">3 semanas</span> para aposentar o <span class="mark-strike mark-strike--double mark-strike--pencil">monolito antigo</span> e trocar por <span class="mark-fix mark-fix--bic" data-wrong="CSS solto">camadas @layer</span>.
+          </p>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#03 Corretivo ("Errorex") &amp; #04 Fita Crepe</strong> — aquele travamento chato foi <span class="mark-whiteout" data-under="bug crítico">resolvido em prod</span>, e na capa colei <span class="mark-tape-label">v2.0 · Reescrito</span> ao lado de <span class="mark-tape-label mark-tape-label--kraft">Rascunho</span>.
+          </p>
+
+          <!-- ================================================================
+               GRUPO 2: ÊNFASE & LEITURA RÁPIDA (#05 a #08)
+               ================================================================ -->
+          <h2 class="sheet-h2 ink-nanquim ink-organic">2. Ênfase &amp; Leitura Rápida</h2>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#05 Marca-texto gasto</strong> — destaque rápido para quem escaneia a ficha: <mark class="mark-hl">reduziu latência em 48%</mark>, rodou em <mark class="mark-hl mark-hl--verde">60fps constante</mark> e manteve <mark class="mark-hl mark-hl--rosa">contraste WCAG AA/AAA</mark>.
+          </p>
+
+          <p class="sheet-p ink-bic" data-hand>
+            <strong>#06 Sublinhado à mão</strong> — funciona <span class="mark-underline mark-underline--bic">simples em caneta azul</span>, com <span class="mark-underline mark-underline--double mark-underline--red">risco duplo vermelho</span> para urgência ou <span class="mark-underline mark-underline--wavy mark-underline--pencil">ondulado a lápis</span> quando ainda está em revisão.
+          </p>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#07 Circulado &amp; #08 Caixa rabiscada</strong> — modificador de arquitetura <span class="mark-circle mark-circle--red">+4</span> em <span class="mark-circle mark-circle--bic">Full-Stack</span>, com <span class="mark-box">Foco atual</span> em sistemas leves e <span class="mark-box mark-box--red">Prioridade</span> em performance.
+          </p>
+
+          <!-- ================================================================
+               GRUPO 3: FICHA DE RPG & BASTIDORES (#09 a #13)
+               ================================================================ -->
+          <h2 class="sheet-h2 ink-nanquim ink-organic">3. Ficha de RPG &amp; Bastidores</h2>
+
+          <h3 class="sheet-h3 ink-stamp">#09 Carimbos de tinta gasta</h3>
+          <div class="marks-stamps-row">
+            <span class="mark-stamp mark-stamp--ok">Em Produção</span>
+            <span class="mark-stamp mark-stamp--ink">Verificado</span>
+            <span class="mark-stamp mark-stamp--sepia">v2.4 · Estável</span>
+            <span class="mark-stamp mark-stamp--alert">Arquivado</span>
+          </div>
+
+          <h3 class="sheet-h3 ink-stamp">#10 Quadradinhos de check (clique para marcar/desmarcar!)</h3>
+          <div class="marks-checklist ink-bic">
+            <span class="mark-check is-done" data-interactive>TypeScript</span>
+            <span class="mark-check is-done" data-interactive>Astro + React</span>
+            <span class="mark-check" data-interactive>Rust (estudando)</span>
+            <span class="mark-check is-cross" data-interactive>WebGL pesado</span>
+          </div>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#11 Campos de lápis apagáveis</strong> — pegue a borracha branca lá em cima e esfregue nestes campos da ficha: Nível <span class="mark-slot" data-erasable>NV. 24</span> · Café hoje <span class="mark-slot" data-erasable>3 / 4</span>.
+          </p>
+
+          <p class="sheet-p ink-bic has-margin-note" data-hand>
+            <span class="mark-margin-note mark-margin-note--arrow">obs: refatorei 2x!</span>
+            <strong>#12 Nota de margem</strong> — no desktop, o rabisco mora dentro da margem esquerda antes da linha vermelha apontando pro trecho; no celular/painel estreito, vira um recado recuado sem cortar nada.
+          </p>
+
+          <p class="sheet-p ink-nanquim" data-hand>
+            <strong>#13 Trecho censurado (segredo)</strong> — nos bastidores estou prototipando um <span class="mark-redacted">gerador de mapas de RPG</span> (passe o mouse ou clique no rabisco para espiar o segredo!).
+          </p>
+
+          <!-- ================================================================
+               ESPAÇO RESERVADO PARA PRÓXIMAS IDEIAS (#14+)
+               ================================================================ -->
+          <section class="marks-open-space" aria-label="Espaço aberto para próximas marcações">
+            <h3 class="sheet-h3 ink-stamp">Espaço aberto · Próximas marcações (#14+)</h3>
+            <p class="sheet-p marks-open-space__hint" data-hand>
+              Todas as 13 peças acima usam registro extensível (registerInlineMark). Deixei estas linhas livres para encaixarmos qualquer ideia nova que surgir — ou para você pegar o lápis verde na margem e rabiscar um rascunho direto aqui!
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../vendor/perfect-freehand.js"></script>
+  <script src="../lib/paper-sfx.js"></script>
+  <script src="../lib/handwriting.js"></script>
+  <script src="../components/paperclip/paperclip.js"></script>
+  <script src="../components/notebook-sheet/notebook-sheet.js"></script>
+  <script src="../components/pencil-overlay/pencil-canvas.js"></script>
+  <script src="../components/desk-props/sound-coin.js"></script>
+  <script src="../components/desk-props/dice-d20.js"></script>
+  <script src="../components/desk-props/writing-tools.js"></script>
+  <script src="../components/desk-props/desk-props.js"></script>
+  <script src="../components/inline-marks/inline-marks.js"></script>
+  <script>
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    window.initPaperclip({ stackEl: stack, clipBtn: document.getElementById('clip-btn'), sfx });
+    window.initDogear({ sheetEl: sheet, dogearBtn: document.getElementById('dogear-btn'), sfx });
+
+    // Hidrata todas as 13 marcações táteis ANTES do handwriting (que respeita aria-hidden / data-no-hand)
+    window.initInlineMarks(sheet, { sfx });
+    window.initHandwriting(sheet);
+
+    const erasableEls = Array.from(sheet.querySelectorAll('[data-erasable]'));
+    let deskPropsApi = null;
+
+    const pencilApi = window.initPencilCanvas({
+      sheetEl: sheet,
+      committedCanvas: document.getElementById('pencil-committed'),
+      liveCanvas: document.getElementById('pencil-live'),
+      sfx,
+      onStateChange(state) {
+        if (deskPropsApi) deskPropsApi.syncToolState(state);
+      }
+    });
+
+    function stampAllPencilText() {
+      if (!pencilApi) return;
+      erasableEls.forEach(el => el.classList.remove('is-canvas-rendered'));
+      requestAnimationFrame(() => {
+        pencilApi.clear();
+        pencilApi.stampErasableTexts(erasableEls);
+      });
+    }
+
+    deskPropsApi = window.initDeskProps({
+      containerEl: document.getElementById('desk-props'),
+      pencilApi,
+      sfx,
+      onRestore: stampAllPencilText
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(stampAllPencilText);
+    } else {
+      window.addEventListener('load', stampAllPencilText);
+    }
+
+    let lastSheetW = sheet.clientWidth;
+    let lastSheetH = sheet.clientHeight;
+    let resizeTimer = 0;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (Math.abs(sheet.clientWidth - lastSheetW) < 4 && Math.abs(sheet.clientHeight - lastSheetH) < 4) return;
+        lastSheetW = sheet.clientWidth;
+        lastSheetH = sheet.clientHeight;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(stampAllPencilText, 160);
+      }).observe(sheet);
+    }
+  </script>
+</body>
+</html>
