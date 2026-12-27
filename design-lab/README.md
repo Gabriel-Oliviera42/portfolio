@@ -50,9 +50,10 @@ design-lab/
 │       ├── desk-props.css               # Apenas layout/posicionamento estratégico (controlado via CSS vars)
 │       └── desk-props.js                # Orquestrador leve: initDeskProps() compondo os 4 módulos
 │   └── inline-marks/                    # [Kit paginado] Marcações táteis & campos vivos (Pág. 1: #01–#03)
+│       ├── assets/                      # 4 recortes .webp fotorrealistas de corretivo líquido (~27.6 KB total)
 │       ├── inline-marks.css
-│       ├── inline-marks.js              # Registro extensível (window.registerInlineMark) + perfect-freehand
-│       └── README.md                    # Guia rápido de uso HTML, paginação e mapeamento MDX
+│       ├── inline-marks.js              # Registro extensível + rabisco diagonal 1:1 (perfect-freehand) + Errorex
+│       └── README.md                    # Guia rápido de uso HTML, paginação por marca-páginas e mapeamento MDX
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
 │   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
@@ -70,7 +71,7 @@ design-lab/
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
     ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
     ├── 03-desk-props.html               # Objetos reais sobre a folha: Lápis Nº 2, Borracha, d20 e Moeda D&D
-    └── 04-inline-marks.html             # Marcações 1 · Memória & Correção (#01–#03) + paginação p/ Págs. 2–4
+    └── 04-inline-marks.html             # Marcações 1 · Memória & Correção (#01–#03) com paginação por marca-páginas
 ```
 
 ---
@@ -86,7 +87,7 @@ design-lab/
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
 | `components/desk-props/` | **Ilhas React modulares** | `src/components/islands/desk-props/{SoundCoin,DiceD20,WritingTools,DeskProps}.tsx` + `public/assets/desk-props/*.webp` |
-| `components/inline-marks/` | **Componentes MDX reutilizáveis** | `src/components/marks/{Reescrito,Rasurado,Corrigido,Errorex,...}.astro` |
+| `components/inline-marks/` | **Componentes MDX reutilizáveis** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,...}.astro` + `public/assets/inline-marks/*.webp` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -118,12 +119,12 @@ design-lab/
 - **Dado d20 com física de quiques (`dice-d20.js`):** 4 quiques parabólicos desacelerando com gravidade real, trajetória curva, separação de sombra proporcional à altura `z`, som sincronizado em cada impacto (`sfx.diceBounce`), brilho especular na resina, faíscas douradas + harmônico no **20 natural** e tremor + batida seca no **1**.
 - **Lápis Nº 2, Borracha rabiscada e Tirinhas (`writing-tools.js`):** ao selecionar, lápis e borracha saem suavemente da folha (ou levantam no mobile), exibem selo clicável `Lápis em uso · guardar` / `Borracha ativa · guardar` e trocam o cursor para um lápis verde / borracha branca reais. Sem barra escura flutuante em nenhuma largura.
 
-### 04 — Marcações & Campos Vivos (`pages/04-inline-marks.html`) *(Paginado · Página 1 em revisão)*
+### 04 — Marcações & Campos Vivos (`pages/04-inline-marks.html`) *(Paginado via Marca-Páginas · Página 1 em revisão)*
+- **Paginação física real:** usa os próprios marca-páginas do módulo 01 (`Marc. 1 · Memória`, `Marc. 2 · Ênfase`, `Marc. 3 · Ficha`, `Marc. 4 · Extras`) sem abas artificiais no meio da folha.
 - **Página 1 · Memória & Correção (`#01`–`#03`):**
-  - `#01 Palimpsesto` (`.mark-erased`, `data-old="NV. 22|NV. 23"`): apagamento irregular por erosão procedural SVG (`#palimpsest-erased-a/b`), arrasto horizontal de grafite, vinco sutil no papel, nuvem macia de borracha (`#palimpsest-rub`) e tooltip com histórico.
-  - `#02 Rasura + Correção (^)` (`.mark-strike` + `.mark-fix` / `.mark-fix--above`): traços variáveis de lápis 2B e caneta gerados via `perfect-freehand` + caret `^` feito à mão.
-  - `#03 Corretivo Líquido ("Errorex")` (`.mark-whiteout`, `data-under`, `--thick`): pincelada acrílica cremosa com pontas arredondadas, relevo seco e cobertura opaca real sobre a pauta.
-- **Paginação pronta:** `1 · Memória (#01–#03)`, `2 · Ênfase`, `3 · Ficha & Carimbos`, `4 · Extras` — avançando lote a lote com qualidade artesanal.
+  - `#01 Palimpsesto` (`.mark-erased`, `data-old="NV. 22|NV. 23"`): apagamento irregular por erosão procedural SVG, grão seco de borracha e tooltip de histórico.
+  - `#02 Rabisco Diagonal Fechado + Correção por Cima` (`.mark-strike` + `.mark-fix`): zigue-zague diagonal fechado em pixels reais 1:1 (`perfect-freehand`, ida e volta fechando o miolo) tampando de verdade a palavra antiga, com correção escrita logo acima.
+  - `#03 Corretivo Líquido ("Errorex")` (`.mark-whiteout`, `data-under`, `--thick`): 4 recortes `.webp` fotorrealistas (~27.6 KB total) aplicados fisicamente sobre a palavra antiga real e sobre a pauta, com nova escrita a caneta por cima + tooltip revelando o que foi coberto.
 
 ---
 

@@ -107,34 +107,12 @@
       <feComposite in="soft" in2="grainMask" operator="in"/>
     </filter>
 
-    <!-- #02: Dente de papel em riscos de grafite (perfect-freehand) -->
-    <filter id="graphite-strike" color-interpolation-filters="sRGB" x="-5%" y="-15%" width="110%" height="130%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.92 0.68" numOctaves="2" seed="13" result="g"/>
+    <!-- #02: Dente de papel em rabiscos de grafite 2B (perfect-freehand em px reais) -->
+    <filter id="graphite-strike" color-interpolation-filters="sRGB" x="-8%" y="-12%" width="116%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85 0.72" numOctaves="2" seed="13" result="g"/>
       <feColorMatrix in="g" type="matrix"
-        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.45 -0.18" result="tooth"/>
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.38 -0.14" result="tooth"/>
       <feComposite in="SourceGraphic" in2="tooth" operator="in"/>
-    </filter>
-
-    <!-- #03: Textura acrílica fosca de corretivo líquido ("Errorex") seco rente ao papel -->
-    <filter id="whiteout-paint" color-interpolation-filters="sRGB" x="-8%" y="-24%" width="116%" height="148%">
-      <!-- 1. Borda orgânica de tinta líquida secando nas fibras do papel -->
-      <feTurbulence type="fractalNoise" baseFrequency="0.055 0.16" numOctaves="3" seed="21" result="edgeN"/>
-      <feDisplacementMap in="SourceGraphic" in2="edgeN" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-      <!-- 2. Micro-textura fosca/giz interna (variação sutil de espessura da tinta acrílica) -->
-      <feTurbulence type="fractalNoise" baseFrequency="0.24 0.72" numOctaves="3" seed="37" result="chalkN"/>
-      <feColorMatrix in="chalkN" type="matrix"
-        values="0 0 0 0 0.89  0 0 0 0 0.85  0 0 0 0 0.76  0 0 0 0.15 0" result="chalkTint"/>
-      <feComposite in="chalkTint" in2="rough" operator="in" result="chalkClip"/>
-      <!-- 3. Vinco microscópico de tinta seca encostada no papel (SEM drop-shadow flutuante de pílula!) -->
-      <feOffset in="rough" dx="0.25" dy="0.55" result="rimOff"/>
-      <feGaussianBlur in="rimOff" stdDeviation="0.32" result="rimBlur"/>
-      <feColorMatrix in="rimBlur" type="matrix"
-        values="0 0 0 0 0.44  0 0 0 0 0.34  0 0 0 0 0.18  0 0 0 0.24 0" result="rimShadow"/>
-      <feMerge>
-        <feMergeNode in="rimShadow"/>
-        <feMergeNode in="rough"/>
-        <feMergeNode in="chalkClip"/>
-      </feMerge>
     </filter>
 
     <!-- Gradientes físicos compartilhados -->
