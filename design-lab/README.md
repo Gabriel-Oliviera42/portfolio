@@ -50,9 +50,8 @@ design-lab/
 │       ├── desk-props.css               # Apenas layout/posicionamento estratégico (controlado via CSS vars)
 │       └── desk-props.js                # Orquestrador leve: initDeskProps() compondo os 4 módulos
 │   └── inline-marks/                    # [Kit paginado] Marcações táteis & campos vivos (Pág. 1: #01–#03)
-│       ├── assets/                      # 4 recortes .webp fotorrealistas de corretivo líquido (~27.6 KB total)
 │       ├── inline-marks.css
-│       ├── inline-marks.js              # Registro extensível + rabisco diagonal 1:1 (perfect-freehand) + Errorex
+│       ├── inline-marks.js              # Canvas 2x DPR: rabisco 2B real (PerfectFreehand) + Errorex moldado às letras
 │       └── README.md                    # Guia rápido de uso HTML, paginação por marca-páginas e mapeamento MDX
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
@@ -87,7 +86,7 @@ design-lab/
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
 | `components/desk-props/` | **Ilhas React modulares** | `src/components/islands/desk-props/{SoundCoin,DiceD20,WritingTools,DeskProps}.tsx` + `public/assets/desk-props/*.webp` |
-| `components/inline-marks/` | **Componentes MDX reutilizáveis** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,...}.astro` + `public/assets/inline-marks/*.webp` |
+| `components/inline-marks/` | **Componentes MDX reutilizáveis** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,...}.astro` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -123,8 +122,8 @@ design-lab/
 - **Paginação física real:** usa os próprios marca-páginas do módulo 01 (`Marc. 1 · Memória`, `Marc. 2 · Ênfase`, `Marc. 3 · Ficha`, `Marc. 4 · Extras`) sem abas artificiais no meio da folha.
 - **Página 1 · Memória & Correção (`#01`–`#03`):**
   - `#01 Palimpsesto` (`.mark-erased`, `data-old="NV. 22|NV. 23"`): apagamento irregular por erosão procedural SVG, grão seco de borracha e tooltip de histórico.
-  - `#02 Rabisco Diagonal Fechado + Correção por Cima` (`.mark-strike` + `.mark-fix`): zigue-zague diagonal fechado em pixels reais 1:1 (`perfect-freehand`, ida e volta fechando o miolo) tampando de verdade a palavra antiga, com correção escrita logo acima.
-  - `#03 Corretivo Líquido ("Errorex")` (`.mark-whiteout`, `data-under`, `--thick`): 4 recortes `.webp` fotorrealistas (~27.6 KB total) aplicados fisicamente sobre a palavra antiga real e sobre a pauta, com nova escrita a caneta por cima + tooltip revelando o que foi coberto.
+  - `#02 Rabisco a Lápis 2B + Correção por Cima` (`.mark-strike` + `.mark-fix`): somente lápis grafite 2B em canvas 2x DPR com `PerfectFreehand` real + textura de dente de papel, cobrindo 100% da caixa da palavra (inclusive ascendentes/descendentes) + correção escrita acima.
+  - `#03 Corretivo Líquido ("Errorex")` (`.mark-whiteout`, `data-under`, `--thick`): pincelada fosca plana em canvas 2x DPR com silhueta orgânica única moldada aos pixels reais das letras tampadas embaixo + pauta coberta e tooltip de histórico.
 
 ---
 

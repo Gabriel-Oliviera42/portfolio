@@ -2,10 +2,11 @@
  *
  * Foco artesanal em realismo físico (60fps, 0% WebGL, WCAG AA/AAA, pauta de 2rem preservada):
  *   #01 .mark-erased   -> Palimpsesto real (erosão irregular SVG + grão seco de borracha + histórico)
- *   #02 .mark-strike / .mark-fix -> Rabisco diagonal fechado feito à mão (perfect-freehand em px reais 1:1)
- *                                   + correção escrita por cima da palavra rabiscada
- *   #03 .mark-whiteout -> Corretivo líquido ("Errorex") com recortes fotorrealistas (.webp) cobrindo
- *                         de verdade a palavra antiga e a pauta por baixo
+ *   #02 .mark-strike / .mark-fix -> Rabisco fechado de Lápis 2B em canvas 2x DPR (PerfectFreehand +
+ *                                   textura real de grafite no dente do papel, cobrindo 100% da palavra)
+ *                                   + correção escrita por cima
+ *   #03 .mark-whiteout -> Corretivo líquido ("Errorex") em canvas 2x DPR com silhueta única moldada
+ *                         ao contorno real das letras tampadas por baixo (fosco, plano, sem repetições)
  */
 
 @layer components {
@@ -31,7 +32,6 @@
     --ghost-scale: 1;
   }
 
-  /* Em texto corrido (menor), suaviza levemente os fantasmas para máxima leitura */
   .sheet-p .mark-erased {
     --ghost-scale: 0.76;
   }
@@ -114,12 +114,11 @@
     -webkit-text-fill-color: transparent;
   }
 
-  /* Tooltip compartilhado de histórico (100% opaco, auto-alinhado p/ nunca sair da folha) */
+  /* Tooltip compartilhado de histórico (100% opaco, zero impacto no scrollWidth quando oculto) */
   .mark-tip {
     position: absolute;
     left: 0;
     bottom: calc(100% + 5px);
-    transform: translateY(4px);
     padding: 0.24rem 0.6rem;
     border-radius: 3px;
     background: #1a130d;
@@ -152,56 +151,65 @@
   .mark-whiteout:hover > .mark-tip,
   .mark-whiteout:focus-visible > .mark-tip {
     display: block;
-    transform: translateY(0);
+  }
+
+  /* Sonda invisível de linha de base (0px) p/ alinhar canvas ao pixel exato das letras */
+  .mark-baseline-probe {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: baseline;
+    overflow: hidden;
+    pointer-events: none;
   }
 
   /* ==========================================================================
-     #02 RABISCO DIAGONAL FECHADO (.mark-strike) + CORREÇÃO POR CIMA (.mark-fix)
-     SVG em escala 1:1 (px reais via perfect-freehand — ZERO esticamento!)
+     #02 RABISCO FECHADO DE LÁPIS 2B (.mark-strike) + CORREÇÃO POR CIMA (.mark-fix)
+     Somente lápis grafite 2B — cobrindo 100% das letras (incluindo g, q, b, d, t)
      ========================================================================== */
   .mark-strike {
     position: relative;
     display: inline-block;
+    margin: 0 0.14em;
     line-height: inherit;
     vertical-align: baseline;
     color: inherit;
     white-space: nowrap;
-    --strike-ink: #3c3831;
+    isolation: isolate;
+    mix-blend-mode: normal;
   }
-  .mark-strike--pencil  { --strike-ink: #3c3831; }
-  .mark-strike--nanquim { --strike-ink: #1b1611; }
-  .mark-strike--red     { --strike-ink: #821d14; }
-  .mark-strike--bic     { --strike-ink: #153162; }
 
+  /* Texto real mantido no DOM (acessível/selecionável), mas visualmente coberto pelo grafite */
   .mark-strike__txt {
     position: relative;
     display: inline-block;
     z-index: 1;
-    opacity: 0.72;
+    opacity: 0.14;
   }
 
-  .mark-strike__svg {
+  .mark-strike__canvas {
     position: absolute;
     pointer-events: none;
-    overflow: visible;
     display: block;
     mix-blend-mode: multiply;
     z-index: 2;
   }
 
-  /* Correção: palavra cancelada com o MESMO rabisco diagonal fechado + palavra nova por cima! */
+  /* Correção: palavra cancelada com o MESMO rabisco fechado de lápis 2B + palavra nova por cima */
   .mark-fix {
     position: relative;
     display: inline-block;
     padding: 0 0.16em;
+    margin: 0 0.12em;
     line-height: inherit;
     vertical-align: baseline;
+    isolation: isolate;
+    mix-blend-mode: normal;
     --fix-ink: #841e15;
-    --strike-ink: #3c3831;
   }
-  .mark-fix--red    { --fix-ink: #841e15; --strike-ink: #821d14; }
-  .mark-fix--bic    { --fix-ink: #153162; --strike-ink: #153162; }
-  .mark-fix--pencil { --fix-ink: #332f29; --strike-ink: #3c3831; }
+  .mark-fix--red    { --fix-ink: #841e15; }
+  .mark-fix--bic    { --fix-ink: #153162; }
+  .mark-fix--pencil { --fix-ink: #302c26; }
 
   .mark-fix__wrong {
     position: relative;
@@ -213,14 +221,14 @@
     position: relative;
     display: inline-block;
     z-index: 1;
-    opacity: 0.68;
+    opacity: 0.14;
   }
 
-  /* Texto novo escrito por cima do rabisco (respiro limpo acima das pontas sem colidir na linha anterior) */
+  /* Texto novo escrito por cima do rabisco (respiro limpo acima das voltas sem colidir na linha anterior) */
   .mark-fix__ins {
     position: absolute;
     left: 50%;
-    top: -0.62em;
+    top: -0.64em;
     transform: translateX(-50%) rotate(-1.5deg);
     display: inline-block;
     color: var(--fix-ink);
@@ -229,14 +237,14 @@
     -webkit-background-clip: border-box;
     background-clip: border-box;
     font-family: var(--font-pencil);
-    font-size: 0.92em;
+    font-size: 0.94em;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
     z-index: 4;
     text-shadow:
-      0 0 3px rgba(236, 220, 184, 0.94),
-      0 1px 2px rgba(236, 220, 184, 0.85);
+      0 0 3px rgba(236, 220, 184, 0.96),
+      0 1px 2px rgba(236, 220, 184, 0.9);
   }
 
   .mark-fix__ins .hw-word {
@@ -247,45 +255,15 @@
     background-clip: border-box;
   }
 
-  /* Variação opcional ao lado com caret ^ (.mark-fix--inline) */
-  .mark-fix--inline {
-    display: inline-flex;
-    align-items: baseline;
-    padding: 0;
-  }
-  .mark-fix--inline .mark-fix__caret-svg {
-    position: relative;
-    display: inline-block;
-    width: 0.58em;
-    height: 0.64em;
-    margin: 0 -0.02em 0 0.08em;
-    transform: translateY(0.18em);
-    overflow: visible;
-    pointer-events: none;
-    flex: none;
-  }
-  .mark-fix--inline .mark-fix__ins {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin-left: 0.02em;
-    font-size: 1.15em;
-    transform: translateY(-0.34em) rotate(-1.6deg);
-    text-shadow: none;
-  }
-
   /* ==========================================================================
      #03 CORRETIVO LÍQUIDO / "ERROREX" (.mark-whiteout)
-     Camadas físicas reais:
-       z-index 1: palavra antiga escrita no papel (data-under)
-       z-index 2: pincelada fotorrealista (.webp) de corretivo líquido cobrindo tudo + pauta
-       z-index 3: palavra nova escrita a caneta por cima do corretivo seco
+     Canvas 2x DPR com pincelada fosca moldada ao contorno real do texto embaixo!
      ========================================================================== */
   .mark-whiteout {
     position: relative;
     display: inline-block;
-    padding: 0 0.52em;
-    margin: 0 0.1em;
+    padding: 0 0.42em;
+    margin: 0 0.08em;
     line-height: inherit;
     vertical-align: baseline;
     isolation: isolate;
@@ -299,10 +277,6 @@
     color: #153162;
   }
 
-  .mark-whiteout--thick {
-    margin: 0 0.24em;
-  }
-
   .mark-whiteout[data-under] {
     cursor: help;
   }
@@ -314,56 +288,25 @@
 
   .mark-whiteout--nanquim { color: #18130e; }
   .mark-whiteout--red     { color: #7c1f17; }
-  .mark-whiteout--pencil  { color: #2b2722; }
+  .mark-whiteout--pencil  { color: #2d2924; }
 
-  /* Camada 1 (embaixo do corretivo!): texto antigo real que foi tampado */
-  .mark-whiteout__under {
+  .mark-whiteout__canvas {
     position: absolute;
-    left: 50%;
-    top: 0;
-    transform: translate(-50%, 0.03em) rotate(0.5deg);
-    white-space: nowrap;
-    color: #1d2738;
-    -webkit-text-fill-color: #1d2738;
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-    opacity: 0.88;
     pointer-events: none;
-    user-select: none;
+    display: block;
     z-index: 1;
   }
 
-  /* Camada 2: pincelada fotorrealista de Errorex líquido cobrindo a palavra antiga + pauta! */
-  .mark-whiteout__coat {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    pointer-events: none;
-    user-select: none;
-    z-index: 2;
-    /* 1 demão levemente translúcida (91.5%) deixa sentir o vulto sutil da tinta antiga por baixo! */
-    opacity: 0.915;
-    filter: drop-shadow(0 0.5px 0.6px rgba(92, 68, 34, 0.2));
-  }
-
-  .mark-whiteout--thick .mark-whiteout__coat {
-    /* 2 demãos grossas: cobertura opaca quase total (99%) */
-    opacity: 0.99;
-    filter: drop-shadow(0 0.7px 0.8px rgba(84, 60, 28, 0.26));
-  }
-
-  /* Camada 3 (topo): nova escrita a caneta sobre o corretivo seco */
   .mark-whiteout__text {
     position: relative;
     display: inline-block;
-    z-index: 3;
+    z-index: 2;
     color: inherit;
     -webkit-text-fill-color: currentColor;
     background: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
-    transform: rotate(-0.45deg);
+    transform: rotate(-0.4deg);
     letter-spacing: 0.01em;
   }
 
