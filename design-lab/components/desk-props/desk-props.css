@@ -374,164 +374,177 @@
   }
 
   /* ==========================================================================
-     TABLET & MOBILE (<= 1160px): DOCA COMPACTA NA BASE COM OS MESMOS OBJETOS REAIS
+     NOTEBOOK MÉDIO (861px–1080px): objetos seguem direto sobre a folha;
+     lápis ativo encosta na borda esquerda sem sair da janela
      ========================================================================== */
-  @media (max-width: 1160px) {
-    .desk-props {
-      position: fixed;
-      inset: auto auto max(0.75rem, env(safe-area-inset-bottom)) 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
-      padding: 0.34rem 0.9rem;
-      border-radius: 999px;
-      background: rgba(24, 17, 12, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(232, 206, 152, 0.22);
-      box-shadow:
-        0 6px 22px rgba(6, 3, 1, 0.48),
-        inset 0 1px 0 rgba(255, 245, 220, 0.1);
-      pointer-events: auto;
-    }
-
-    .desk-prop,
-    .prop-d20-box,
-    .prop-undo-wrap {
-      position: relative;
-      inset: auto;
-      left: auto;
-      right: auto;
-      top: auto;
-      bottom: auto;
-    }
-
-    .desk-prop {
-      min-width: 44px;
-      min-height: 44px;
-      filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.52));
-    }
-
-    .prop-tip { display: none; }
-
-    /* Lápis real em miniatura deitado na diagonal (cabe limpo dentro da pílula) */
-    .prop-pencil {
-      order: 1;
-      width: 58px;
-      height: 44px;
-      transform: rotate(-64deg);
-    }
-    .prop-pencil img {
-      width: auto;
-      height: 68px;
-    }
-    .prop-pencil:hover { transform: translateY(-2px) rotate(-60deg) scale(1.04); }
+  @media (max-width: 1080px) and (min-width: 861px) {
     .prop-pencil[aria-pressed="true"] {
-      transform: translateY(-5px) rotate(-54deg) scale(1.09);
-      filter:
-        drop-shadow(0 0 8px rgba(235, 198, 118, 0.48))
-        drop-shadow(1px 4px 5px rgba(0, 0, 0, 0.56));
+      transform: translate(-22px, -10px) rotate(-4deg) scale(1.04);
     }
-
-    /* Borracha real com rabisco em miniatura */
-    .prop-eraser {
-      order: 2;
-      width: 48px;
-      height: 44px;
-      transform: rotate(4deg);
-    }
-    .prop-eraser:hover { transform: translateY(-2px) rotate(0deg) scale(1.04); }
-    .prop-eraser[aria-pressed="true"] {
-      transform: translateY(-5px) rotate(-4deg) scale(1.08);
-      filter:
-        drop-shadow(0 0 8px rgba(235, 198, 118, 0.48))
-        drop-shadow(1px 4px 5px rgba(0, 0, 0, 0.56));
-    }
-
-    /* Tira Desfazer aparece só quando há histórico */
-    .prop-undo-wrap {
-      order: 3;
-      display: none;
-      flex-direction: row;
-      align-items: center;
-      gap: 0.3rem;
-      filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.42));
-    }
-    .prop-undo-wrap.is-visible {
-      display: flex;
-    }
-    .prop-paper-slip {
-      min-width: 34px;
-      min-height: 34px;
-      padding: 0.24rem 0.52rem;
-      margin-left: 0;
-      transform: none;
-      font-size: 0.72rem;
-      border-radius: 3px;
-      clip-path: none;
-    }
-    .prop-paper-slip--restore {
-      clip-path: none;
-    }
-
-    /* Dado d20 real em miniatura (sem deslocamento fora da doca) */
-    .prop-d20-box {
-      order: 4;
-      transform: none !important;
-    }
-    .prop-d20 {
-      width: 40px;
-      height: 46px;
-      transform: rotate(-8deg);
-    }
-    .prop-d20:hover { transform: translateY(-2px) rotate(0deg) scale(1.05); }
-    .prop-d20__face {
-      width: 21px;
-      height: 19px;
-    }
-    .prop-d20-readout {
-      position: absolute;
-      bottom: calc(100% + 12px);
-      left: 50%;
-      margin-top: 0;
-      transform: translateX(-50%) translateY(4px);
-      padding: 0.22rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(22, 16, 11, 0.94);
-      border: 1px solid rgba(232, 206, 152, 0.26);
-      color: #f2e6ce;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-    .prop-d20-readout.is-shown {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Moeda antiga em miniatura */
-    .prop-sfx {
-      order: 5;
-      width: 36px;
-      height: 38px;
-      transform: rotate(12deg);
-    }
-    .prop-sfx:hover { transform: translateY(-2px) rotate(22deg) scale(1.05); }
-    .prop-sfx[aria-pressed="false"] { transform: rotate(-12deg); }
   }
 
-  @media (max-width: 540px) {
-    .desk-props {
-      gap: 0.48rem;
-      padding: 0.3rem 0.72rem;
+  /* ==========================================================================
+     PAINEL MÉDIO, TABLET & CELULAR (<= 860px): SEM BARRA ESCURA FLUTUANTE!
+     Os 4 objetos ficam espalhados organicamente (em alturas diferentes, nunca
+     enfileirados como botões) nos cantos livres do topo da folha, sem cobrir texto.
+     ========================================================================== */
+  @media (max-width: 860px) {
+    /* Reserva exatamente 2 linhas de pauta (4 * 2rem = 128px) acima do título mantendo o baseline grid */
+    .sheet-stack:has(.desk-props) .paper-sheet__content {
+      padding-top: calc(var(--line-step) * 4);
     }
-    .prop-paper-slip__txt {
+
+    .prop-tip {
       display: none;
     }
+
+    /* Moeda antiga de bronze jogada no canto superior-esquerdo ao lado da aba Ficha */
+    .prop-sfx {
+      left: 24px;
+      right: auto;
+      top: 14px;
+      width: 40px;
+      height: 42px;
+      transform: rotate(18deg);
+    }
+    .prop-sfx:hover {
+      transform: translateY(-2px) rotate(28deg) scale(1.06);
+    }
+    .prop-sfx[aria-pressed="false"] {
+      transform: rotate(-14deg);
+    }
+
+    /* Lápis verde deitado na diagonal (+83deg -> marca Nº 2 · HB virada p/ cima!) */
+    .prop-pencil {
+      left: 102px;
+      top: -10px;
+      width: 44px;
+      height: 194px;
+      transform: rotate(83deg);
+    }
+    .prop-pencil img {
+      width: 17px;
+      height: auto;
+    }
+    .prop-pencil:hover {
+      transform: translateY(-2px) rotate(81deg) scale(1.03);
+    }
+    .prop-pencil[aria-pressed="true"] {
+      transform: translate(-6px, -10px) rotate(87deg) scale(1.06);
+      filter:
+        drop-shadow(0 0 10px rgba(214, 162, 56, 0.56))
+        drop-shadow(4px 9px 7px rgba(34, 20, 6, 0.46));
+    }
+
+    /* Borracha branca rabiscada jogada no canto superior-direito ao lado da aba Guilda */
+    .prop-eraser {
+      right: 22px;
+      top: 14px;
+      width: 80px;
+      min-height: 44px;
+      transform: rotate(10deg);
+    }
+    .prop-eraser:hover {
+      transform: translateY(-2px) rotate(6deg) scale(1.04);
+    }
+    .prop-eraser[aria-pressed="true"] {
+      transform: translate(-4px, -8px) rotate(3deg) scale(1.07);
+      filter:
+        drop-shadow(0 0 10px rgba(214, 162, 56, 0.56))
+        drop-shadow(4px 9px 7px rgba(34, 20, 6, 0.46));
+    }
+
+    /* Dado d20 bordô pousado mais abaixo perto da marca de café (desalinhado da borracha!) */
+    .prop-d20-box {
+      right: 68px;
+      top: 66px;
+    }
+    .prop-d20 {
+      width: 56px;
+      height: 64px;
+      transform: rotate(var(--roll-rot, -13deg));
+    }
+    .prop-d20__face {
+      width: 27px;
+      height: 24px;
+    }
+    .prop-d20-readout {
+      margin-top: 2px;
+      font-size: 0.6rem;
+      padding: 0.12rem 0.46rem;
+    }
+
+    /* Tirinhas rasgadas Desfazer / Restaurar só aparecem após riscar ou apagar */
+    .prop-undo-wrap {
+      position: fixed;
+      left: 14px;
+      top: auto;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 40;
+      gap: 0.4rem;
+      filter: drop-shadow(0 4px 10px rgba(8, 4, 2, 0.44));
+    }
     .prop-paper-slip {
-      padding: 0.24rem 0.46rem;
-      font-size: 0.86rem;
+      min-height: 36px;
+      padding: 0.3rem 0.72rem 0.3rem 0.58rem;
+      font-size: 0.68rem;
+    }
+  }
+
+  /* Celulares estreitos (<= 540px): cantos compactos p/ os 4 caberem soltos em 360px+ */
+  @media (max-width: 540px) {
+    /* Moeda discreta no cantinho superior-direito ao lado da aba Guilda */
+    .prop-sfx {
+      left: auto;
+      right: 10px;
+      top: 10px;
+      width: 34px;
+      height: 36px;
+    }
+
+    .prop-pencil {
+      left: 68px;
+      top: 12px;
+      width: 44px;
+      height: 148px;
+      transform: rotate(84deg);
+    }
+    .prop-pencil img {
+      width: 13px;
+    }
+    .prop-pencil:hover {
+      transform: translateY(-2px) rotate(82deg) scale(1.03);
+    }
+    .prop-pencil[aria-pressed="true"] {
+      transform: translate(-4px, -8px) rotate(88deg) scale(1.06);
+    }
+
+    /* Borracha desalinhada na metade direita sobre o papel */
+    .prop-eraser {
+      right: 94px;
+      top: 72px;
+      width: 66px;
+      transform: rotate(-11deg);
+    }
+    .prop-eraser:hover {
+      transform: translateY(-2px) rotate(-7deg) scale(1.04);
+    }
+    .prop-eraser[aria-pressed="true"] {
+      transform: translate(2px, -8px) rotate(-3deg) scale(1.07);
+    }
+
+    /* Dado d20 levemente acima da borracha perto da borda direita */
+    .prop-d20-box {
+      right: 18px;
+      top: 56px;
+    }
+    .prop-d20 {
+      width: 48px;
+      height: 55px;
+    }
+    .prop-d20__face {
+      width: 23px;
+      height: 20px;
     }
   }
 }

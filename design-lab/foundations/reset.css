@@ -71,18 +71,18 @@
     grid-row: 1;
   }
 
-  /* Quando há objetos reais espalhados na mesa (.desk-props), equilibra madeira dos dois lados
-     (176px à esquerda + 176px à direita) mantendo a folha 100% centralizada na mesa! */
+  /* Acima de 1080px, equilibra madeira dos dois lados (176px esq + 176px dir)
+     mantendo a folha centralizada e dando espaço livre à esquerda quando o lápis desliza pra fora */
   .desk-stage--with-props {
     max-width: calc(var(--sheet-max-w) + 352px);
     padding: 0 176px;
     grid-template-columns: minmax(0, var(--sheet-max-w));
   }
 
-  @media (max-width: 1160px) {
+  @media (max-width: 1080px) {
     .desk-stage--with-props {
       max-width: calc(var(--sheet-max-w) + var(--bookmarks-w) + 3rem);
-      padding: 0 176px 5rem 1.25rem;
+      padding: 0 176px 0 1.25rem;
     }
   }
 
@@ -91,9 +91,6 @@
       grid-template-columns: 1fr;
       margin: 0 auto 2rem;
       padding: 0 0.5rem;
-    }
-    .desk-stage--with-props {
-      padding-bottom: 5.2rem;
     }
   }
 }

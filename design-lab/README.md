@@ -102,8 +102,9 @@ design-lab/
 - **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
 ### 03 — Objetos da Mesa (`pages/03-desk-props.html`) *(Em revisão)*
-- **Objetos reais pousados em cima da folha (0% WebGL/3D, ~33 KB total, 60fps):** 4 recortes `.webp` fotorrealistas (`pencil.webp`, `eraser.webp`, `d20.webp`, `coin.webp`) com sombra quente de contato direto no papel, descansando sobre as margens livres da própria folha no desktop (`>= 1161px`) — como alguém que acabou de pausar a sessão — e convertidos em doca flutuante compacta no tablet/mobile (`<= 1160px`).
-- **Peças:** Lápis escolar verde surrado `Nº 2 · HB` pousado inteiramente sobre a margem esquerda da folha (ao clicar, **desliza suavemente para a madeira ao lado**), Borracha branca nua gasta com rabisco de BIC no topo-direita perto do café (desliza pra borda superior ao ativar), tiras contextuais de papel rasgado `Desfazer / Restaurar` no topo ao lado do clipe (ocultas até riscar/apagar), Dado d20 bordô marmorizado pousado na margem direita (rola pela borda da folha/madeira com número em ouro velho gravado e reação no `20` natural / `1`) e Moeda antiga de bronze martelado na margem esquerda (liga/desliga sons táteis).
+- **Objetos reais pousados em cima da folha em todas as larguras (0% WebGL/3D, ~33 KB total, 60fps):** 4 recortes `.webp` fotorrealistas (`pencil.webp`, `eraser.webp`, `d20.webp`, `coin.webp`) com sombra quente de contato direto no papel — **sem nenhuma barra escura ou fila de botões** em nenhum dispositivo.
+- **Desktop (`>= 861px`):** Lápis escolar verde surrado `Nº 2 · HB` pousado na margem esquerda da folha (desliza pra madeira ao ativar), Borracha branca nua com rabisco de BIC no topo-direita perto do café (desliza pra borda superior ao ativar), Moeda antiga de bronze na margem esquerda abaixo do clipe, Dado d20 bordô marmorizado na margem direita (rola pela borda sem invadir texto, com reação no `20` natural / `1`) e tirinhas rasgadas `Desfazer / Restaurar` no topo ao lado do clipe (ocultas até riscar/apagar).
+- **Painel médio & Celular (`<= 860px`):** Os mesmos 4 objetos continuam espalhados organicamente nos cantos livres do topo da folha (abaixo das abas e acima do título, respeitando o baseline de `2rem`), sem nunca cobrir o texto.
 
 ---
 

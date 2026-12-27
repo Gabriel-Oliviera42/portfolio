@@ -175,13 +175,25 @@
       const result = Math.floor(Math.random() * 20) + 1;
 
       if (!reduced) {
-        // Rola e quica pela borda direita da folha e pela madeira (nunca invade o texto!)
-        let nextX = Math.round(Math.random() * 62);
-        let nextY = Math.round(-26 + Math.random() * 124);
-        // Garante deslocamento perceptível em relação à posição anterior
-        if (Math.hypot(nextX - curX, nextY - curY) < 28) {
-          nextY = curY > 30 ? -18 : 78;
-          nextX = curX > 26 ? 2 : 48;
+        const isCompact = global.innerWidth <= 860;
+        let nextX;
+        let nextY;
+        if (isCompact) {
+          // No celular/painel estreito, dá um quique sutil ali mesmo sobre o papel sem encostar na borracha/moeda
+          nextX = Math.round((Math.random() * 2 - 1) * 10);
+          nextY = Math.round(-4 + Math.random() * 12);
+          if (Math.hypot(nextX - curX, nextY - curY) < 8) {
+            nextX = curX > 0 ? -9 : 9;
+            nextY = curY > 3 ? -3 : 7;
+          }
+        } else {
+          // No desktop, rola e quica pela borda direita da folha e madeira (nunca invade o texto!)
+          nextX = Math.round(Math.random() * 62);
+          nextY = Math.round(-26 + Math.random() * 124);
+          if (Math.hypot(nextX - curX, nextY - curY) < 28) {
+            nextY = curY > 30 ? -18 : 78;
+            nextX = curX > 26 ? 2 : 48;
+          }
         }
         curX = nextX;
         curY = nextY;
@@ -214,10 +226,10 @@
         if (typeof onRoll === 'function') onRoll(result);
 
         readoutTimer = setTimeout(() => {
-          if (global.innerWidth <= 1160) {
+          if (global.innerWidth <= 860) {
             d20Readout.classList.remove('is-shown');
           }
-        }, 2600);
+        }, 2800);
       }
 
       if (reduced) {
