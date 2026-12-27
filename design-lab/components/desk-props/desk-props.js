@@ -175,13 +175,13 @@
       const result = Math.floor(Math.random() * 20) + 1;
 
       if (!reduced) {
-        // Escolhe um novo ponto na faixa livre de madeira à direita (sempre longe do papel e da moeda!)
-        let nextX = Math.round((Math.random() * 2 - 1) * 24);
-        let nextY = Math.round((Math.random() * 2 - 1) * 46);
+        // Rola e quica pela borda direita da folha e pela madeira (nunca invade o texto!)
+        let nextX = Math.round(Math.random() * 62);
+        let nextY = Math.round(-26 + Math.random() * 124);
         // Garante deslocamento perceptível em relação à posição anterior
-        if (Math.hypot(nextX - curX, nextY - curY) < 22) {
-          nextY = curY > 0 ? -36 : 40;
-          nextX = curX > 0 ? -18 : 20;
+        if (Math.hypot(nextX - curX, nextY - curY) < 28) {
+          nextY = curY > 30 ? -18 : 78;
+          nextX = curX > 26 ? 2 : 48;
         }
         curX = nextX;
         curY = nextY;
