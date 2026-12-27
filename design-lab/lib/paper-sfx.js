@@ -251,25 +251,127 @@
       });
     }
 
+    function coinFlip(toEnabled) {
+      // Som metálico realista de moeda de D&D girando no ar e pousando no papel
+      // (toca mesmo ao virar para o lado silenciado como confirmação tátil antes de mutar)
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+      const now = ctx.currentTime;
+      // 1. "Tlim" agudo do polegar lançando a moeda de metal (ouro mais brilhante, ferro mais grave)
+      const partials = toEnabled ? [2940, 4480, 6220] : [2180, 3360, 4640];
+      partials.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.992, now + 0.34);
+        const peak = (idx === 0 ? 0.036 : idx === 1 ? 0.02 : 0.01) * (toEnabled ? 1 : 0.78);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (0.28 - idx * 0.05));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      });
+
+      // 2. Pouso metálico abafado sobre o papel no final do giro (~430ms) + micro-assentamento (~485ms)
+      [0.43, 0.485].forEach((offset, step) => {
+        const t = now + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const baseF = (toEnabled ? 1980 : 1480) + step * 320;
+        osc.frequency.setValueAtTime(baseF, t);
+        osc.frequency.exponentialRampToValueAtTime(baseF * 0.72, t + 0.055);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(step === 0 ? 0.028 : 0.014, t + 0.003);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.07);
+      });
+    }
+
+    function diceBounce(intensity) {
+      // Quique individual de resina sobre papel/madeira, chamado no frame exato de cada impacto
+      if (!enabled) return;
+      const lvl = Math.min(1, Math.max(0.14, intensity == null ? 0.65 : intensity));
+      const freq = 1120 + (1 - lvl) * 680 + (Math.random() * 200 - 100);
+      playNoiseBurst({
+        duration: 0.022 + lvl * 0.018,
+        freqStart: freq,
+        freqEnd: freq * 0.46,
+        q: 2.3,
+        peakGain: 0.018 + lvl * 0.044,
+        attack: 0.002
+      });
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      const tone = 420 + (1 - lvl) * 280 + Math.random() * 75;
+      osc.frequency.setValueAtTime(tone, now);
+      osc.frequency.exponentialRampToValueAtTime(tone * 0.42, now + 0.026);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.012 + lvl * 0.024, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.032);
+    }
+
+    function diceCrit() {
+      // Harmônico sutil e nobre no 20 natural (dois sinos quentes em quinta)
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      [587.3, 880].forEach((f, i) => {
+        const t = now + i * 0.065;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(i === 0 ? 0.032 : 0.026, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.5);
+      });
+    }
+
+    function diceFumble() {
+      // Batida seca e grave no 1 natural
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(86, now + 0.14);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.042, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
     function diceRoll() {
-      // 4 quiques curtos de dado de resina/osso desacelerando na madeira
-      const hits = [
-        { delay: 0,   freq: 1480, gain: 0.052, dur: 0.036 },
-        { delay: 95,  freq: 1620, gain: 0.044, dur: 0.032 },
-        { delay: 205, freq: 1340, gain: 0.036, dur: 0.028 },
-        { delay: 335, freq: 1180, gain: 0.026, dur: 0.024 }
-      ];
-      hits.forEach(h => {
-        setTimeout(() => {
-          playNoiseBurst({
-            duration: h.dur,
-            freqStart: h.freq + (Math.random() * 180 - 90),
-            freqEnd: h.freq * 0.55,
-            q: 2.2,
-            peakGain: h.gain,
-            attack: 0.003
-          });
-        }, h.delay);
+      // Fallback caso algum componente chame diceRoll() sem física por frame
+      [0, 120, 250, 390].forEach((d, i) => {
+        setTimeout(() => diceBounce(0.9 - i * 0.22), d);
       });
     }
 
@@ -290,6 +392,10 @@
       pencilTap,
       eraserThud,
       brassClick,
+      coinFlip,
+      diceBounce,
+      diceCrit,
+      diceFumble,
       diceRoll,
       setStrokeMotion,
       stopStrokeSound

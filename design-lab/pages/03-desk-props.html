@@ -16,6 +16,10 @@
   <link rel="stylesheet" href="../components/paperclip/paperclip.css">
   <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
   <link rel="stylesheet" href="../components/pencil-overlay/pencil-overlay.css">
+  <link rel="stylesheet" href="../components/desk-props/props-base.css">
+  <link rel="stylesheet" href="../components/desk-props/sound-coin.css">
+  <link rel="stylesheet" href="../components/desk-props/dice-d20.css">
+  <link rel="stylesheet" href="../components/desk-props/writing-tools.css">
   <link rel="stylesheet" href="../components/desk-props/desk-props.css">
 </head>
 <body>
@@ -100,21 +104,21 @@
 
           <h2 class="sheet-h2 ink-nanquim ink-organic">Objetos reais pousados sobre a folha (0% 3D)</h2>
           <p class="sheet-p ink-nanquim" data-hand>
-            Como se você tivesse acabado de pausar a sessão: lápis, borracha, dado d20 e moeda descansam direto sobre as margens do papel (fotos flat-lay leves de ~33 KB no total), sem cobrir o texto e saindo pro lado quando você vai usar.
+            Como se você tivesse acabado de pausar a sessão: lápis, borracha, dado d20 e moeda de D&amp;D descansam direto sobre o papel (~51 KB no total, 0% WebGL), cada um em seu próprio componente modular fácil de reutilizar.
           </p>
 
           <h3 class="sheet-h3 ink-stamp">Experimente mexer em cada objeto na folha</h3>
           <ul class="sheet-list ink-bic">
-            <li data-hand>Clique no lápis verde pousado na margem esquerda — ele desliza sozinho para a madeira ao lado e libera o papel para riscar (clique de novo ou aperte Esc para devolver).</li>
-            <li data-hand>Clique na borracha branca rabiscada lá no topo perto do café — ela sai pra borda e ativa o modo apagar (esfregue no trecho a lápis abaixo).</li>
-            <li data-hand>As tirinhas rasgadas "Desfazer / Restaurar" só aparecem no topo da folha ao lado do clipe depois que você riscar ou apagar algo.</li>
-            <li data-hand>Clique no dado d20 bordô na margem direita para jogar e ver ele quicar pela borda da folha (com som de quiques e reação no 20 e no 1).</li>
-            <li data-hand>Clique na moeda antiga de bronze na margem esquerda para ligar ou silenciar todos os sons táteis.</li>
+            <li data-hand>Clique no lápis verde — ele sai pro lado, acende o aviso "Lápis em uso" e muda o cursor para riscar direto na folha (clique no lápis, no aviso ou aperte Esc para devolver).</li>
+            <li data-hand>Clique na borracha branca rabiscada — ela sobe para fora e ativa o modo apagar (esfregue no trecho a lápis abaixo para testar).</li>
+            <li data-hand>Clique na moeda antiga de D&amp;D — ela dá um giro no ar de 540° alternando entre a face dourada (som ligado) e a face de ferro oxidado riscada (silenciado).</li>
+            <li data-hand>Clique no dado d20 bordô — agora com física real de 4 quiques, separação de sombra no ar, som sincronizado a cada batida e efeito especial no 20 natural e no 1.</li>
+            <li data-hand>As tirinhas rasgadas "Desfazer / Restaurar" só aparecem depois que você riscar ou apagar alguma coisa.</li>
           </ul>
 
           <h3 class="sheet-h3 ink-stamp">Rascunho a lápis (teste a borracha aqui!)</h3>
           <p class="sheet-p ink-pencil" data-hand data-erasable>
-            Ative a borracha com a espadinha lá em cima e esfregue em qualquer palavra deste trecho — ou clique no lápis verde na margem e rabisque direto na folha!
+            Pegue a borracha com a espadinha lá em cima e esfregue em qualquer palavra deste trecho — ou pegue o lápis verde e rabisque direto na folha!
           </p>
         </div>
       </main>
@@ -127,6 +131,9 @@
   <script src="../components/paperclip/paperclip.js"></script>
   <script src="../components/notebook-sheet/notebook-sheet.js"></script>
   <script src="../components/pencil-overlay/pencil-canvas.js"></script>
+  <script src="../components/desk-props/sound-coin.js"></script>
+  <script src="../components/desk-props/dice-d20.js"></script>
+  <script src="../components/desk-props/writing-tools.js"></script>
   <script src="../components/desk-props/desk-props.js"></script>
   <script>
     const stack = document.getElementById('stack');

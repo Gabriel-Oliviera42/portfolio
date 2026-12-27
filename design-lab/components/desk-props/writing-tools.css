@@ -1,0 +1,162 @@
+/* Subcomponentes reutilizáveis: WritingTools (Lápis Nº 2, Borracha rabiscada e Tirinhas Desfazer/Restaurar)
+ *
+ * Cada peça vive dentro de seu próprio slot (.pencil-slot, .eraser-slot, .undo-slips-slot)
+ * para que qualquer página possa posicionar ou reutilizar apenas o componente que quiser.
+ */
+
+@layer components {
+  /* ==========================================================================
+     1. LÁPIS ESCOLAR VERDE SURRADO Nº 2 · HB
+     ========================================================================== */
+  .pencil-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .prop-pencil {
+    width: var(--pencil-w, 25px);
+    --tip-counter-rot: calc(var(--pencil-rot, -9deg) * -1);
+    transform: rotate(var(--pencil-rot, -9deg));
+  }
+
+  .prop-pencil:hover:not([aria-pressed="true"]) {
+    --tip-counter-rot: calc((var(--pencil-rot, -9deg) + 3deg) * -1);
+    transform: translate(-5px, -3px) rotate(calc(var(--pencil-rot, -9deg) + 3deg)) scale(1.03);
+    filter:
+      drop-shadow(3px 7px 5px rgba(34, 20, 6, 0.42))
+      drop-shadow(7px 14px 15px rgba(24, 14, 4, 0.28));
+  }
+
+  .prop-pencil[aria-pressed="true"] {
+    /* Sai tranquilamente de cima da folha para o lado (personalizável via CSS vars!) */
+    --tip-counter-rot: calc(var(--pencil-active-rot, -3deg) * -1);
+    transform:
+      translate(var(--pencil-active-x, -112px), var(--pencil-active-y, -10px))
+      rotate(var(--pencil-active-rot, -3deg))
+      scale(var(--pencil-active-scale, 1.05));
+    filter:
+      drop-shadow(0 0 13px rgba(235, 198, 118, 0.5))
+      drop-shadow(6px 13px 10px rgba(8, 4, 2, 0.54))
+      drop-shadow(12px 22px 22px rgba(6, 3, 1, 0.36));
+  }
+
+  .pencil-slot .prop-active-pill {
+    left: var(--pencil-pill-x, -114px);
+    top: var(--pencil-pill-y, calc(100% + 10px));
+    transform: translateX(-50%) translateY(4px) scale(0.94);
+  }
+  .pencil-slot .prop-active-pill.is-shown {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  /* ==========================================================================
+     2. BORRACHA BRANCA NUA COM RABISCO DE BIC
+     ========================================================================== */
+  .eraser-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .prop-eraser {
+    width: var(--eraser-w, 88px);
+    --tip-counter-rot: calc(var(--eraser-rot, -8deg) * -1);
+    transform: rotate(var(--eraser-rot, -8deg));
+  }
+
+  /* Tooltip abaixo da borracha quando ela fica perto do topo da página */
+  .prop-eraser .prop-tip {
+    bottom: auto;
+    top: calc(100% + 10px);
+    transform: translateX(-50%) translateY(-4px) rotate(var(--tip-counter-rot, 0deg));
+  }
+  .prop-eraser:hover .prop-tip,
+  .prop-eraser:focus-visible .prop-tip {
+    transform: translateX(-50%) translateY(0) rotate(var(--tip-counter-rot, 0deg));
+  }
+
+  .prop-eraser:hover:not([aria-pressed="true"]) {
+    --tip-counter-rot: calc((var(--eraser-rot, -8deg) + 4deg) * -1);
+    transform: translate(2px, -3px) rotate(calc(var(--eraser-rot, -8deg) + 4deg)) scale(1.04);
+    filter:
+      drop-shadow(3px 7px 5px rgba(34, 20, 6, 0.42))
+      drop-shadow(7px 14px 14px rgba(28, 16, 4, 0.26));
+  }
+
+  .prop-eraser[aria-pressed="true"] {
+    --tip-counter-rot: calc(var(--eraser-active-rot, -1deg) * -1);
+    transform:
+      translate(var(--eraser-active-x, 24px), var(--eraser-active-y, -36px))
+      rotate(var(--eraser-active-rot, -1deg))
+      scale(var(--eraser-active-scale, 1.06));
+    filter:
+      drop-shadow(0 0 13px rgba(235, 198, 118, 0.5))
+      drop-shadow(5px 12px 10px rgba(8, 4, 2, 0.54))
+      drop-shadow(10px 20px 20px rgba(6, 3, 1, 0.34));
+  }
+
+  .eraser-slot .prop-active-pill {
+    left: var(--eraser-pill-x, calc(50% + 22px));
+    top: var(--eraser-pill-y, calc(100% - 22px));
+    transform: translateX(-50%) translateY(-4px) scale(0.94);
+  }
+  .eraser-slot .prop-active-pill.is-shown {
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  /* ==========================================================================
+     3. TIRINHAS RASGADAS CONTEXTUAIS (Desfazer / Restaurar)
+     ========================================================================== */
+  .prop-undo-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.48rem;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    filter: drop-shadow(1px 3px 4px rgba(38, 22, 6, 0.34));
+    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .prop-undo-wrap.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .prop-paper-slip {
+    border: 0;
+    padding: 0.26rem 0.74rem 0.26rem 0.56rem;
+    background:
+      var(--tex-paper-grain),
+      linear-gradient(175deg, #f6ebd0 0%, #e5d2a7 100%);
+    color: #2c2217;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transform: rotate(-1.8deg);
+    clip-path: polygon(0 0, 96% 0, 100% 20%, 95% 46%, 99% 72%, 94% 100%, 0 100%);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .prop-paper-slip--restore {
+    transform: rotate(1.5deg);
+    background:
+      var(--tex-paper-grain),
+      linear-gradient(175deg, #eadbbd 0%, #d7c296 100%);
+    clip-path: polygon(0 0, 95% 0, 99% 28%, 94% 55%, 100% 80%, 95% 100%, 0 100%);
+  }
+  .prop-paper-slip:hover:not(:disabled) {
+    transform: translateY(-1px) rotate(0deg);
+  }
+  .prop-paper-slip:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+}

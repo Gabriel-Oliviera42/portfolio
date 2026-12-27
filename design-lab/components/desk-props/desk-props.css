@@ -1,15 +1,13 @@
-/* Componente interativo: DeskProps (Objetos fotorrealistas flat-lay espalhados na mesa)
+/* Layout / Orquestrador: DeskProps (Posicionamento estratégico dos objetos sobre a folha)
  *
- * Arquitetura 100% 2D leve (4 cutouts .webp = ~33 KB total, 0% WebGL/3D, 60fps constante):
- * - Borracha branca nua gasta com rabisco de BIC (topo-esquerda da madeira)
- * - Lápis escolar verde surrado Nº 2 · HB (pousado na diagonal sobre a margem vazia esquerda;
- *   ao clicar para desenhar, desliza suavemente para o lado na madeira deixando a folha 100% livre!)
- * - Tira de papel rasgado Desfazer / Restaurar (oculta até haver risco ou apagamento)
- * - Dado d20 bordô marmorizado (lado direito abaixo dos marca-páginas; rola e quica pela madeira!)
- * - Moeda antiga de bronze martelado (canto inferior-direito: liga/desliga sons táteis)
+ * Este arquivo cuida APENAS de onde cada componente modular descansa sobre a folha
+ * nas diferentes larguras (desktop >= 861px, painel/tablet <= 860px e celular <= 540px).
  *
- * Desktop (>= 1161px): espalhados organicamente em volta da folha (.sheet-stack).
- * Tablet/Mobile (<= 1160px): doca tátil compacta na base sem obstruir a leitura nem os marca-páginas.
+ * Toda a lógica e estética interna de cada objeto mora em seu módulo próprio:
+ * - props-base.css          (sombras no papel, tooltips, selos de estado ativo)
+ * - sound-coin.css / .js    (Moeda D&D dupla-face de som com giro 2.5D)
+ * - dice-d20.css / .js      (Dado d20 com física real de quiques)
+ * - writing-tools.css / .js (Lápis Nº 2, Borracha rabiscada, Tirinhas Desfazer/Restaurar)
  */
 
 @layer components {
@@ -22,460 +20,157 @@
     -webkit-user-select: none;
   }
 
-  /* Base comum de cada objeto real pousado em cima da folha (sombra quente de contato no papel) */
-  .desk-prop {
-    position: absolute;
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    color: #efe4ce;
-    transition:
-      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    filter:
-      drop-shadow(1px 2px 1.8px rgba(38, 22, 6, 0.44))
-      drop-shadow(3px 6px 8px rgba(34, 20, 6, 0.25));
-  }
-
-  .desk-prop img {
-    display: block;
-    width: 100%;
-    height: auto;
-    pointer-events: none;
-    -webkit-user-drag: none;
-  }
-
-  /* Etiqueta discreta no hover / foco por teclado (nunca aparece parada) */
-  .prop-tip {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 10px);
-    transform: translateX(-50%) translateY(4px) rotate(var(--tip-counter-rot, 0deg));
-    padding: 0.24rem 0.56rem;
-    border-radius: 3px;
-    background: rgba(20, 14, 10, 0.92);
-    border: 1px solid rgba(232, 206, 152, 0.24);
-    color: #f2e6ce;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
-    transition: opacity 0.18s ease, transform 0.2s ease;
-    z-index: 30;
-  }
-  .desk-prop:hover .prop-tip,
-  .desk-prop:focus-visible .prop-tip {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) rotate(var(--tip-counter-rot, 0deg));
-  }
-
   /* ==========================================================================
-     1. BORRACHA BRANCA GASTA COM RABISCO DE BIC (Em cima do topo-direita da folha)
-     Ao clicar: desliza suavemente para fora da borda superior liberando a folha!
+     DESKTOP (>= 861px): cada objeto pousado em uma margem livre da folha
      ========================================================================== */
-  .prop-eraser {
-    right: 126px;
-    top: 15px;
-    width: 88px;
-    --tip-counter-rot: 8deg;
-    transform: rotate(-8deg);
-  }
-  .prop-eraser .prop-tip {
-    bottom: auto;
-    top: calc(100% + 10px);
-    transform: translateX(-50%) translateY(-4px) rotate(var(--tip-counter-rot, 0deg));
-  }
-  .prop-eraser:hover .prop-tip,
-  .prop-eraser:focus-visible .prop-tip {
-    transform: translateX(-50%) translateY(0) rotate(var(--tip-counter-rot, 0deg));
-  }
-  .prop-eraser:hover {
-    --tip-counter-rot: 4deg;
-    transform: translate(2px, -3px) rotate(-4deg) scale(1.03);
-    filter:
-      drop-shadow(3px 7px 5px rgba(34, 20, 6, 0.4))
-      drop-shadow(7px 14px 14px rgba(28, 16, 4, 0.26));
-  }
-  .prop-eraser[aria-pressed="true"] {
-    /* Sai suavemente de cima da folha para a madeira no topo */
-    --tip-counter-rot: 1deg;
-    transform: translate(24px, -38px) rotate(-1deg) scale(1.04);
-    filter:
-      drop-shadow(0 0 11px rgba(235, 198, 118, 0.42))
-      drop-shadow(5px 11px 9px rgba(8, 4, 2, 0.54))
-      drop-shadow(10px 18px 20px rgba(6, 3, 1, 0.34));
-  }
-
-  /* ==========================================================================
-     2. TIRAS CONTEXTUAIS DE PAPEL (Desfazer / Restaurar) — ocultas até riscar/apagar
-     Aparecem na faixa superior livre da folha ao lado do clipe prateado.
-     ========================================================================== */
-  .prop-undo-wrap {
+  .desk-props > .sound-coin-slot,
+  .desk-props > .pencil-slot,
+  .desk-props > .eraser-slot,
+  .desk-props > .d20-slot,
+  .desk-props > .prop-undo-wrap {
     position: absolute;
-    left: 124px;
-    top: 16px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.48rem;
-    opacity: 0;
-    transform: translateY(-6px);
-    pointer-events: none;
-    filter: drop-shadow(1px 3px 4px rgba(38, 22, 6, 0.34));
-    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .prop-undo-wrap.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
   }
 
-  .prop-paper-slip {
-    border: 0;
-    padding: 0.26rem 0.74rem 0.26rem 0.56rem;
-    background:
-      var(--tex-paper-grain),
-      linear-gradient(175deg, #f6ebd0 0%, #e5d2a7 100%);
-    color: #2c2217;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transform: rotate(-1.8deg);
-    clip-path: polygon(0 0, 96% 0, 100% 20%, 95% 46%, 99% 72%, 94% 100%, 0 100%);
-    transition: transform 0.18s ease, opacity 0.18s ease;
-  }
-  .prop-paper-slip--restore {
-    transform: rotate(1.5deg);
-    background:
-      var(--tex-paper-grain),
-      linear-gradient(175deg, #eadbbd 0%, #d7c296 100%);
-    clip-path: polygon(0 0, 95% 0, 99% 28%, 94% 55%, 100% 80%, 95% 100%, 0 100%);
-  }
-  .prop-paper-slip:hover:not(:disabled) {
-    transform: translateY(-1px) rotate(0deg);
-  }
-  .prop-paper-slip:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
+  /* 1. Moeda D&D de som: margem esquerda alta, abaixo do clipe prateado */
+  .desk-props > .sound-coin-slot {
+    left: 11px;
+    top: 144px;
+    --coin-size: 46px;
+    --coin-rot: 16deg;
   }
 
-  /* ==========================================================================
-     3. LÁPIS ESCOLAR VERDE SURRADO Nº 2 · HB
-     Em repouso: pousado inteiramente sobre a margem esquerda da folha (sem cobrir texto!).
-     Ao clicar: desliza suavemente para o lado esquerdo na madeira liberando o papel.
-     ========================================================================== */
-  .prop-pencil {
+  /* 2. Lápis verde Nº 2 · HB: inteiro sobre a margem esquerda cruzando a dobra */
+  .desk-props > .pencil-slot {
     left: 17px;
     top: 302px;
-    width: 25px;
-    --tip-counter-rot: 9deg;
-    transform: rotate(-9deg);
-  }
-  .prop-pencil:hover {
-    --tip-counter-rot: 6deg;
-    transform: translate(-5px, -3px) rotate(-6deg) scale(1.02);
-    filter:
-      drop-shadow(3px 7px 5px rgba(34, 20, 6, 0.42))
-      drop-shadow(7px 14px 15px rgba(24, 14, 4, 0.28));
-  }
-  .prop-pencil[aria-pressed="true"] {
-    /* Sai tranquilamente de cima da folha para o lado esquerdo sobre a madeira! */
-    --tip-counter-rot: 3deg;
-    transform: translate(-112px, -10px) rotate(-3deg) scale(1.04);
-    filter:
-      drop-shadow(0 0 12px rgba(235, 198, 118, 0.4))
-      drop-shadow(6px 12px 9px rgba(8, 4, 2, 0.54))
-      drop-shadow(11px 20px 22px rgba(6, 3, 1, 0.36));
+    --pencil-w: 25px;
+    --pencil-rot: -9deg;
+    --pencil-active-x: -112px;
+    --pencil-active-y: -10px;
+    --pencil-active-rot: -3deg;
+    --pencil-active-scale: 1.05;
+    --pencil-pill-x: -110px;
+    --pencil-pill-y: calc(100% + 12px);
   }
 
-  /* ==========================================================================
-     4. DADO d20 BORDÔ MARMORIZADO (Pousado em cima da margem direita da folha)
-     Ao clicar: quica e rola de verdade pela borda direita da folha e madeira!
-     ========================================================================== */
-  .prop-d20-box {
-    position: absolute;
+  /* 3. Borracha branca rabiscada: topo-direita da folha perto da marca de café */
+  .desk-props > .eraser-slot {
+    right: 126px;
+    top: 15px;
+    --eraser-w: 88px;
+    --eraser-rot: -8deg;
+    --eraser-active-x: 24px;
+    --eraser-active-y: -36px;
+    --eraser-active-rot: -1deg;
+    --eraser-active-scale: 1.06;
+    --eraser-pill-x: calc(50% + 22px);
+    --eraser-pill-y: 12px;
+  }
+
+  /* 4. Dado d20 bordô marmorizado: margem direita abaixo dos marca-páginas */
+  .desk-props > .d20-slot {
     right: -16px;
     top: 424px;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: translate(var(--roll-x, 0px), var(--roll-y, 0px));
-    transition: transform 0.56s cubic-bezier(0.22, 0.85, 0.34, 1);
+    --d20-w: 65px;
+    --d20-h: 75px;
   }
 
-  .prop-d20 {
-    position: relative;
-    width: 65px;
-    height: 75px;
-    --tip-counter-rot: calc(var(--roll-rot, -13deg) * -1);
-    transform: rotate(var(--roll-rot, -13deg));
-    transition:
-      transform 0.56s cubic-bezier(0.22, 0.85, 0.34, 1),
-      filter 0.28s ease;
-  }
-  .prop-d20:hover {
-    --tip-counter-rot: calc((var(--roll-rot, -13deg) + 8deg) * -1);
-    transform: translate(-2px, -3px) rotate(calc(var(--roll-rot, -13deg) + 8deg)) scale(1.04);
-    filter:
-      drop-shadow(3px 8px 6px rgba(34, 20, 6, 0.44))
-      drop-shadow(8px 16px 16px rgba(22, 12, 4, 0.28));
-  }
-  .prop-d20.is-rolling .prop-tip {
-    opacity: 0;
-  }
-
-  .prop-d20__body {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .prop-d20.is-rolling .prop-d20__body {
-    animation: d20Bounce 0.56s cubic-bezier(0.22, 0.85, 0.36, 1);
-  }
-  .prop-d20.is-crit {
-    filter:
-      drop-shadow(0 0 13px rgba(212, 160, 44, 0.72))
-      drop-shadow(2px 5px 5px rgba(34, 20, 6, 0.48));
-  }
-  .prop-d20.is-fumble .prop-d20__body {
-    animation: d20Fumble 0.36s ease;
-  }
-
-  /* Número / símbolo em ouro velho gravado exatamente na face triangular central vazia do d20 */
-  .prop-d20__face {
-    position: absolute;
-    left: 50%;
-    top: 50.5%;
-    width: 32px;
-    height: 28px;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-  .prop-d20__face svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 1px 0.8px rgba(18, 4, 6, 0.85));
-  }
-
-  /* Etiqueta legível tanto sobre o papel amarelado quanto sobre a madeira escura */
-  .prop-d20-readout {
-    margin-top: 5px;
-    min-height: 1.2rem;
-    padding: 0.16rem 0.52rem;
-    border-radius: 999px;
-    background: rgba(24, 17, 12, 0.9);
-    border: 1px solid rgba(232, 206, 152, 0.26);
-    font-family: var(--font-mono);
-    font-size: 0.63rem;
-    letter-spacing: 0.05em;
-    color: #f4e7cd;
-    text-align: center;
-    white-space: nowrap;
-    box-shadow: 0 3px 9px rgba(24, 14, 4, 0.34);
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.22s ease, transform 0.22s ease;
-    pointer-events: none;
-  }
-  .prop-d20-readout.is-shown {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .prop-d20-readout.is-crit {
-    color: #f8da82;
-    border-color: rgba(245, 212, 122, 0.55);
-    font-weight: 600;
-  }
-  .prop-d20-readout.is-fumble {
-    color: #f0a192;
-    border-color: rgba(230, 140, 124, 0.48);
-    font-weight: 600;
+  /* 5. Tirinhas rasgadas Desfazer / Restaurar: faixa livre do topo ao lado do clipe */
+  .desk-props > .prop-undo-wrap {
+    left: 124px;
+    top: 16px;
   }
 
   /* ==========================================================================
-     5. MOEDA ANTIGA DE BRONZE MARTELADO (Som tátil — em cima da margem esquerda da folha)
-     ========================================================================== */
-  .prop-sfx {
-    left: 12px;
-    top: 146px;
-    width: 44px;
-    height: 46px;
-    --tip-counter-rot: -18deg;
-    transform: rotate(18deg);
-  }
-  .prop-sfx:hover {
-    --tip-counter-rot: -30deg;
-    transform: translate(1px, -3px) rotate(30deg) scale(1.06);
-    filter:
-      drop-shadow(3px 6px 5px rgba(34, 20, 6, 0.42))
-      drop-shadow(6px 12px 13px rgba(24, 14, 4, 0.26));
-  }
-  .prop-sfx[aria-pressed="false"] {
-    --tip-counter-rot: 14deg;
-    transform: rotate(-14deg);
-    opacity: 0.72;
-  }
-  .prop-sfx[aria-pressed="false"]:hover {
-    --tip-counter-rot: 4deg;
-    transform: translate(1px, -3px) rotate(-4deg) scale(1.06);
-  }
-
-  .prop-sfx__engraving {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    mix-blend-mode: multiply;
-  }
-  .prop-sfx .sfx-mute-slash {
-    opacity: 0;
-    transition: opacity 0.18s ease;
-  }
-  .prop-sfx[aria-pressed="false"] .sfx-waves {
-    opacity: 0.25;
-  }
-  .prop-sfx[aria-pressed="false"] .sfx-mute-slash {
-    opacity: 1;
-  }
-
-  /* Animações GPU-only (zero layout thrash, zero 3D/WebGL) */
-  @keyframes d20Bounce {
-    0%   { transform: scale(1) rotate(0deg); }
-    24%  { transform: scale(1.16) rotate(140deg); }
-    48%  { transform: scale(0.95) rotate(260deg); }
-    72%  { transform: scale(1.06) rotate(340deg); }
-    88%  { transform: scale(0.98) rotate(366deg); }
-    100% { transform: scale(1) rotate(360deg); }
-  }
-
-  @keyframes d20Fumble {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-3px) rotate(-6deg); }
-    55% { transform: translateX(3px) rotate(6deg); }
-    80% { transform: translateX(-2px); }
-  }
-
-  /* ==========================================================================
-     NOTEBOOK MÉDIO (861px–1080px): objetos seguem direto sobre a folha;
-     lápis ativo encosta na borda esquerda sem sair da janela
+     NOTEBOOK MÉDIO (861px–1080px): lápis ativo encosta na borda sem sair da janela
      ========================================================================== */
   @media (max-width: 1080px) and (min-width: 861px) {
-    .prop-pencil[aria-pressed="true"] {
-      transform: translate(-22px, -10px) rotate(-4deg) scale(1.04);
+    .desk-props > .pencil-slot {
+      --pencil-active-x: -22px;
+      --pencil-active-rot: -4deg;
+      --pencil-pill-x: 42px;
     }
   }
 
   /* ==========================================================================
      PAINEL MÉDIO, TABLET & CELULAR (<= 860px): SEM BARRA ESCURA FLUTUANTE!
-     Os 4 objetos ficam espalhados organicamente (em alturas diferentes, nunca
-     enfileirados como botões) nos cantos livres do topo da folha, sem cobrir texto.
+     Os 4 objetos ficam espalhados organicamente nos cantos livres do topo da folha,
+     com alturas diferentes e mantendo o baseline grid de 2rem intacto.
      ========================================================================== */
   @media (max-width: 860px) {
-    /* Reserva exatamente 2 linhas de pauta (4 * 2rem = 128px) acima do título mantendo o baseline grid */
+    /* Reserva exatamente 2 linhas de pauta (4 * 2rem = 128px) acima do título */
     .sheet-stack:has(.desk-props) .paper-sheet__content {
       padding-top: calc(var(--line-step) * 4);
     }
 
-    .prop-tip {
+    .desk-props .prop-tip {
       display: none;
     }
 
-    /* Moeda antiga de bronze jogada no canto superior-esquerdo ao lado da aba Ficha */
-    .prop-sfx {
-      left: 24px;
+    /* Moeda D&D no canto superior-esquerdo ao lado da aba Ficha */
+    .desk-props > .sound-coin-slot {
+      left: 22px;
       right: auto;
-      top: 14px;
-      width: 40px;
-      height: 42px;
-      transform: rotate(18deg);
-    }
-    .prop-sfx:hover {
-      transform: translateY(-2px) rotate(28deg) scale(1.06);
-    }
-    .prop-sfx[aria-pressed="false"] {
-      transform: rotate(-14deg);
+      top: 12px;
+      --coin-size: 42px;
+      --coin-rot: 16deg;
     }
 
     /* Lápis verde deitado na diagonal (+83deg -> marca Nº 2 · HB virada p/ cima!) */
-    .prop-pencil {
+    .desk-props > .pencil-slot {
       left: 102px;
       top: -10px;
       width: 44px;
       height: 194px;
-      transform: rotate(83deg);
+      --pencil-w: 44px;
+      --pencil-rot: 83deg;
+      --pencil-active-x: -4px;
+      --pencil-active-y: -11px;
+      --pencil-active-rot: 87deg;
+      --pencil-active-scale: 1.09;
+      --pencil-pill-x: 22px;
+      --pencil-pill-y: 108px;
     }
-    .prop-pencil img {
+    .desk-props > .pencil-slot .prop-pencil {
+      height: 194px;
+    }
+    .desk-props > .pencil-slot .prop-pencil img {
       width: 17px;
       height: auto;
     }
-    .prop-pencil:hover {
-      transform: translateY(-2px) rotate(81deg) scale(1.03);
-    }
-    .prop-pencil[aria-pressed="true"] {
-      transform: translate(-6px, -10px) rotate(87deg) scale(1.06);
-      filter:
-        drop-shadow(0 0 10px rgba(214, 162, 56, 0.56))
-        drop-shadow(4px 9px 7px rgba(34, 20, 6, 0.46));
-    }
 
     /* Borracha branca rabiscada jogada no canto superior-direito ao lado da aba Guilda */
-    .prop-eraser {
+    .desk-props > .eraser-slot {
       right: 22px;
       top: 14px;
-      width: 80px;
+      --eraser-w: 80px;
+      --eraser-rot: 10deg;
+      --eraser-active-x: -4px;
+      --eraser-active-y: -9px;
+      --eraser-active-rot: 2deg;
+      --eraser-active-scale: 1.1;
+      --eraser-pill-x: 8px;
+      --eraser-pill-y: 40px;
+    }
+    .desk-props > .eraser-slot .prop-eraser {
       min-height: 44px;
-      transform: rotate(10deg);
-    }
-    .prop-eraser:hover {
-      transform: translateY(-2px) rotate(6deg) scale(1.04);
-    }
-    .prop-eraser[aria-pressed="true"] {
-      transform: translate(-4px, -8px) rotate(3deg) scale(1.07);
-      filter:
-        drop-shadow(0 0 10px rgba(214, 162, 56, 0.56))
-        drop-shadow(4px 9px 7px rgba(34, 20, 6, 0.46));
     }
 
-    /* Dado d20 bordô pousado mais abaixo perto da marca de café (desalinhado da borracha!) */
-    .prop-d20-box {
+    /* Dado d20 bordô pousado mais abaixo perto da marca de café */
+    .desk-props > .d20-slot {
       right: 68px;
       top: 66px;
+      --d20-w: 56px;
+      --d20-h: 64px;
     }
-    .prop-d20 {
-      width: 56px;
-      height: 64px;
-      transform: rotate(var(--roll-rot, -13deg));
-    }
-    .prop-d20__face {
-      width: 27px;
-      height: 24px;
-    }
-    .prop-d20-readout {
-      margin-top: 2px;
+    .desk-props > .d20-slot .d20-readout {
+      top: calc(100% + 2px);
       font-size: 0.6rem;
       padding: 0.12rem 0.46rem;
     }
 
     /* Tirinhas rasgadas Desfazer / Restaurar só aparecem após riscar ou apagar */
-    .prop-undo-wrap {
+    .desk-props > .prop-undo-wrap {
       position: fixed;
       left: 14px;
       top: auto;
@@ -484,7 +179,7 @@
       gap: 0.4rem;
       filter: drop-shadow(0 4px 10px rgba(8, 4, 2, 0.44));
     }
-    .prop-paper-slip {
+    .desk-props > .prop-undo-wrap .prop-paper-slip {
       min-height: 36px;
       padding: 0.3rem 0.72rem 0.3rem 0.58rem;
       font-size: 0.68rem;
@@ -493,58 +188,52 @@
 
   /* Celulares estreitos (<= 540px): cantos compactos p/ os 4 caberem soltos em 360px+ */
   @media (max-width: 540px) {
-    /* Moeda discreta no cantinho superior-direito ao lado da aba Guilda */
-    .prop-sfx {
+    .desk-props > .sound-coin-slot {
       left: auto;
       right: 10px;
-      top: 10px;
-      width: 34px;
-      height: 36px;
+      top: 9px;
+      --coin-size: 36px;
     }
 
-    .prop-pencil {
+    .desk-props > .pencil-slot {
       left: 68px;
       top: 12px;
       width: 44px;
       height: 148px;
-      transform: rotate(84deg);
+      --pencil-w: 44px;
+      --pencil-rot: 84deg;
+      --pencil-active-x: -4px;
+      --pencil-active-y: -9px;
+      --pencil-active-rot: 88deg;
+      --pencil-active-scale: 1.08;
+      --pencil-pill-x: 34px;
+      --pencil-pill-y: 94px;
     }
-    .prop-pencil img {
+    .desk-props > .pencil-slot .prop-pencil {
+      height: 148px;
+    }
+    .desk-props > .pencil-slot .prop-pencil img {
       width: 13px;
     }
-    .prop-pencil:hover {
-      transform: translateY(-2px) rotate(82deg) scale(1.03);
-    }
-    .prop-pencil[aria-pressed="true"] {
-      transform: translate(-4px, -8px) rotate(88deg) scale(1.06);
-    }
 
-    /* Borracha desalinhada na metade direita sobre o papel */
-    .prop-eraser {
+    .desk-props > .eraser-slot {
       right: 94px;
       top: 72px;
-      width: 66px;
-      transform: rotate(-11deg);
-    }
-    .prop-eraser:hover {
-      transform: translateY(-2px) rotate(-7deg) scale(1.04);
-    }
-    .prop-eraser[aria-pressed="true"] {
-      transform: translate(2px, -8px) rotate(-3deg) scale(1.07);
+      --eraser-w: 66px;
+      --eraser-rot: -11deg;
+      --eraser-active-x: 2px;
+      --eraser-active-y: -9px;
+      --eraser-active-rot: -3deg;
+      --eraser-active-scale: 1.09;
+      --eraser-pill-x: 33px;
+      --eraser-pill-y: 38px;
     }
 
-    /* Dado d20 levemente acima da borracha perto da borda direita */
-    .prop-d20-box {
+    .desk-props > .d20-slot {
       right: 18px;
       top: 56px;
-    }
-    .prop-d20 {
-      width: 48px;
-      height: 55px;
-    }
-    .prop-d20__face {
-      width: 23px;
-      height: 20px;
+      --d20-w: 48px;
+      --d20-h: 55px;
     }
   }
 }

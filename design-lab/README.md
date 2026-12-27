@@ -36,14 +36,19 @@ design-lab/
 │   ├── pencil-overlay/                  # [Ilha interativa] Lápis 2B + borracha 3–4 passadas + texto apagável
 │   │   ├── pencil-overlay.css
 │   │   └── pencil-canvas.js
-│   └── desk-props/                      # [Ilha interativa] Objetos flat-lay reais na mesa (Lápis, Borracha, d20, Moeda)
-│       ├── assets/                      # 4 recortes .webp fotorrealistas (~33 KB total, 0% WebGL)
-│       │   ├── pencil.webp
-│       │   ├── eraser.webp
-│       │   ├── d20.webp
-│       │   └── coin.webp
-│       ├── desk-props.css
-│       └── desk-props.js
+│   └── desk-props/                      # [Ilha interativa modular] Objetos flat-lay reais sobre a folha
+│       ├── assets/                      # 5 recortes .webp fotorrealistas (~51 KB total, 0% WebGL)
+│       │   ├── pencil.webp              # Lápis escolar verde surrado Nº 2 · HB
+│       │   ├── eraser.webp              # Borracha branca nua com rabisco de BIC
+│       │   ├── d20.webp                 # Dado d20 bordô marmorizado (face central livre)
+│       │   ├── coin-sound-on.webp       # Moeda D&D ouro/bronze antigo — Som LIGADO (Cara)
+│       │   └── coin-sound-off.webp      # Moeda D&D ferro/prata oxidado — Som SILENCIADO (Coroa)
+│       ├── props-base.css               # Sombras no papel, hover lift, tooltips nivelados e selos ativos
+│       ├── sound-coin.css / .js         # Subcomponente isolado: createSoundCoin() (giro 2.5D de 540°)
+│       ├── dice-d20.css / .js           # Subcomponente isolado: createDiceD20() (física real de 4 quiques)
+│       ├── writing-tools.css / .js      # Subcomponentes isolados: createPencilProp, createEraserProp, createUndoSlips
+│       ├── desk-props.css               # Apenas layout/posicionamento estratégico (controlado via CSS vars)
+│       └── desk-props.js                # Orquestrador leve: initDeskProps() compondo os 4 módulos
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
 │   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
@@ -60,7 +65,7 @@ design-lab/
     ├── 00-folha.html                    # 6 variações da folha + clipe + lápis/borracha + sons
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
     ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
-    └── 03-desk-props.html               # Mesa limpa com objetos reais flat-lay: Lápis Nº 2, Borracha, d20 e Moeda
+    └── 03-desk-props.html               # Objetos reais sobre a folha: Lápis Nº 2, Borracha, d20 e Moeda D&D
 ```
 
 ---
@@ -75,7 +80,7 @@ design-lab/
 | `components/paperclip/` | Componente estático + micro-JS | `src/components/Paperclip.astro` |
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
-| `components/desk-props/` | **Ilha React interativa** | `src/components/islands/DeskProps.tsx` (`client:idle`) + `public/assets/desk-props/*.webp` |
+| `components/desk-props/` | **Ilhas React modulares** | `src/components/islands/desk-props/{SoundCoin,DiceD20,WritingTools,DeskProps}.tsx` + `public/assets/desk-props/*.webp` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -102,9 +107,10 @@ design-lab/
 - **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
 ### 03 — Objetos da Mesa (`pages/03-desk-props.html`) *(Em revisão)*
-- **Objetos reais pousados em cima da folha em todas as larguras (0% WebGL/3D, ~33 KB total, 60fps):** 4 recortes `.webp` fotorrealistas (`pencil.webp`, `eraser.webp`, `d20.webp`, `coin.webp`) com sombra quente de contato direto no papel — **sem nenhuma barra escura ou fila de botões** em nenhum dispositivo.
-- **Desktop (`>= 861px`):** Lápis escolar verde surrado `Nº 2 · HB` pousado na margem esquerda da folha (desliza pra madeira ao ativar), Borracha branca nua com rabisco de BIC no topo-direita perto do café (desliza pra borda superior ao ativar), Moeda antiga de bronze na margem esquerda abaixo do clipe, Dado d20 bordô marmorizado na margem direita (rola pela borda sem invadir texto, com reação no `20` natural / `1`) e tirinhas rasgadas `Desfazer / Restaurar` no topo ao lado do clipe (ocultas até riscar/apagar).
-- **Painel médio & Celular (`<= 860px`):** Os mesmos 4 objetos continuam espalhados organicamente nos cantos livres do topo da folha (abaixo das abas e acima do título, respeitando o baseline de `2rem`), sem nunca cobrir o texto.
+- **Arquitetura 100% modular e reutilizável (0% WebGL/3D, ~51 KB total, 60fps):** cada objeto vive em seu próprio par `.css/.js` (`sound-coin`, `dice-d20`, `writing-tools`) sobre `props-base.css`, posicionado via CSS custom properties em `desk-props.css` — permitindo reutilizar apenas a moeda ou o d20 em qualquer página.
+- **Moeda de D&D dupla-face (`sound-coin.js`):** cara em ouro/bronze martelado com alto-falante em relevo (som ligado) e coroa em ferro/prata oxidado riscado (silenciado); gira 540° no ar em 2.5D com separação real da sombra no papel, reflexo metálico e som metálico sincronizado (`sfx.coinFlip`).
+- **Dado d20 com física de quiques (`dice-d20.js`):** 4 quiques parabólicos desacelerando com gravidade real, trajetória curva, separação de sombra proporcional à altura `z`, som sincronizado em cada impacto (`sfx.diceBounce`), brilho especular na resina, faíscas douradas + harmônico no **20 natural** e tremor + batida seca no **1**.
+- **Lápis Nº 2, Borracha rabiscada e Tirinhas (`writing-tools.js`):** ao selecionar, lápis e borracha saem suavemente da folha (ou levantam no mobile), exibem selo clicável `Lápis em uso · guardar` / `Borracha ativa · guardar` e trocam o cursor para um lápis verde / borracha branca reais. Sem barra escura flutuante em nenhuma largura.
 
 ---
 

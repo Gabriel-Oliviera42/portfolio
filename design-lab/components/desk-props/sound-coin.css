@@ -1,0 +1,134 @@
+/* Subcomponente reutilizável: SoundCoin (Moeda de D&D dupla-face para Som Tátil)
+ *
+ * Cara (Som Ligado): moeda D&D martelada em ouro/bronze antigo com alto-falante em alto-relevo.
+ * Coroa (Som Silenciado): verso em prata/ferro oxidado com alto-falante riscado em alto-relevo.
+ *
+ * Animação física 2.5D de girar a moeda controlada por requestAnimationFrame em sound-coin.js:
+ * - Salto parabólico com separação real da sombra no papel (.sound-coin__shadow)
+ * - Giro contínuo de 540° (1,5 voltas p/ frente) com brilho metálico especular e pouso com micro-quique
+ * - 0% WebGL, 100% GPU-composited (transform + opacity)
+ *
+ * Uso isolado em qualquer página:
+ *   mountSoundCoin({ mountEl, sfx, size: 46 })
+ */
+
+@layer components {
+  .sound-coin-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--coin-size, 46px);
+    height: var(--coin-size, 46px);
+    pointer-events: none;
+  }
+
+  /* Sombra separada no plano do papel: se afasta e suaviza quando a moeda sobe no giro! */
+  .sound-coin__shadow {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(26, 14, 4, 0.56) 0%,
+      rgba(26, 14, 4, 0.34) 52%,
+      rgba(26, 14, 4, 0) 76%
+    );
+    pointer-events: none;
+    transform: translate(2px, 4px) scale(1);
+    opacity: 0.72;
+    will-change: transform, opacity;
+  }
+
+  .sound-coin {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Sombra principal vem de .sound-coin__shadow para separar fisicamente no ar */
+    filter: drop-shadow(0 1px 1px rgba(24, 14, 4, 0.24));
+    transform: rotate(var(--coin-rot, 16deg));
+    --tip-counter-rot: calc(var(--coin-rot, 16deg) * -1);
+  }
+
+  .sound-coin:hover:not(.is-flipping) {
+    --tip-counter-rot: calc((var(--coin-rot, 16deg) + 10deg) * -1);
+    transform: translateY(-2px) rotate(calc(var(--coin-rot, 16deg) + 10deg)) scale(1.06);
+  }
+  .sound-coin-slot:has(.sound-coin:hover:not(.is-flipping)) .sound-coin__shadow {
+    transform: translate(4px, 7px) scale(0.95);
+    opacity: 0.56;
+    transition: transform 0.28s ease, opacity 0.28s ease;
+  }
+
+  .sound-coin.is-flipping {
+    transition: none;
+  }
+  .sound-coin.is-flipping .prop-tip {
+    opacity: 0;
+  }
+
+  /* Palco de perspectiva 2.5D leve (sem WebGL) */
+  .sound-coin__stage {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    perspective: 340px;
+    pointer-events: none;
+  }
+
+  .sound-coin__rotor {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .sound-coin__face {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .sound-coin__face--on {
+    transform: rotateY(0deg) translateZ(1.4px);
+  }
+
+  .sound-coin__face--off {
+    transform: rotateY(180deg) translateZ(1.4px);
+  }
+
+  /* Espessura metálica discreta para a moeda não parecer fina como papel nos 90° */
+  .sound-coin__rim {
+    position: absolute;
+    inset: 2%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b6a2c 0%, #c8a24e 45%, #5b4520 100%);
+    transform: translateZ(0);
+    pointer-events: none;
+  }
+
+  /* Reflexo especular metálico que cruza a face da moeda durante o giro no ar */
+  .sound-coin__glint {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(
+      118deg,
+      transparent 22%,
+      rgba(255, 246, 212, 0.65) 48%,
+      rgba(255, 255, 245, 0.82) 52%,
+      transparent 76%
+    );
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+}

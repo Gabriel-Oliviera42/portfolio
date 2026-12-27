@@ -1,0 +1,113 @@
+/* Base compartilhada de todos os objetos físicos sobre o caderno (DeskProps)
+ *
+ * Pode ser importada sozinha junto de qualquer subcomponente individual
+ * (ex: props-base.css + sound-coin.css, ou props-base.css + dice-d20.css).
+ *
+ * Contratos comuns:
+ * - Sombras quentes de contato sobre papel amarelado (e transição suave para hover/ativo)
+ * - Etiqueta discreta no hover/teclado (.prop-tip) sempre nivelada horizontalmente
+ * - Selo de estado ativo (.prop-active-pill) para ferramentas selecionáveis (lápis/borracha)
+ */
+
+@layer components {
+  .desk-prop {
+    position: relative;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: #efe4ce;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    filter:
+      drop-shadow(1px 2px 1.8px rgba(38, 22, 6, 0.44))
+      drop-shadow(3px 6px 8px rgba(34, 20, 6, 0.25));
+  }
+
+  .desk-prop img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  /* Etiqueta discreta no hover / foco por teclado (sempre horizontal via --tip-counter-rot) */
+  .prop-tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px) rotate(var(--tip-counter-rot, 0deg));
+    padding: 0.24rem 0.56rem;
+    border-radius: 3px;
+    background: rgba(20, 14, 10, 0.92);
+    border: 1px solid rgba(232, 206, 152, 0.24);
+    color: #f2e6ce;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+    transition: opacity 0.18s ease, transform 0.2s ease;
+    z-index: 30;
+  }
+
+  .desk-prop:hover .prop-tip,
+  .desk-prop:focus-visible .prop-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) rotate(var(--tip-counter-rot, 0deg));
+  }
+
+  /* Selo compacto de estado ativo ("Em uso") que só surge quando lápis ou borracha está selecionado */
+  .prop-active-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(24, 17, 12, 0.92);
+    border: 1px solid rgba(235, 198, 118, 0.45);
+    color: #f7e9ca;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(10, 5, 2, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px) scale(0.94);
+    transition:
+      opacity 0.22s ease,
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 26;
+  }
+
+  .prop-active-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f0c45c;
+    box-shadow: 0 0 6px rgba(240, 196, 92, 0.85);
+    flex: none;
+  }
+
+  .prop-active-pill.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+    transform: translateY(0) scale(1);
+  }
+}
