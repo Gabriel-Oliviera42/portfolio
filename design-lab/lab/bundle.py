@@ -36,6 +36,23 @@ def inline_local_assets(text: str, base_dir: pathlib.Path) -> str:
     return pattern.sub(repl, text)
 
 
+def minify_css(css: str) -> str:
+    """Remove comentários /* ... */ e espaços redundantes preservando strings e data-URIs."""
+    tokens = re.findall(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|[^"\'/]+|/', css)
+    out = []
+    for tok in tokens:
+        if tok.startswith("/*"):
+            continue
+        if tok.startswith(('"', "'")):
+            out.append(tok)
+        else:
+            t = re.sub(r'\s+', ' ', tok)
+            t = re.sub(r'\s*([{};,>~])\s*', r'\1', t)
+            t = re.sub(r':\s+', ':', t)
+            out.append(t)
+    return "".join(out).strip()
+
+
 def bundle_page(page_path: pathlib.Path, out_path: pathlib.Path) -> int:
     html = page_path.read_text(encoding="utf-8")
 
@@ -44,7 +61,8 @@ def bundle_page(page_path: pathlib.Path, out_path: pathlib.Path) -> int:
         target = (page_path.parent / rel).resolve()
         css = target.read_text(encoding="utf-8")
         css = inline_local_assets(css, target.parent)
-        return f"<style>/* {rel} */\n{css}\n</style>"
+        css = minify_css(css)
+        return f"<style>{css}</style>"
 
     def inline_js(match: re.Match) -> str:
         rel = match.group(1)

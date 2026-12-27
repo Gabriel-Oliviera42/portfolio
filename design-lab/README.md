@@ -37,7 +37,7 @@ design-lab/
 │   │   ├── pencil-overlay.css
 │   │   └── pencil-canvas.js
 │   └── desk-props/                      # [Ilha interativa modular] Objetos flat-lay reais sobre a folha
-│       ├── assets/                      # 5 recortes .webp fotorrealistas (~51 KB total, 0% WebGL)
+│       ├── assets/                      # 5 recortes .webp fotorrealistas (~27 KB total, 0% WebGL)
 │       │   ├── pencil.webp              # Lápis escolar verde surrado Nº 2 · HB
 │       │   ├── eraser.webp              # Borracha branca nua com rabisco de BIC
 │       │   ├── d20.webp                 # Dado d20 bordô marmorizado (face central livre)
@@ -107,7 +107,7 @@ design-lab/
 - **5 tintas calibradas (WCAG AA/AAA):** `.ink-nanquim`, `.ink-bic`, `.ink-red`, `.ink-pencil` e `.ink-stamp`.
 
 ### 03 — Objetos da Mesa (`pages/03-desk-props.html`) *(Em revisão)*
-- **Arquitetura 100% modular e reutilizável (0% WebGL/3D, ~51 KB total, 60fps):** cada objeto vive em seu próprio par `.css/.js` (`sound-coin`, `dice-d20`, `writing-tools`) sobre `props-base.css`, posicionado via CSS custom properties em `desk-props.css` — permitindo reutilizar apenas a moeda ou o d20 em qualquer página.
+- **Arquitetura 100% modular e reutilizável (0% WebGL/3D, ~27 KB total, 60fps):** cada objeto vive em seu próprio par `.css/.js` (`sound-coin`, `dice-d20`, `writing-tools`) sobre `props-base.css`, posicionado via CSS custom properties em `desk-props.css` — permitindo reutilizar apenas a moeda ou o d20 em qualquer página.
 - **Moeda de D&D dupla-face (`sound-coin.js`):** cara em ouro/bronze martelado com alto-falante em relevo (som ligado) e coroa em ferro/prata oxidado riscado (silenciado); gira 540° no ar em 2.5D com separação real da sombra no papel, reflexo metálico e som metálico sincronizado (`sfx.coinFlip`).
 - **Dado d20 com física de quiques (`dice-d20.js`):** 4 quiques parabólicos desacelerando com gravidade real, trajetória curva, separação de sombra proporcional à altura `z`, som sincronizado em cada impacto (`sfx.diceBounce`), brilho especular na resina, faíscas douradas + harmônico no **20 natural** e tremor + batida seca no **1**.
 - **Lápis Nº 2, Borracha rabiscada e Tirinhas (`writing-tools.js`):** ao selecionar, lápis e borracha saem suavemente da folha (ou levantam no mobile), exibem selo clicável `Lápis em uso · guardar` / `Borracha ativa · guardar` e trocam o cursor para um lápis verde / borracha branca reais. Sem barra escura flutuante em nenhuma largura.
