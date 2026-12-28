@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-desk="escura" data-coffee="on" data-crease="on" data-crumple="on" data-extras="on" data-clip="on" data-margin="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Lab · 05 — Divs &amp; Containers do Caderno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../foundations/layers.css">
+  <link rel="stylesheet" href="../foundations/tokens.css">
+  <link rel="stylesheet" href="../foundations/reset.css">
+  <link rel="stylesheet" href="../foundations/typography.css">
+  <link rel="stylesheet" href="../foundations/baseline.css">
+  <link rel="stylesheet" href="../components/notebook-sheet/notebook-sheet.css">
+  <link rel="stylesheet" href="../components/paperclip/paperclip.css">
+  <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
+  <link rel="stylesheet" href="../components/sheet-blocks/sheet-blocks.css">
+  <link rel="stylesheet" href="../components/sheet-blocks/blocks-drawn.css">
+  <link rel="stylesheet" href="../components/sheet-blocks/blocks-rpg.css">
+  <link rel="stylesheet" href="../components/sheet-blocks/blocks-doodles.css">
+  <style>
+    @layer lab {
+      .blocks-page {
+        display: none;
+      }
+      .blocks-page.is-active {
+        display: block;
+      }
+
+      .specimen-code {
+        margin: 0 0 var(--line-step);
+        min-height: var(--line-step);
+        max-width: 100%;
+        line-height: var(--line-step);
+        position: relative;
+        top: var(--bl-h3);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: rgba(67, 56, 44, 0.78);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 720px) {
+        .specimen-code {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <script src="../foundations/svg-defs.js"></script>
+
+  <div class="desk-stage">
+    <div class="sheet-stack" id="stack" data-sheet="ficha">
+      <div class="back-sheet back-sheet--2" aria-hidden="true"></div>
+      <div class="back-sheet back-sheet--1" aria-hidden="true"></div>
+
+      <!-- Paginação oficial com 4 Marca-Páginas físicos do módulo 01 -->
+      <nav class="bookmarks" aria-label="Categorias de containers do caderno">
+        <ul class="bookmarks__list" id="bm-list"></ul>
+      </nav>
+
+      <div class="paperclip-back" aria-hidden="true">
+        <svg viewBox="0 0 36 96" fill="none">
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="#474d52" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 36 V16 C9 6 27 6 27 16 V36" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <main class="paper-sheet paper-sheet--dogear" id="sheet" tabindex="-1">
+        <button class="paperclip-front" id="clip-btn" type="button" aria-label="Mexer no clipe">
+          <svg viewBox="0 0 36 96" fill="none" aria-hidden="true">
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="#3b4045" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M27 22 V72 C27 83 11 83 11 72 V26 C11 19 22 19 22 26 V64 C22 70 15 70 15 64 V34" stroke="url(#clip-metal)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__shadow" aria-hidden="true">
+          <div class="paper-sheet__bg">
+            <div class="sheet-margin-line"></div>
+            <div class="sheet-crumple"></div>
+            <div class="sheet-crease">
+              <svg viewBox="0 0 800 28" preserveAspectRatio="none" filter="url(#crease-organic)">
+                <path d="M0 14 Q200 13.2 400 14.4 T800 13.8" stroke="url(#crease-fade)" stroke-width="1.6" fill="none"/>
+                <path d="M0 15.6 Q200 14.8 400 16 T800 15.2" stroke="#fff9eb" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>
+              </svg>
+            </div>
+            <div class="stain-coffee stain-coffee--ring-tr"><svg><use href="#mug-ring"/></svg></div>
+          </div>
+        </div>
+
+        <button class="corner-dogear" id="dogear-btn" type="button" aria-label="Canto dobrado">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M0 60 L60 0 Q 32 7 7 7 Q 7 32 0 60 Z" fill="rgba(44, 26, 8, 0.24)" filter="url(#dogear-cast)" transform="translate(-3.5, -3.5)"/>
+            <path d="M0 60 L60 0 Q 34 6 6 6 Q 6 34 0 60 Z" fill="url(#dogear-matte)" stroke="#b39767" stroke-width="0.65" stroke-linejoin="round"/>
+            <line x1="1" y1="59" x2="59" y2="1" stroke="#fff9eb" stroke-opacity="0.38" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="paper-sheet__content sheet-typo">
+          <!-- ================================================================
+               PÁGINA 1 — PAPÉIS & COLAGENS (#01, #02, #03)
+               ================================================================ -->
+          <section class="blocks-page is-active" data-page="p1">
+            <h1 class="sheet-h1 ink-nanquim ink-organic">Divs 1 · Papéis &amp; Colagens</h1>
+
+            <!-- #01 BLOQUINHO POST-IT COLADO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#01 Bloquinho Post-it (navegação &amp; lembretes)</h2>
+
+            <div class="blocks-grid">
+              <nav class="block-postit block-postit--amarelo" aria-label="Índice rápido">
+                <span class="block-kicker">Índice rápido</span>
+                <ul class="postit-nav">
+                  <li><button type="button" data-jump="p1"><span>Papéis &amp; Colagens</span><span class="postit-nav__num">01</span></button></li>
+                  <li><button type="button" data-jump="p2"><span>Desenhados à mão</span><span class="postit-nav__num">02</span></button></li>
+                  <li><button type="button" data-jump="p3"><span>Blocos Ficha RPG</span><span class="postit-nav__num">03</span></button></li>
+                  <li><button type="button" data-jump="p4"><span>Canto ilustrado</span><span class="postit-nav__num">04</span></button></li>
+                </ul>
+              </nav>
+
+              <aside class="block-postit block-postit--salvia block-postit--pin">
+                <span class="block-kicker">Status · tachinha</span>
+                <p class="block-body">Aberto a novos desafios em produto, arquitetura front-end e sistemas de design.</p>
+              </aside>
+
+              <aside class="block-postit block-postit--kraft block-postit--tape">
+                <span class="block-kicker">Nota rápida · fita</span>
+                <p class="block-note-hand">Lembrar de manter 60fps sem WebGL e contraste AA em todas as folhas!</p>
+              </aside>
+
+              <aside class="block-postit block-postit--rosa">
+                <span class="block-kicker">Destaque · rosa</span>
+                <p class="block-body">Passar o mouse ergue levemente a ponta solta — a faixa de cola no topo segue firme.</p>
+              </aside>
+            </div>
+            <p class="specimen-code">&lt;div class="block-postit block-postit--amarelo"&gt; (+ --kraft, --salvia, --rosa, --pin)</p>
+
+            <!-- #02 RECORTE DE PAPEL RASGADO + FITA CREPE -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#02 Recorte rasgado preso com fita crepe</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <article class="block-torn block-torn--quadriculado">
+                <span class="block-kicker">Papel quadriculado · fitas nos cantos</span>
+                <h3 class="block-title">Sistema de Design Modular</h3>
+                <p class="block-body">Perfeito para cards de projetos, notas de engenharia ou diagramas técnicos colados no meio do caderno.</p>
+              </article>
+
+              <article class="block-torn block-torn--kraft block-torn--tape-top">
+                <span class="block-kicker">Papel kraft · fita no topo</span>
+                <h3 class="block-title">Relato de Campo #07</h3>
+                <p class="block-body">Bordas rasgadas à mão com fiapinho de celulose e textura quente para citações, resumos ou notas do diário.</p>
+              </article>
+            </div>
+            <p class="specimen-code">&lt;div class="block-torn block-torn--quadriculado"&gt; (+ --kraft, --pautado, --tape-top)</p>
+
+            <!-- #03 FICHA PAUTADA DE BIBLIOTECA GRAMPEADA -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#03 Ficha pautada de arquivo grampeada</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <article class="block-index-card">
+                <div class="index-card__head">
+                  <h3 class="index-card__title">Engenheiro Full-Stack</h3>
+                  <span class="index-card__code">2024–2026</span>
+                </div>
+                <p class="index-card__lines">
+                  Arquitetura front-end e APIs distribuídas. Migração para Astro + React com foco em acessibilidade e performance.
+                </p>
+              </article>
+
+              <article class="block-index-card block-index-card--pair">
+                <div class="index-card__head">
+                  <h3 class="index-card__title">Grimório · Credencial</h3>
+                  <span class="index-card__code">CERT #14</span>
+                </div>
+                <p class="index-card__lines">
+                  Cartão encorpado marfim com linha vermelha de cabeçalho e pauta azul de 28px preso por par de grampos reais.
+                </p>
+              </article>
+            </div>
+            <p class="specimen-code">&lt;div class="block-index-card"&gt; (+ .block-index-card--pair)</p>
+          </section>
+
+          <!-- ================================================================
+               PÁGINA 2 — DESENHADOS À MÃO (#04, #05, #06)
+               ================================================================ -->
+          <section class="blocks-page" data-page="p2">
+            <h1 class="sheet-h1 ink-nanquim ink-organic">Divs 2 · Desenhados à Mão</h1>
+
+            <!-- #04 CAIXA ESBOÇADA À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#04 Caixa esboçada (quinas cruzadas &amp; sombra hachurada)</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <div class="block-sketch block-sketch--hatch">
+                <span class="block-kicker">Lápis 2B · sombra hachurada</span>
+                <h3 class="block-title">Resumo Técnico</h3>
+                <p class="block-body">Quatro traços independentes cruzando nos cantos (┼) + sombra diagonal riscada à mão fora da borda, mantendo a pauta visível.</p>
+              </div>
+
+              <div class="block-sketch block-sketch--double block-sketch--bic">
+                <span class="block-kicker">BIC azul · traço duplo</span>
+                <h3 class="block-title">Nota de Revisão</h3>
+                <p class="block-body">Passada dupla solta em esferográfica azul ou caneta vermelha — ótimo para enquadrar destaques sem pesar o visual.</p>
+              </div>
+            </div>
+            <p class="specimen-code">&lt;div class="block-sketch block-sketch--hatch"&gt; (+ --double, --bic, --red, --nanquim)</p>
+
+            <!-- #05 MOLDURA ORNAMENTADA À NANQUIM -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#05 Moldura ornamentada à nanquim (Grimório &amp; Destaque)</h2>
+
+            <article class="block-ornate block-ornate--sepia">
+              <span class="block-ornate__badge">Grimório · Destaque</span>
+              <h3 class="block-title">Arquitetura de Caderno Vivo</h3>
+              <p class="block-body">
+                Moldura dupla desenhada à bico-de-pena com filigranas artesanais nos quatro cantos, abertura automática para o rótulo no topo e estrelinha na base — ideal para apresentar a bio principal, certificados do Grimório ou projetos de vitrine.
+              </p>
+            </article>
+            <p class="specimen-code">&lt;div class="block-ornate block-ornate--sepia"&gt; (+ --red, --bic + .block-ornate__badge)</p>
+
+            <!-- #06 CALLOUT COM AQUARELA + ÍCONE DESENHADO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#06 Callout rabiscado (aquarela translúcida + ícone à mão)</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <aside class="block-callout block-callout--tip">
+                <span class="block-kicker">Dica · verde musgo</span>
+                <p class="block-body">A mancha translúcida deixa a pauta aparecer por baixo, sem cara de caixa retangular chapada.</p>
+              </aside>
+
+              <aside class="block-callout block-callout--warn">
+                <span class="block-kicker">Atenção · alerta</span>
+                <p class="block-body">Ótimo para destacar decisões de trade-off, restrições de performance ou aprendizados de produção.</p>
+              </aside>
+
+              <aside class="block-callout block-callout--info">
+                <span class="block-kicker">Referência · BIC azul</span>
+                <p class="block-body">Ícone geométrico desenhado à mão na margem interna + barra lateral de marcador chanfrado.</p>
+              </aside>
+
+              <aside class="block-callout block-callout--pencil">
+                <span class="block-kicker">Rascunho · lápis 2B</span>
+                <p class="block-body">Barra vertical hachurada em diagonal a grafite — perfeito para bastidores e comentários de autor.</p>
+              </aside>
+            </div>
+            <p class="specimen-code">&lt;aside class="block-callout block-callout--warn"&gt; (+ --tip, --info, --pencil)</p>
+          </section>
+
+          <!-- ================================================================
+               PÁGINA 3 — BLOCOS DE FICHA RPG (#07, #08, #09)
+               ================================================================ -->
+          <section class="blocks-page" data-page="p3">
+            <h1 class="sheet-h1 ink-nanquim ink-organic">Divs 3 · Blocos de Ficha RPG</h1>
+
+            <!-- #07 CAIXA DE ATRIBUTO / STAT BLOCK D&D -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#07 Caixa de atributo / Stat Block D&amp;D</h2>
+
+            <div class="stats-grid">
+              <div class="block-stat">
+                <span class="block-stat__label">INT · ARQ</span>
+                <strong class="block-stat__val">+4</strong>
+                <span class="block-stat__sub">18</span>
+              </div>
+
+              <div class="block-stat block-stat--shield">
+                <span class="block-stat__label">DEFESA FPS</span>
+                <strong class="block-stat__val">60</strong>
+                <span class="block-stat__sub">0% WebGL</span>
+              </div>
+
+              <div class="block-stat block-stat--hex">
+                <span class="block-stat__label">NÍVEL</span>
+                <strong class="block-stat__val">NV. 24</strong>
+                <span class="block-stat__sub">Full-Stack</span>
+              </div>
+
+              <div class="block-stat">
+                <span class="block-stat__label">ACESSIB.</span>
+                <strong class="block-stat__val">AAA</strong>
+                <span class="block-stat__sub">WCAG 2.2</span>
+              </div>
+            </div>
+            <p class="specimen-code">&lt;div class="block-stat block-stat--shield"&gt; (+ --hex + __label / __val / __sub)</p>
+
+            <!-- #08 PAINEL DE MISSÃO / DOSSIÊ -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#08 Painel de missão / dossiê carimbado</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <section class="block-dossier block-dossier--sepia">
+                <span class="block-dossier__tab">Missão #04 · Em andamento</span>
+                <h3 class="block-title">Portfólio Caderno de Campo</h3>
+                <p class="block-body">Design system tátil com papel amarelado, marca-páginas físicos, lápis 2B e zero dependências pesadas.</p>
+                <div class="block-dossier__meta">
+                  <span>STACK: ASTRO + REACT</span>
+                  <span>+500 XP</span>
+                </div>
+              </section>
+
+              <section class="block-dossier block-dossier--red">
+                <span class="block-dossier__tab">Contrato · Prioridade</span>
+                <h3 class="block-title">Motor de Fichas Interativas</h3>
+                <p class="block-body">Moldura chanfrada impressa com desgaste real nos poros do papel e aba superior carimbada.</p>
+                <div class="block-dossier__meta">
+                  <span>STATUS: ATIVO</span>
+                  <span>NIVEL: SÊNIOR</span>
+                </div>
+              </section>
+            </div>
+            <p class="specimen-code">&lt;section class="block-dossier block-dossier--red"&gt; (+ --sepia, --ok + __tab)</p>
+
+            <!-- #09 PERGAMINHO / FAIXA DOBRADA À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#09 Pergaminho / faixa dobrada à mão</h2>
+
+            <div class="block-ribbon">Capítulo I · Ficha de Personagem</div>
+            <div class="block-ribbon block-ribbon--pencil">Inventário de Ferramentas &amp; Stack</div>
+            <div class="block-ribbon block-ribbon--red">Grimório · Certificados &amp; Selos</div>
+            <p class="specimen-code">&lt;div class="block-ribbon block-ribbon--pencil"&gt;Título da seção&lt;/div&gt; (+ --red)</p>
+          </section>
+
+          <!-- ================================================================
+               PÁGINA 4 — DESENHOS DE CANTO & EXTRAS (#10, #11, #12)
+               ================================================================ -->
+          <section class="blocks-page" data-page="p4">
+            <h1 class="sheet-h1 ink-nanquim ink-organic">Divs 4 · Desenhos de Canto &amp; Extras</h1>
+
+            <!-- #10 DIV COM RABISCO DE CANTO À LÁPIS 2B -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#10 Div com desenho de canto (6 rabiscos à mão)</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <div class="block-doodle" data-doodle="compass">
+                <span class="block-kicker">data-doodle="compass"</span>
+                <h3 class="block-title">Mapa &amp; Navegação</h3>
+                <p class="block-body">Rosa dos ventos rabiscada a lápis 2B no canto livre da moldura — ideal para blocos de introdução ou índice.</p>
+              </div>
+
+              <div class="block-doodle" data-doodle="d20">
+                <span class="block-kicker">data-doodle="d20"</span>
+                <h3 class="block-title">Ficha &amp; Atributos</h3>
+                <p class="block-body">Esboço geométrico de d20 com "20" manuscrito — ótimo para conquistas, métricas e habilidades principais.</p>
+              </div>
+
+              <div class="block-doodle block-doodle--red" data-doodle="sword">
+                <span class="block-kicker">data-doodle="sword" · vermelha</span>
+                <h3 class="block-title">Missões &amp; Projetos</h3>
+                <p class="block-body">Espada esboçada na diagonal com estrelinhas — combina com cards de projetos e desafios técnicos.</p>
+              </div>
+
+              <div class="block-doodle" data-doodle="coffee">
+                <span class="block-kicker">data-doodle="coffee"</span>
+                <h3 class="block-title">Guilda &amp; Contato</h3>
+                <p class="block-body">Caneca fumegante rabiscada a grafite — aquece seções de contato, sobre mim ou convite para conversar.</p>
+              </div>
+
+              <div class="block-doodle block-doodle--bic" data-doodle="quill">
+                <span class="block-kicker">data-doodle="quill" · BIC azul</span>
+                <h3 class="block-title">Diário &amp; Artigos</h3>
+                <p class="block-body">Pena de tinteiro com gotinhas de nanquim no canto para relatos técnicos e estudos de caso.</p>
+              </div>
+
+              <div class="block-doodle" data-doodle="stars">
+                <span class="block-kicker">data-doodle="stars"</span>
+                <h3 class="block-title">Grimório &amp; Estudos</h3>
+                <p class="block-body">Lua crescente e constelação feitas à mão para certificados, livros lidos e referências.</p>
+              </div>
+            </div>
+            <p class="specimen-code">&lt;div class="block-doodle" data-doodle="compass|d20|sword|coffee|quill|stars"&gt;</p>
+
+            <!-- #11 MOLDURA DE FOTO / POLAROID COM CANTONEIRAS OU FITA -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#11 Polaroid / miniatura (cantoneiras de álbum &amp; fita)</h2>
+
+            <div class="blocks-grid blocks-grid--2">
+              <figure class="block-photo">
+                <div class="block-photo__frame" aria-hidden="true">
+                  <svg viewBox="0 0 260 160" width="100%" height="100%" style="display:block;background:#e6d9b8">
+                    <path d="M22 118 Q68 62 118 96 T234 52" fill="none" stroke="#5e462a" stroke-width="2" stroke-dasharray="5 5"/>
+                    <path d="M18 138 Q56 126 98 134 T182 128 T248 136" fill="none" stroke="#80694a" stroke-width="1.2" opacity="0.5"/>
+                    <polygon points="62,92 78,54 96,92" fill="none" stroke="#473521" stroke-width="1.8" stroke-linejoin="round"/>
+                    <polygon points="86,92 106,42 128,92" fill="none" stroke="#473521" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="212" cy="58" r="14" fill="none" stroke="#8a2319" stroke-width="1.8" stroke-dasharray="3 2"/>
+                    <path d="M206 52 L218 64 M218 52 L206 64" stroke="#8a2319" stroke-width="2.2" stroke-linecap="round"/>
+                    <text x="26" y="34" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4f3d28" letter-spacing="1.5">MAPA · PROJETO 01</text>
+                  </svg>
+                </div>
+                <figcaption class="block-photo__cap">Cantoneiras de álbum · captura do projeto</figcaption>
+              </figure>
+
+              <figure class="block-photo block-photo--tape">
+                <div class="block-photo__frame" aria-hidden="true">
+                  <svg viewBox="0 0 260 160" width="100%" height="100%" style="display:block;background:#dfd4bc">
+                    <rect x="26" y="26" width="208" height="108" rx="4" fill="#f6eed8" stroke="#5b462c" stroke-width="1.6"/>
+                    <line x1="26" y1="50" x2="234" y2="50" stroke="#9e7f54" stroke-width="1.1"/>
+                    <circle cx="42" cy="38" r="3.5" fill="#8b261c"/>
+                    <circle cx="54" cy="38" r="3.5" fill="#c2953a"/>
+                    <circle cx="66" cy="38" r="3.5" fill="#2d6646"/>
+                    <rect x="44" y="66" width="76" height="48" rx="3" fill="none" stroke="#4d3b27" stroke-width="1.5" stroke-dasharray="4 3"/>
+                    <line x1="136" y1="74" x2="212" y2="74" stroke="#4d3b27" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="136" y1="90" x2="196" y2="90" stroke="#75614a" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="136" y1="104" x2="206" y2="104" stroke="#75614a" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <figcaption class="block-photo__cap">Fita crepe no topo · prévia de interface</figcaption>
+              </figure>
+            </div>
+            <p class="specimen-code">&lt;figure class="block-photo"&gt; (+ .block-photo--tape)</p>
+
+            <!-- #12 BILHETE DOBRADO INTERATIVO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#12 Bilhete dobrado interativo (clique para desdobrar)</h2>
+
+            <div class="block-folded">
+              <button class="block-folded__trigger" type="button">
+                <span>Notas do Mestre · Decisões de Arquitetura</span>
+                <span class="block-folded__hint">Desdobrar ▾</span>
+              </button>
+              <div class="block-folded__panel">
+                <div class="block-folded__body">
+                  <p class="block-body">
+                    Ao clicar, o bilhete desdobra revelando o vinco central no papel e tocando o som suave de folha dobrando — ótimo para detalhes técnicos longos, FAQ ou bastidores de cada projeto sem poluir a folha principal.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="block-folded is-open">
+              <button class="block-folded__trigger" type="button">
+                <span>Bastidores Técnicos · Zero WebGL &amp; 60fps</span>
+                <span class="block-folded__hint">Dobrar ▴</span>
+              </button>
+              <div class="block-folded__panel">
+                <div class="block-folded__body">
+                  <p class="block-body">
+                    Todas as 12 divs deste catálogo usam Canvas 2x DPR sob demanda e CSS <code>@layer components</code> — nenhum frame extra parado no background, contraste WCAG AA/AAA e adaptação automática para celular.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p class="specimen-code">&lt;div class="block-folded"&gt; (adicione .is-open para iniciar aberto)</p>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../vendor/perfect-freehand.js"></script>
+  <script src="../lib/paper-sfx.js"></script>
+  <script src="../components/paperclip/paperclip.js"></script>
+  <script src="../components/notebook-sheet/notebook-sheet.js"></script>
+  <script src="../components/sheet-blocks/sheet-blocks.js"></script>
+  <script src="../components/sheet-blocks/blocks-drawn.js"></script>
+  <script src="../components/sheet-blocks/blocks-rpg.js"></script>
+  <script src="../components/sheet-blocks/blocks-doodles.js"></script>
+  <script>
+    const stack = document.getElementById('stack');
+    const sheet = document.getElementById('sheet');
+    const bmList = document.getElementById('bm-list');
+    const sfx = window.createPaperSfx ? window.createPaperSfx() : null;
+
+    window.initPaperclip({ stackEl: stack, clipBtn: document.getElementById('clip-btn'), sfx });
+    window.initDogear({ sheetEl: sheet, dogearBtn: document.getElementById('dogear-btn'), sfx });
+
+    const PAGES = [
+      { key: 'p1', sheet: 'ficha',    cls: 'bm--postit-amarelo', title: 'Divs 1', sub: 'Papéis',     mat: 'paper',  attach: 'none',       depth: 'deep' },
+      { key: 'p2', sheet: 'diario',   cls: 'bm--fita-musgo',     title: 'Divs 2', sub: 'Desenhados', mat: 'fabric', attach: 'tape-horiz', depth: 'mid'  },
+      { key: 'p3', sheet: 'notas',    cls: 'bm--rasgado',        title: 'Divs 3', sub: 'Ficha RPG',  mat: 'metal',  attach: 'staples',    depth: 'mid'  },
+      { key: 'p4', sheet: 'grimorio', cls: 'bm--fita-bordo',     title: 'Divs 4', sub: 'Ilustrados', mat: 'fabric', attach: 'tape-vert',  depth: 'out'  }
+    ];
+
+    let activePage = 'p1';
+
+    function switchPage(key) {
+      const item = PAGES.find(p => p.key === key) || PAGES[0];
+      const changed = activePage !== item.key;
+      activePage = item.key;
+      stack.dataset.sheet = item.sheet;
+      document.querySelectorAll('.blocks-page').forEach(sec => {
+        sec.classList.toggle('is-active', sec.dataset.page === activePage);
+      });
+      renderBookmarks();
+      const newBtn = bmList.querySelector('.bm[aria-current="page"]');
+      if (newBtn) {
+        newBtn.classList.add('is-flex');
+        setTimeout(() => newBtn.classList.remove('is-flex'), 360);
+      }
+      if (sfx) {
+        if (changed) sfx.bookmarkClick(item.mat);
+        else sfx.bookmarkHover(item.mat);
+      }
+      if (window.refreshSheetBlocks) window.refreshSheetBlocks(sheet);
+    }
+
+    function renderBookmarks() {
+      bmList.innerHTML = '';
+      PAGES.forEach(item => {
+        const isCurrent = item.key === activePage;
+        const li = document.createElement('li');
+        li.className = 'bm-wrap' + (isCurrent ? ' is-active' : '');
+        li.dataset.depth = item.depth;
+
+        if (item.attach === 'tape-vert' || item.attach === 'tape-horiz') {
+          const tape = document.createElement('span');
+          tape.className = 'bm-tape ' + (item.attach === 'tape-vert' ? 'bm-tape--vert' : 'bm-tape--horiz');
+          tape.setAttribute('aria-hidden', 'true');
+          li.appendChild(tape);
+        } else if (item.attach === 'staples') {
+          li.insertAdjacentHTML('beforeend', '<svg class="bm-staples" aria-hidden="true"><use href="#staple-pair"/></svg>');
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bm ' + item.cls;
+        if (isCurrent) btn.setAttribute('aria-current', 'page');
+
+        btn.innerHTML =
+          `<span class="bm__stuck" aria-hidden="true"></span>` +
+          `<span class="bm__free"><span class="bm__text">` +
+          `<span class="bm__title">${item.title}</span>` +
+          `<span class="bm__sub">${item.sub}</span>` +
+          `</span></span>`;
+
+        btn.addEventListener('mouseenter', () => sfx && sfx.bookmarkHover(item.mat));
+        btn.addEventListener('click', () => switchPage(item.key));
+
+        li.appendChild(btn);
+        bmList.appendChild(li);
+      });
+    }
+
+    // Post-it de navegação pula direto para as abas reais!
+    sheet.addEventListener('click', (e) => {
+      const jump = e.target.closest('[data-jump]');
+      if (jump) switchPage(jump.dataset.jump);
+    });
+
+    renderBookmarks();
+    window.initSheetBlocks(sheet, { sfx });
+  </script>
+</body>
+</html>

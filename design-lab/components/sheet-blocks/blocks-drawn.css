@@ -1,0 +1,107 @@
+/* Componente: SheetBlocks — Aba 2 · Desenhados à Mão (#04, #05, #06)
+ *
+ * Containers desenhados diretamente sobre a pauta da folha (mix-blend-mode: multiply),
+ * sem bordas CSS retas, tudo em Canvas 2x DPR com PerfectFreehand:
+ *   #04 .block-sketch  -> Caixa esboçada à mão (quinas cruzadas ┼, traço duplo, sombra hachurada)
+ *   #05 .block-ornate  -> Moldura ornamentada à nanquim (filigranas de canto + recorte para título)
+ *   #06 .block-callout -> Callout com barra chanfrada/hachurada, aquarela translúcida e ícone à mão
+ */
+
+@layer components {
+  /* ==========================================================================
+     #04 CAIXA ESBOÇADA À MÃO (.block-sketch)
+     Uso: <div class="block-sketch block-sketch--hatch">...</div>
+          (--pencil | --nanquim | --bic | --red; --double, --hatch)
+     ========================================================================== */
+  .block-sketch {
+    position: relative;
+    padding: 1.25rem 1.35rem 1.3rem;
+    color: #241d16;
+    isolation: isolate;
+  }
+
+  .block-sketch__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 1;
+  }
+
+  .block-sketch__inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ==========================================================================
+     #05 MOLDURA ORNAMENTADA À NANQUIM (.block-ornate)
+     Uso: <div class="block-ornate">
+            <span class="block-ornate__badge">Grimório · Cap. II</span>
+            ...
+          </div> (--sepia, --red, --bic)
+     ========================================================================== */
+  .block-ornate {
+    position: relative;
+    padding: 1.7rem 1.75rem 1.65rem;
+    margin: 0.9rem 0 var(--line-step);
+    color: #221b14;
+    isolation: isolate;
+  }
+
+  .block-ornate__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 1;
+  }
+
+  .block-ornate__badge {
+    position: absolute;
+    top: -0.62rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #36291d;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  .block-ornate--red .block-ornate__badge { color: #7e1c14; }
+  .block-ornate--bic .block-ornate__badge { color: #163770; }
+
+  .block-ornate__inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ==========================================================================
+     #06 CALLOUT COM BORDA RABISCADA + AQUARELA (.block-callout)
+     Uso: <aside class="block-callout block-callout--warn">...</aside>
+          (--tip | --warn | --info | --pencil)
+     ========================================================================== */
+  .block-callout {
+    position: relative;
+    padding: 1.05rem 1.25rem 1.1rem 2.75rem;
+    color: #241d16;
+    isolation: isolate;
+  }
+
+  .block-callout__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 1;
+  }
+
+  .block-callout__inner {
+    position: relative;
+    z-index: 2;
+  }
+}

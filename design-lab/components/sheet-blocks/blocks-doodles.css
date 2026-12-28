@@ -1,0 +1,188 @@
+/* Componente: SheetBlocks — Aba 4 · Desenhos de Canto & Extras (#10, #11, #12)
+ *
+ *   #10 .block-doodle -> Div com desenho feito à mão (lápis 2B / nanquim) no canto (bússola, d20, espada, café, pena, estrelas)
+ *   #11 .block-photo  -> Foto / Miniatura Polaroid presa com cantoneiras de álbum ou fita crepe
+ *   #12 .block-folded -> Bilhete dobrado interativo (clique desdobra a folha com vinco real!)
+ */
+
+@layer components {
+  /* ==========================================================================
+     #10 DIV COM DESENHO DE CANTO À LÁPIS 2B (.block-doodle)
+     Uso: <div class="block-doodle" data-doodle="compass">...</div>
+          (doodles: compass | d20 | sword | coffee | quill | stars)
+     ========================================================================== */
+  .block-doodle {
+    position: relative;
+    padding: 1.15rem 1.25rem 1.35rem;
+    color: #241d16;
+    isolation: isolate;
+  }
+
+  .block-doodle__frame {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 1;
+  }
+
+  .block-doodle__art {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 3;
+    transform-origin: center center;
+    transition: transform 0.28s cubic-bezier(0.22, 0.7, 0.25, 1);
+  }
+  .block-doodle:hover .block-doodle__art {
+    transform: rotate(-3.5deg) scale(1.06);
+  }
+
+  .block-doodle__inner {
+    position: relative;
+    z-index: 2;
+    padding-right: 3.6rem; /* espaço natural p/ o rabisco no canto nunca colidir com o texto! */
+  }
+
+  /* ==========================================================================
+     #11 MOLDURA DE FOTO / POLAROID COM CANTONEIRAS (.block-photo)
+     Uso: <figure class="block-photo">
+            <div class="block-photo__frame">...</div>
+            <figcaption class="block-photo__cap">Legenda à mão</figcaption>
+          </figure> (--tape para fita crepe no topo)
+     ========================================================================== */
+  .block-photo {
+    position: relative;
+    margin: 0;
+    padding: 0.75rem 0.75rem 0.6rem;
+    color: #241d16;
+    isolation: isolate;
+    transform: rotate(var(--block-tilt, -1.2deg));
+    transition: transform 0.24s cubic-bezier(0.22, 0.7, 0.25, 1);
+  }
+  .block-photo:hover {
+    transform: rotate(calc(var(--block-tilt, -1.2deg) * 0.35)) translateY(-2px);
+  }
+
+  .block-photo__bg,
+  .block-photo__mounts {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+  }
+  .block-photo__bg     { z-index: 0; }
+  .block-photo__mounts { z-index: 4; }
+
+  .block-photo__frame {
+    position: relative;
+    z-index: 2;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #e5d8b8;
+    border: 1px solid rgba(74, 58, 36, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .block-photo__cap {
+    position: relative;
+    z-index: 2;
+    margin-top: 0.55rem;
+    text-align: center;
+    font-family: var(--font-pencil);
+    font-size: 1.24rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #2c251e;
+  }
+
+  /* ==========================================================================
+     #12 BILHETE DOBRADO INTERATIVO (.block-folded)
+     Uso: <div class="block-folded">
+            <button class="block-folded__trigger" type="button">Abrir notas...</button>
+            <div class="block-folded__panel">...</div>
+          </div>
+     ========================================================================== */
+  .block-folded {
+    position: relative;
+    margin: 0.75rem 0 var(--line-step);
+    color: #241d16;
+    isolation: isolate;
+  }
+
+  .block-folded__bg,
+  .block-folded__tape {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+  }
+  .block-folded__bg   { z-index: 0; }
+  .block-folded__tape { z-index: 4; }
+
+  .block-folded__trigger {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.95rem 1.35rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-printed);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #241c14;
+    text-align: left;
+    cursor: pointer;
+  }
+  .block-folded__trigger:focus-visible {
+    outline: 2px dashed rgba(132, 30, 21, 0.7);
+    outline-offset: -4px;
+  }
+
+  .block-folded__hint {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7f1e16;
+    white-space: nowrap;
+    transition: transform 0.22s ease;
+  }
+
+  .block-folded__collapse {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s cubic-bezier(0.22, 0.7, 0.25, 1);
+  }
+  .block-folded.is-open .block-folded__collapse {
+    grid-template-rows: 1fr;
+  }
+
+  .block-folded__panel {
+    overflow: hidden;
+  }
+
+  .block-folded__body {
+    padding: 0.85rem 1.35rem 1.2rem;
+    border-top: 1px dashed rgba(94, 72, 42, 0.32);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .block-doodle__art,
+    .block-photo,
+    .block-folded__collapse {
+      transition: none;
+    }
+  }
+}

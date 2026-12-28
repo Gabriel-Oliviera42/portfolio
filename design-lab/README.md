@@ -55,6 +55,12 @@ design-lab/
 │       ├── marks-sheet.css / .js        # Marc. 3 · Ficha & Carimbos (#08–#10: Carimbo gasto, Check interativo, Campo apagável)
 │       ├── marks-extras.css / .js       # Marc. 4 · Extras (#11–#13: Fita crepe/washi, Nota + Seta à mão, Censurado revelável)
 │       └── README.md                    # Catálogo completo HTML + mapeamento MDX das 13 marcações
+│   └── sheet-blocks/                    # [Kit paginado · 4 abas] 12 divs & containers físicos do caderno (#01–#12)
+│       ├── sheet-blocks.css / .js       # Núcleo (SheetBlocksCore + fita/grampo) + Divs 1 (#01–#03: Post-it, Rasgado, Ficha pautada)
+│       ├── blocks-drawn.css / .js       # Divs 2 · Desenhados à Mão (#04–#06: Caixa esboçada, Moldura ornamentada, Callout)
+│       ├── blocks-rpg.css / .js         # Divs 3 · Blocos Ficha RPG (#07–#09: Stat Block D&D, Dossiê carimbado, Pergaminho)
+│       ├── blocks-doodles.css / .js     # Divs 4 · Desenhos de Canto & Extras (#10–#12: 6 Doodles de canto, Polaroid, Bilhete dobrado)
+│       └── README.md                    # Catálogo completo das 12 divs + mapeamento Astro
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
 │   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
@@ -72,7 +78,8 @@ design-lab/
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
     ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
     ├── 03-desk-props.html               # Objetos reais sobre a folha: Lápis Nº 2, Borracha, d20 e Moeda D&D
-    └── 04-inline-marks.html             # Catálogo completo das 13 Marcações (#01–#13) paginado pelos 4 Marca-Páginas físicos
+    ├── 04-inline-marks.html             # Catálogo completo das 13 Marcações (#01–#13) paginado pelos 4 Marca-Páginas físicos
+    └── 05-sheet-blocks.html             # Catálogo completo das 12 Divs & Containers (#01–#12) paginado pelos 4 Marca-Páginas físicos
 ```
 
 ---
@@ -89,6 +96,7 @@ design-lab/
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
 | `components/desk-props/` | **Ilhas React modulares** | `src/components/islands/desk-props/{SoundCoin,DiceD20,WritingTools,DeskProps}.tsx` + `public/assets/desk-props/*.webp` |
 | `components/inline-marks/` | **Kit MDX modular (13 marcas)** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,Destaque,Sublinhado,Circulado,Caixa,Carimbo,Check,CampoLapis,EtiquetaFita,NotaSeta,Censurado}.astro` |
+| `components/sheet-blocks/` | **Kit modular de Containers (12 divs)** | `src/components/blocks/{PostitCard,TornPaperCard,IndexCard,SketchBox,OrnateFrame,NoteCallout,StatBlock,QuestDossier,RibbonHeader,DoodleCard,PolaroidCard,FoldedNote}.astro` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -122,10 +130,16 @@ design-lab/
 
 ### 04 — Marcações & Campos Vivos (`pages/04-inline-marks.html`) *(4 Marca-Páginas · `#01`–`#13` completos)*
 - **Paginação física real:** usa os marca-páginas físicos do módulo 01 (`Marc. 1 · Memória`, `Marc. 2 · Ênfase`, `Marc. 3 · Ficha`, `Marc. 4 · Extras`) sem abas artificiais no meio da folha, renderizando cada aba em Canvas `2x` DPR sob demanda.
-- **Marc. 1 · Memória & Correção (`inline-marks.{css,js}` — aprovado):** `#01 Palimpsesto` (`.mark-erased`), `#02 Rabisco a Lápis 2B + Correção por Cima` (`.mark-strike` + `.mark-fix`), `#03 Corretivo Líquido "Errorex"` moldado à silhueta das letras embaixo (`.mark-whiteout`).
-- **Marc. 2 · Ênfase (`marks-emphasis.{css,js}`):** `#04 Marca-Texto Gasto` chanfrado com `multiply` e acúmulo de tinta (`.mark-hl`), `#05 Sublinhado à Mão` simples/duplo/ondulado (`.mark-underline`), `#06 Circulado à Mão` em espiral com sobreposição (`.mark-circle`), `#07 Caixa Rabiscada` em 4 traços independentes cruzando nos cantos (`.mark-box`).
-- **Marc. 3 · Ficha & Carimbos (`marks-sheet.{css,js}`):** `#08 Carimbo de Tinta Gasta` com pressão desigual, poros do papel e selo oval (`--round`, `.mark-stamp`), `#09 Quadradinho de Check Interativo` clicável com visto escapando da quina, sombreado 2B estilo D&D e risco à mão no texto descartado (`.mark-check`), `#10 Campo de Lápis Apagável & Editável` com apagamento contínuo pixel-a-pixel ao arrastar, botão restaurar `↻` e edição por duplo-clique (`.mark-slot`).
-- **Marc. 4 · Extras (`marks-extras.{css,js}`):** `#11 Fita Crepe / Kraft / Washi Rasgada` translúcida com pontas fibrosas e rugas de papel (`.mark-tape-label`), `#12 Nota de Margem + Seta Curva à Mão` inline e em coluna de margem com roteamento responsivo sem cruzar texto (`.mark-note` / `.mark-margin-wrap`), `#13 Trecho Censurado Revelável` com 2 passadas de marcador permanente chanfrado ou sombreado 2B denso (`.mark-redacted`).
+- **Marc. 1 · Memória & Correção (`inline-marks.{css,js}`):** `#01 Palimpsesto`, `#02 Rabisco a Lápis 2B + Correção por Cima`, `#03 Corretivo Líquido "Errorex"` moldado à silhueta das letras.
+- **Marc. 2 · Ênfase (`marks-emphasis.{css,js}`):** `#04 Marca-Texto Gasto`, `#05 Sublinhado à Mão`, `#06 Circulado à Mão`, `#07 Caixa Rabiscada`.
+- **Marc. 3 · Ficha & Carimbos (`marks-sheet.{css,js}`):** `#08 Carimbo de Tinta Gasta`, `#09 Quadradinho de Check Interativo`, `#10 Campo de Lápis Apagável & Editável`.
+- **Marc. 4 · Extras (`marks-extras.{css,js}`):** `#11 Fita Crepe / Kraft / Washi Rasgada`, `#12 Nota de Margem + Seta Curva à Mão`, `#13 Trecho Censurado Revelável`.
+
+### 05 — Divs & Containers do Caderno (`pages/05-sheet-blocks.html`) *(4 Marca-Páginas · `#01`–`#12` completos)*
+- **Divs 1 · Papéis & Colagens (`sheet-blocks.{css,js}`):** `#01 Bloquinho Post-it` (4 cores, navegação clicável, tachinha e fita), `#02 Recorte Rasgado + Fita Crepe` (quadriculado, kraft e pautado), `#03 Ficha Pautada de Arquivo Grampeada` (linha vermelha dinâmica + pauta azul `28px` + grampos metálicos).
+- **Divs 2 · Desenhados à Mão (`blocks-drawn.{css,js}`):** `#04 Caixa Esboçada` (quinas cruzadas `┼`, traço duplo e sombra hachurada 2B), `#05 Moldura Ornamentada à Nanquim` (filigranas de canto + abertura medida para rótulo), `#06 Callout Rabiscado` (aquarela translúcida + barra chanfrada/hachurada + ícones à mão).
+- **Divs 3 · Blocos de Ficha RPG (`blocks-rpg.{css,js}`):** `#07 Caixa de Atributo / Stat Block D&D` (cantos côncavos, escudo CA, hexágono + sub-oval), `#08 Painel de Missão / Dossiê Carimbado`, `#09 Pergaminho / Faixa Dobrada à Mão`.
+- **Divs 4 · Desenhos de Canto & Extras (`blocks-doodles.{css,js}`):** `#10 Div com Desenho de Canto` (6 rabiscos à mão: `compass`, `d20`, `sword`, `coffee`, `quill`, `stars`), `#11 Polaroid / Miniatura` (cantoneiras de álbum ou fita crepe), `#12 Bilhete Dobrado Interativo` (desdobra com vinco real e som).
 
 ---
 
@@ -133,7 +147,7 @@ design-lab/
 
 ```bash
 # Empacotar uma bancada específica
-python3 design-lab/lab/bundle.py pages/04-inline-marks.html /tmp/lab_04_inline_marks.html
+python3 design-lab/lab/bundle.py pages/05-sheet-blocks.html /tmp/lab_05_sheet_blocks.html
 
 # Empacotar todas as bancadas de uma vez
 python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
@@ -148,9 +162,7 @@ python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
 - [x] **02 — Tipografia Oficial + Pauta `2rem` + 5 Instrumentos** (`pages/02-tipografia.html`)
 - [x] **Reorganização & Padrões do Design System** (`foundations/`, `components/`, `lib/`, `lab/`, `STANDARDS.md`)
 - [x] **03 — Objetos da Mesa Modulares** (`pages/03-desk-props.html` · Lápis Nº 2, Borracha, Dado d20 e Moeda D&D)
-- [ ] **04 — Marcações & Campos Vivos** (`pages/04-inline-marks.html` · 4 abas completas `#01–#13` — `Marc. 2–4` em revisão)
-- [ ] **05 — Blocos da Ficha** (cabeçalho de personagem, atributos/skills, experiência, resumo)
-- [ ] **06 — Grimório** (cards de certificados + selos/credenciais)
-- [ ] **07 — Guilda** (cartão de contato, links e ações)
-- [ ] **08 — Diário de Projetos** (cards, relatos e linha do tempo)
+- [x] **04 — Marcações & Campos Vivos** (`pages/04-inline-marks.html` · 4 abas completas `#01–#13`)
+- [ ] **05 — Divs & Containers do Caderno** (`pages/05-sheet-blocks.html` · 4 abas completas `#01–#12` — em revisão)
+- [ ] **06 — Composição das Páginas Reais** (Ficha de Personagem, Grimório, Guilda e Diário de Projetos)
 - [ ] *(Depois)* Modo escuro, `AGENTS.md` + skill `novo-relato-diario`, migração para **Astro + React + MDX + Tailwind v4**.
