@@ -1,0 +1,133 @@
+/* Componente: InlineMarks — Página 2 · Ênfase (#04, #05, #06, #07)
+ *
+ * Tudo renderizado em Canvas 2x DPR na montagem (60fps, 0% WebGL, pauta de 2rem intacta):
+ *   #04 .mark-hl        -> Marca-texto gasto (ponta chanfrada ~62°, acúmulo de tinta nas pontas, fibras secas)
+ *   #05 .mark-underline -> Sublinhado à mão (simples, duplo assimétrico e ondulado em px reais via PerfectFreehand)
+ *   #06 .mark-circle    -> Circulado à mão (espiral 400°+ com sobreposição real na ponta, simples ou volta dupla)
+ *   #07 .mark-box       -> Caixa rabiscada à mão (4 traços separados cruzando nas quinas, opção esboço duplo)
+ */
+
+@layer components {
+  /* ==========================================================================
+     #04 MARCA-TEXTO GASTO (.mark-hl)
+     Uso: <mark class="mark-hl">48% mais rápido</mark> (--verde, --rosa, --azul, --double)
+     ========================================================================== */
+  .mark-hl {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.24em;
+    margin: 0 0.04em;
+    line-height: inherit;
+    vertical-align: baseline;
+    background: none;
+    color: inherit;
+    isolation: isolate;
+    mix-blend-mode: normal;
+    z-index: 1;
+  }
+
+  .mark-hl__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    /* Multiply deixa o grão do papel amarelado e a pauta aparecerem sob o corante translúcido! */
+    mix-blend-mode: multiply;
+    z-index: 0;
+  }
+
+  .mark-hl__text {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+  }
+
+  /* ==========================================================================
+     #05 SUBLINHADO À MÃO (.mark-underline)
+     Uso: <span class="mark-underline mark-underline--red">...</span> (--double, --wavy, --bic, --pencil)
+     ========================================================================== */
+  .mark-underline {
+    position: relative;
+    display: inline-block;
+    line-height: inherit;
+    vertical-align: baseline;
+    color: inherit;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-underline__text {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+  }
+
+  .mark-underline__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 2;
+  }
+
+  /* ==========================================================================
+     #06 CIRCULADO À MÃO (.mark-circle)
+     Uso: <span class="mark-circle mark-circle--red">+4</span> (--double, --pencil, --bic)
+     ========================================================================== */
+  .mark-circle {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.34em;
+    margin: 0 0.12em;
+    line-height: inherit;
+    vertical-align: baseline;
+    color: inherit;
+    white-space: nowrap;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-circle__text {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+  }
+
+  .mark-circle__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 2;
+  }
+
+  /* ==========================================================================
+     #07 CAIXA RABISCADA À MÃO (.mark-box)
+     Uso: <span class="mark-box">Foco atual</span> (--sketch, --red, --bic, --pencil)
+     ========================================================================== */
+  .mark-box {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.36em;
+    margin: 0 0.14em;
+    line-height: inherit;
+    vertical-align: baseline;
+    color: inherit;
+    white-space: nowrap;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-box__text {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+  }
+
+  .mark-box__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 2;
+  }
+}

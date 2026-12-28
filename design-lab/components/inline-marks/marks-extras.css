@@ -1,0 +1,240 @@
+/* Componente: InlineMarks — Página 4 · Extras (#11, #12, #13)
+ *
+ * Tudo renderizado em Canvas 2x DPR (60fps, 0% WebGL, pauta de 2rem intacta):
+ *   #11 .mark-tape-label -> Fita crepe / kraft / washi rasgada à mão com texto escrito em cima
+ *   #12 .mark-note / .mark-margin-wrap -> Nota de margem manuscrita com seta curva à mão (PerfectFreehand)
+ *   #13 .mark-redacted   -> Tarja de marcador preto chanfrado / grafite 2B com revelação ao clicar
+ */
+
+@layer components {
+  /* ==========================================================================
+     #11 FITA CREPE / ETIQUETA RASGADA (.mark-tape-label)
+     Uso: <span class="mark-tape-label">Projeto Ativo</span> (--kraft, --washi, --red)
+     ========================================================================== */
+  .mark-tape-label {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.72em;
+    margin: 0 0.26em;
+    line-height: inherit;
+    vertical-align: baseline;
+    white-space: nowrap;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-tape-label__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    z-index: 1;
+  }
+
+  .mark-tape-label__text {
+    position: relative;
+    display: inline-block;
+    z-index: 2;
+    color: #26201a;
+    -webkit-text-fill-color: #26201a;
+    mix-blend-mode: multiply;
+    transform: rotate(var(--tape-tilt, 0deg));
+    transform-origin: center center;
+  }
+
+  .mark-tape-label--kraft .mark-tape-label__text {
+    color: #231910;
+    -webkit-text-fill-color: #231910;
+  }
+
+  /* ==========================================================================
+     #12 NOTA DE MARGEM + SETA À MÃO (.mark-note & .mark-margin-wrap)
+     Modo A (inline): <span class="mark-note mark-note--red" data-note="sem WebGL!">60fps</span>
+     Modo B (margem de parágrafo):
+       <div class="mark-margin-wrap">
+         <p class="sheet-p ...">... <span class="mark-margin-anchor" data-note-id="n1">palavra</span> ...</p>
+         <aside class="mark-margin-note mark-margin-note--red" data-for="n1">Nota manuscrita!</aside>
+       </div>
+     ========================================================================== */
+  .mark-note {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 0;
+    line-height: inherit;
+    vertical-align: baseline;
+    white-space: nowrap;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-note__anchor {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .mark-note__arrow-slot {
+    position: relative;
+    display: inline-block;
+    width: 1.9em;
+    height: 1em;
+    flex: none;
+    pointer-events: none;
+  }
+
+  .mark-note__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 2;
+  }
+
+  .mark-note__aside {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-pencil);
+    font-size: 0.84em;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    transform: translateY(-0.14em) rotate(var(--note-tilt, -2deg));
+    transform-origin: left center;
+    mix-blend-mode: multiply;
+  }
+
+  /* Modo B — Bloco de parágrafo com coluna de margem real na folha */
+  .mark-margin-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 0 1.7rem;
+    align-items: end;
+    margin: 0 0 var(--line-step);
+    isolation: isolate;
+  }
+  .mark-margin-wrap > .sheet-p {
+    margin-bottom: 0;
+  }
+
+  .mark-margin-anchor {
+    position: relative;
+    display: inline;
+  }
+
+  .mark-margin-note {
+    position: relative;
+    z-index: 2;
+    padding: 0.15rem 0.25rem 0.25rem;
+    font-family: var(--font-pencil);
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.24;
+    color: #3d3832;
+    -webkit-text-fill-color: currentColor;
+    transform: rotate(var(--note-tilt, -2.2deg));
+    transform-origin: left top;
+    mix-blend-mode: multiply;
+  }
+
+  /* Paletas de tinta declaradas DEPOIS da base para garantir precedência limpa */
+  .mark-note--pencil .mark-note__aside,
+  .mark-margin-note--pencil { color: #3d3832; -webkit-text-fill-color: #3d3832; }
+  .mark-note--red .mark-note__aside,
+  .mark-margin-note--red    { color: #8c1f17; -webkit-text-fill-color: #8c1f17; }
+  .mark-note--bic .mark-note__aside,
+  .mark-margin-note--bic    { color: #193b75; -webkit-text-fill-color: #193b75; }
+
+  .mark-margin-canvas {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 3;
+  }
+
+  @media (max-width: 540px) {
+    .mark-margin-wrap {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem 0;
+    }
+    .mark-margin-note {
+      justify-self: end;
+      max-width: 82%;
+      padding-top: 0.9rem;
+      text-align: right;
+    }
+  }
+
+  /* ==========================================================================
+     #13 TRECHO CENSURADO / SEGREDO REVELÁVEL (.mark-redacted)
+     Uso: <span class="mark-redacted" data-interactive>segredo</span> (--pencil, --ink)
+     ========================================================================== */
+  .mark-redacted {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.28em;
+    margin: 0 0.12em;
+    line-height: inherit;
+    vertical-align: baseline;
+    white-space: nowrap;
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+
+  .mark-redacted[data-interactive] {
+    cursor: pointer;
+    user-select: none;
+  }
+  .mark-redacted[data-interactive]:focus-visible {
+    outline: 2px dashed rgba(132, 30, 21, 0.72);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* visibility: hidden impede vazamento no -webkit-background-clip: text do ancestral! */
+  .mark-redacted__text {
+    position: relative;
+    display: inline-block;
+    z-index: 2;
+    visibility: hidden;
+    opacity: 0;
+    color: var(--ink-nanquim-hex, #211a14);
+    -webkit-text-fill-color: currentColor;
+    transition: opacity 0.28s ease;
+  }
+
+  .mark-redacted__canvas {
+    position: absolute;
+    pointer-events: none;
+    display: block;
+    mix-blend-mode: multiply;
+    z-index: 3;
+    transition: opacity 0.32s cubic-bezier(0.22, 0.7, 0.25, 1), transform 0.22s ease;
+  }
+
+  .mark-redacted[data-interactive]:not(.is-revealed):hover .mark-redacted__canvas {
+    opacity: 0.88;
+    transform: translateY(-0.5px);
+  }
+
+  /* Estado revelado: tarja vira um véu esfumaçado discreto e o texto aparece nítido (WCAG AAA) */
+  .mark-redacted.is-revealed .mark-redacted__text {
+    visibility: visible;
+    opacity: 1;
+    user-select: text;
+  }
+  .mark-redacted.is-revealed .mark-redacted__canvas {
+    opacity: 0.14;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark-redacted__text,
+    .mark-redacted__canvas {
+      transition: none;
+    }
+  }
+}

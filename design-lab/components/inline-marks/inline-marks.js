@@ -354,6 +354,7 @@
      escapando organicamente nas bordas!
      ========================================================================== */
   function renderPencilScribbleCanvas(hostEl, textSpan, text, seed) {
+    if (hostEl.offsetParent === null) return;
     const oldCanvas = hostEl.querySelector(':scope > .mark-strike__canvas');
     if (oldCanvas) oldCanvas.remove();
 
@@ -749,6 +750,7 @@
   }
 
   function renderWhiteoutCanvas(el, curSpan, text, underText, isThick, seed) {
+    if (el.offsetParent === null) return;
     const oldCanvas = el.querySelector(':scope > .mark-whiteout__canvas');
     if (oldCanvas) oldCanvas.remove();
 
@@ -916,12 +918,29 @@
   });
 
   /* ==========================================================================
-     INICIALIZADOR PRINCIPAL (idempotente + redimensionamento suave)
+     INICIALIZADOR PRINCIPAL (idempotente + refresh ao trocar de marca-página)
      ========================================================================== */
+  const scopeResizeMap = new WeakMap();
+
+  function refreshInlineMarks(rootEl) {
+    const scope = rootEl || document;
+    const list = scopeResizeMap.get(scope);
+    if (!list) return;
+    requestAnimationFrame(() => {
+      list.forEach(fn => {
+        try { fn(); } catch (_) {}
+      });
+    });
+  }
+
   function initInlineMarks(rootEl, opts) {
     const scope = rootEl || document;
     const sfx = opts && opts.sfx ? opts.sfx : null;
-    const resizeCallbacks = [];
+    let resizeCallbacks = scopeResizeMap.get(scope);
+    if (!resizeCallbacks) {
+      resizeCallbacks = [];
+      scopeResizeMap.set(scope, resizeCallbacks);
+    }
 
     registry.forEach(({ selector, hydrateFn }) => {
       scope.querySelectorAll(selector).forEach((el, idx) => {
@@ -932,6 +951,7 @@
           (el.dataset.old || '') + '|' +
           (el.dataset.wrong || '') + '|' +
           (el.dataset.under || '') + '|' +
+          (el.dataset.note || '') + '|' +
           selector + '|' + idx
         );
         hydrateFn(el, {
@@ -950,12 +970,30 @@
       global.addEventListener('resize', () => {
         clearTimeout(timer);
         timer = setTimeout(() => {
-          resizeCallbacks.forEach(fn => fn());
+          resizeCallbacks.forEach(fn => {
+            try { fn(); } catch (_) {}
+          });
         }, 120);
       });
     }
   }
 
+  global.InlineMarksCore = {
+    SVG_NS,
+    hashText,
+    makeRng,
+    getPerfectFreehand,
+    createSvg,
+    updateTooltipAlignment,
+    scheduleMeasurement,
+    getGraphiteTile,
+    getChalkTile,
+    measureCssBaseline,
+    extractTextProfile,
+    drawFreehandPath
+  };
+
   global.registerInlineMark = registerInlineMark;
   global.initInlineMarks = initInlineMarks;
+  global.refreshInlineMarks = refreshInlineMarks;
 })(typeof window !== 'undefined' ? window : globalThis);

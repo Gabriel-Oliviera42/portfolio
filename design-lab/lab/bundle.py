@@ -53,6 +53,76 @@ def minify_css(css: str) -> str:
     return "".join(out).strip()
 
 
+def trim_js(js: str) -> str:
+    """Remove comentários /* */ fora de strings/templates, linhas // e indentação excedente.
+    Preserva quebras de linha para nunca quebrar ASI nem literais de template."""
+    out = []
+    i = 0
+    n = len(js)
+    quote = None
+    while i < n:
+        ch = js[i]
+        if quote:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(js[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ("'", '"', "`"):
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and js[i + 1] == "*":
+            end = js.find("*/", i + 2)
+            if end == -1:
+                break
+            i = end + 2
+            continue
+        out.append(ch)
+        i += 1
+
+    # Remove apenas linhas de comentário // puras, linhas vazias e indentação fora de templates
+    text = "".join(out)
+    lines = []
+    in_tpl = False
+    for line in text.splitlines():
+        if in_tpl:
+            lines.append(line)
+        else:
+            s = line.strip()
+            if not s or s.startswith("//"):
+                continue
+            lines.append(s)
+        # Conta backticks não escapados para rastrear template literals multi-linha
+        j = 0
+        q = None
+        while j < len(line):
+            c = line[j]
+            if c == "\\":
+                j += 2
+                continue
+            if in_tpl:
+                if c == "`":
+                    in_tpl = False
+            elif q:
+                if c == q:
+                    q = None
+            else:
+                if c in ("'", '"'):
+                    q = c
+                elif c == "`":
+                    in_tpl = True
+                elif c == "/" and j + 1 < len(line) and line[j + 1] == "/":
+                    break
+            j += 1
+    return "\n".join(lines)
+
+
 def bundle_page(page_path: pathlib.Path, out_path: pathlib.Path) -> int:
     html = page_path.read_text(encoding="utf-8")
 
@@ -69,7 +139,8 @@ def bundle_page(page_path: pathlib.Path, out_path: pathlib.Path) -> int:
         target = (page_path.parent / rel).resolve()
         js = target.read_text(encoding="utf-8")
         js = inline_local_assets(js, page_path.parent)
-        return f"<script>/* {rel} */\n{js}\n</script>"
+        js = trim_js(js)
+        return f"<script>\n{js}\n</script>"
 
     html = re.sub(r'<link\s+rel="stylesheet"\s+href="(\.\./[^"]+)">', inline_css, html)
     html = re.sub(r'<script\s+src="(\.\./[^"]+)"></script>', inline_js, html)

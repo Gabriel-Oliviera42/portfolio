@@ -49,10 +49,12 @@ design-lab/
 │       ├── writing-tools.css / .js      # Subcomponentes isolados: createPencilProp, createEraserProp, createUndoSlips
 │       ├── desk-props.css               # Apenas layout/posicionamento estratégico (controlado via CSS vars)
 │       └── desk-props.js                # Orquestrador leve: initDeskProps() compondo os 4 módulos
-│   └── inline-marks/                    # [Kit paginado] Marcações táteis & campos vivos (Pág. 1: #01–#03)
-│       ├── inline-marks.css
-│       ├── inline-marks.js              # Canvas 2x DPR: rabisco 2B real (PerfectFreehand) + Errorex moldado às letras
-│       └── README.md                    # Guia rápido de uso HTML, paginação por marca-páginas e mapeamento MDX
+│   └── inline-marks/                    # [Kit paginado · 4 abas] 13 marcações táteis & campos vivos (#01–#13)
+│       ├── inline-marks.css / .js       # Núcleo (InlineMarksCore + registry) + Marc. 1 (#01–#03: Palimpsesto, Rabisco 2B, Errorex)
+│       ├── marks-emphasis.css / .js     # Marc. 2 · Ênfase (#04–#07: Marca-texto, Sublinhado, Circulado, Caixa)
+│       ├── marks-sheet.css / .js        # Marc. 3 · Ficha & Carimbos (#08–#10: Carimbo gasto, Check interativo, Campo apagável)
+│       ├── marks-extras.css / .js       # Marc. 4 · Extras (#11–#13: Fita crepe/washi, Nota + Seta à mão, Censurado revelável)
+│       └── README.md                    # Catálogo completo HTML + mapeamento MDX das 13 marcações
 │
 ├── lib/                                 # Motores JS sem UI (no Astro -> src/lib/)
 │   ├── paper-sfx.js                     # Sons táteis sutis via Web Audio API (zero MP3)
@@ -63,14 +65,14 @@ design-lab/
 │
 ├── lab/                                 # Infraestrutura exclusiva do laboratório (não vai para produção)
 │   ├── lab-shell.css                    # Barra .lab-bar/.lab-btn + toggles de depuração
-│   └── bundle.py                        # Gera previews HTML standalone com CSS minificado, JS e imagens .webp embutidos
+│   └── bundle.py                        # Gera previews HTML standalone com CSS minificado, JS enxugado e imagens .webp embutidos
 │
 └── pages/                               # Bancadas interativas por módulo
     ├── 00-folha.html                    # 6 variações da folha + clipe + lápis/borracha + sons
     ├── 01-bookmarks.html                # 8 variações de marca-páginas (desktop + celular)
     ├── 02-tipografia.html               # Tipografia oficial + pauta 2rem + 5 instrumentos
     ├── 03-desk-props.html               # Objetos reais sobre a folha: Lápis Nº 2, Borracha, d20 e Moeda D&D
-    └── 04-inline-marks.html             # Marcações 1 · Memória & Correção (#01–#03) com paginação por marca-páginas
+    └── 04-inline-marks.html             # Catálogo completo das 13 Marcações (#01–#13) paginado pelos 4 Marca-Páginas físicos
 ```
 
 ---
@@ -86,7 +88,7 @@ design-lab/
 | `components/bookmarks/` | Componente estático | `src/components/Bookmarks.astro` |
 | `components/pencil-overlay/` | **Ilha React interativa** | `src/components/islands/PencilOverlay.tsx` (`client:idle`) |
 | `components/desk-props/` | **Ilhas React modulares** | `src/components/islands/desk-props/{SoundCoin,DiceD20,WritingTools,DeskProps}.tsx` + `public/assets/desk-props/*.webp` |
-| `components/inline-marks/` | **Componentes MDX reutilizáveis** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,...}.astro` |
+| `components/inline-marks/` | **Kit MDX modular (13 marcas)** | `src/components/marks/{Reescrito,Rabiscado,Corrigido,Errorex,Destaque,Sublinhado,Circulado,Caixa,Carimbo,Check,CampoLapis,EtiquetaFita,NotaSeta,Censurado}.astro` |
 | `lib/paper-sfx.js` | Utilitário puro | `src/lib/paper-sfx.ts` |
 | `lib/handwriting.js` | Utilitário puro | `src/lib/handwriting.ts` |
 | `vendor/perfect-freehand.js` | Dependência | `npm install perfect-freehand` |
@@ -118,12 +120,12 @@ design-lab/
 - **Dado d20 com física de quiques (`dice-d20.js`):** 4 quiques parabólicos desacelerando com gravidade real, trajetória curva, separação de sombra proporcional à altura `z`, som sincronizado em cada impacto (`sfx.diceBounce`), brilho especular na resina, faíscas douradas + harmônico no **20 natural** e tremor + batida seca no **1**.
 - **Lápis Nº 2, Borracha rabiscada e Tirinhas (`writing-tools.js`):** ao selecionar, lápis e borracha saem suavemente da folha (ou levantam no mobile), exibem selo clicável `Lápis em uso · guardar` / `Borracha ativa · guardar` e trocam o cursor para um lápis verde / borracha branca reais. Sem barra escura flutuante em nenhuma largura.
 
-### 04 — Marcações & Campos Vivos (`pages/04-inline-marks.html`) *(Paginado via Marca-Páginas · Página 1 em revisão)*
-- **Paginação física real:** usa os próprios marca-páginas do módulo 01 (`Marc. 1 · Memória`, `Marc. 2 · Ênfase`, `Marc. 3 · Ficha`, `Marc. 4 · Extras`) sem abas artificiais no meio da folha.
-- **Página 1 · Memória & Correção (`#01`–`#03`):**
-  - `#01 Palimpsesto` (`.mark-erased`, `data-old="NV. 22|NV. 23"`): apagamento irregular por erosão procedural SVG, grão seco de borracha e tooltip de histórico.
-  - `#02 Rabisco a Lápis 2B + Correção por Cima` (`.mark-strike` + `.mark-fix`): somente lápis grafite 2B em canvas 2x DPR com `PerfectFreehand` real + textura de dente de papel, cobrindo 100% da caixa da palavra (inclusive ascendentes/descendentes) + correção escrita acima.
-  - `#03 Corretivo Líquido ("Errorex")` (`.mark-whiteout`, `data-under`, `--thick`): pincelada fosca plana em canvas 2x DPR com silhueta orgânica única moldada aos pixels reais das letras tampadas embaixo + pauta coberta e tooltip de histórico.
+### 04 — Marcações & Campos Vivos (`pages/04-inline-marks.html`) *(4 Marca-Páginas · `#01`–`#13` completos)*
+- **Paginação física real:** usa os marca-páginas físicos do módulo 01 (`Marc. 1 · Memória`, `Marc. 2 · Ênfase`, `Marc. 3 · Ficha`, `Marc. 4 · Extras`) sem abas artificiais no meio da folha, renderizando cada aba em Canvas `2x` DPR sob demanda.
+- **Marc. 1 · Memória & Correção (`inline-marks.{css,js}` — aprovado):** `#01 Palimpsesto` (`.mark-erased`), `#02 Rabisco a Lápis 2B + Correção por Cima` (`.mark-strike` + `.mark-fix`), `#03 Corretivo Líquido "Errorex"` moldado à silhueta das letras embaixo (`.mark-whiteout`).
+- **Marc. 2 · Ênfase (`marks-emphasis.{css,js}`):** `#04 Marca-Texto Gasto` chanfrado com `multiply` e acúmulo de tinta (`.mark-hl`), `#05 Sublinhado à Mão` simples/duplo/ondulado (`.mark-underline`), `#06 Circulado à Mão` em espiral com sobreposição (`.mark-circle`), `#07 Caixa Rabiscada` em 4 traços independentes cruzando nos cantos (`.mark-box`).
+- **Marc. 3 · Ficha & Carimbos (`marks-sheet.{css,js}`):** `#08 Carimbo de Tinta Gasta` com pressão desigual, poros do papel e selo oval (`--round`, `.mark-stamp`), `#09 Quadradinho de Check Interativo` clicável com visto escapando da quina, sombreado 2B estilo D&D e risco à mão no texto descartado (`.mark-check`), `#10 Campo de Lápis Apagável & Editável` com apagamento contínuo pixel-a-pixel ao arrastar, botão restaurar `↻` e edição por duplo-clique (`.mark-slot`).
+- **Marc. 4 · Extras (`marks-extras.{css,js}`):** `#11 Fita Crepe / Kraft / Washi Rasgada` translúcida com pontas fibrosas e rugas de papel (`.mark-tape-label`), `#12 Nota de Margem + Seta Curva à Mão` inline e em coluna de margem com roteamento responsivo sem cruzar texto (`.mark-note` / `.mark-margin-wrap`), `#13 Trecho Censurado Revelável` com 2 passadas de marcador permanente chanfrado ou sombreado 2B denso (`.mark-redacted`).
 
 ---
 
@@ -146,7 +148,7 @@ python3 design-lab/lab/bundle.py --all /tmp/design-lab-builds
 - [x] **02 — Tipografia Oficial + Pauta `2rem` + 5 Instrumentos** (`pages/02-tipografia.html`)
 - [x] **Reorganização & Padrões do Design System** (`foundations/`, `components/`, `lib/`, `lab/`, `STANDARDS.md`)
 - [x] **03 — Objetos da Mesa Modulares** (`pages/03-desk-props.html` · Lápis Nº 2, Borracha, Dado d20 e Moeda D&D)
-- [ ] **04 — Marcações & Campos Vivos** (`pages/04-inline-marks.html` · Paginado — Pág. 1 `#01–#03` em revisão)
+- [ ] **04 — Marcações & Campos Vivos** (`pages/04-inline-marks.html` · 4 abas completas `#01–#13` — `Marc. 2–4` em revisão)
 - [ ] **05 — Blocos da Ficha** (cabeçalho de personagem, atributos/skills, experiência, resumo)
 - [ ] **06 — Grimório** (cards de certificados + selos/credenciais)
 - [ ] **07 — Guilda** (cartão de contato, links e ações)

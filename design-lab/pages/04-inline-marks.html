@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Design Lab · 04 — Marcações 1 (Memória &amp; Correção)</title>
+  <title>Design Lab · 04 — Marcações Inline &amp; Anotações</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Handlee&family=IBM+Plex+Mono:wght@400;600&family=Lora:wght@600;700&display=swap" rel="stylesheet">
@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="../components/paperclip/paperclip.css">
   <link rel="stylesheet" href="../components/bookmarks/bookmarks.css">
   <link rel="stylesheet" href="../components/inline-marks/inline-marks.css">
+  <link rel="stylesheet" href="../components/inline-marks/marks-emphasis.css">
+  <link rel="stylesheet" href="../components/inline-marks/marks-sheet.css">
+  <link rel="stylesheet" href="../components/inline-marks/marks-extras.css">
   <style>
     @layer lab {
       /* Vitrine limpa e espaçosa de variações (mantendo múltiplo de 2rem!) */
@@ -24,6 +27,9 @@
         grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
         gap: 0 1.25rem;
         margin: 0 0 var(--line-step);
+      }
+      .specimen-grid--wide {
+        grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr));
       }
       .specimen-item {
         display: flex;
@@ -58,9 +64,16 @@
         font-weight: 600;
       }
       .specimen-item__stage.ink-bic,
-      .specimen-item__stage.ink-nanquim {
+      .specimen-item__stage.ink-nanquim,
+      .specimen-item__stage--note {
         font-family: var(--font-body);
         font-size: 1.42rem;
+      }
+      .specimen-item__stage--note {
+        color: var(--ink-nanquim-hex);
+      }
+      .specimen-item__stage--note-bic {
+        color: var(--ink-bic-hex);
       }
 
       .specimen-code {
@@ -243,36 +256,319 @@
           </section>
 
           <!-- ================================================================
-               PÁGINAS 2, 3, 4 — RESERVADAS NOS MARCA-PÁGINAS FÍSICOS
+               PÁGINA 2 — ÊNFASE (#04, #05, #06, #07)
                ================================================================ -->
           <section class="marks-page" data-page="p2">
             <h1 class="sheet-h1 ink-nanquim ink-organic">Marcações 2 · Ênfase</h1>
+
+            <!-- #04 MARCA-TEXTO GASTO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#04 Marca-texto gasto (ponta chanfrada)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Amarelo · 1 passada</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <mark class="mark-hl">48% mais rápido</mark>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Verde · ponta gasta</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <mark class="mark-hl mark-hl--verde">WCAG AA/AAA</mark>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Rosa · passada dupla</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <mark class="mark-hl mark-hl--rosa mark-hl--double">zero WebGL</mark>
+                </div>
+              </div>
+            </div>
+
             <p class="sheet-p ink-nanquim" data-hand>
-              Página reservada para o próximo lote assim que aprovarmos a Página 1: marca-texto gasto, sublinhado à mão, circulado e caixa rabiscada.
+              No texto corrido, a tinta translúcida deixa aparecer a pauta e o grão do papel: mantive <mark class="mark-hl">60fps constantes</mark> com <mark class="mark-hl mark-hl--azul">acessibilidade real</mark> e <mark class="mark-hl mark-hl--verde">bundle enxuto</mark> sem peso extra.
             </p>
-            <p class="sheet-p ink-pencil">
-              Clique no post-it amarelo "Marc. 1" na lateral para voltar à Página 1.
+            <p class="specimen-code">&lt;mark class="mark-hl mark-hl--verde"&gt;WCAG AA/AAA&lt;/mark&gt;</p>
+
+            <!-- #05 SUBLINHADO À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#05 Sublinhado à mão (simples, duplo e ondulado)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Simples · lápis 2B</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-underline mark-underline--pencil">foco no detalhe</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Duplo · vermelha</span>
+                <div class="specimen-item__stage ink-bic">
+                  <span class="mark-underline mark-underline--double mark-underline--red">prioridade 0</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Ondulado · BIC azul</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-underline mark-underline--wavy mark-underline--bic">revisar depois</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Traços em escala real de pulso: sublinho <span class="mark-underline mark-underline--red">pontos-chave da arquitetura</span>, reforço com <span class="mark-underline mark-underline--double mark-underline--pencil">duas passadas firmes</span> o que não pode quebrar e marco <span class="mark-underline mark-underline--wavy mark-underline--red">alertas de atenção</span>.
             </p>
+            <p class="specimen-code">&lt;span class="mark-underline mark-underline--double mark-underline--red"&gt;prioridade 0&lt;/span&gt;</p>
+
+            <!-- #06 CIRCULADO À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#06 Circulado à mão (espiral com sobreposição)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Modificador · vermelha</span>
+                <div class="specimen-item__stage ink-pencil">
+                  <span class="mark-circle mark-circle--red">+4</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Volta dupla · 2B</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-circle mark-circle--double mark-circle--pencil">60fps</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Expressão · BIC azul</span>
+                <div class="specimen-item__stage ink-bic">
+                  <span class="mark-circle mark-circle--bic">Astro + React</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Igual em ficha de RPG: circulo o bônus <span class="mark-circle mark-circle--red">+4</span> de engenharia, a meta <span class="mark-circle mark-circle--double mark-circle--red">NV. 24</span> e a stack <span class="mark-circle mark-circle--pencil">TypeScript</span> sem deslocar nenhuma linha da pauta.
+            </p>
+            <p class="specimen-code">&lt;span class="mark-circle mark-circle--red"&gt;+4&lt;/span&gt; (+ .mark-circle--double)</p>
+
+            <!-- #07 CAIXA RABISCADA À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#07 Caixa rabiscada à mão (quinas cruzadas)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">4 traços · lápis 2B</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-box mark-box--pencil">Foco atual</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Esboço duplo · vermelha</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-box mark-box--sketch mark-box--red">Em produção</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Destaque · BIC azul</span>
+                <div class="specimen-item__stage ink-bic">
+                  <span class="mark-box mark-box--bic">Open Source</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Quatro traços independentes cruzando de leve nos cantos: bom para enquadrar <span class="mark-box mark-box--pencil">status da missão</span> ou destacar <span class="mark-box mark-box--sketch mark-box--red">entrega crítica</span> no meio de um relato.
+            </p>
+            <p class="specimen-code">&lt;span class="mark-box mark-box--sketch mark-box--red"&gt;Em produção&lt;/span&gt;</p>
           </section>
 
+          <!-- ================================================================
+               PÁGINA 3 — FICHA & CARIMBOS (#08, #09, #10)
+               ================================================================ -->
           <section class="marks-page" data-page="p3">
             <h1 class="sheet-h1 ink-nanquim ink-organic">Marcações 3 · Ficha &amp; Carimbos</h1>
+
+            <!-- #08 CARIMBO DE TINTA GASTA -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#08 Carimbo de tinta gasta (almofada real)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Status · verde</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-stamp mark-stamp--ok">Em Produção</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Alerta · vermelho</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-stamp mark-stamp--alert">Prioridade</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Selo oval · azul</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-stamp mark-stamp--bic mark-stamp--round">Verificado</span>
+                </div>
+              </div>
+            </div>
+
             <p class="sheet-p ink-nanquim" data-hand>
-              Página reservada para carimbo de tinta gasta, quadradinho de check interativo e campo de lápis apagável.
+              Pressão desigual de bloco de borracha + poros do papel atravessando a tinta: projeto principal <span class="mark-stamp mark-stamp--ok">Ativo</span>, versão antiga <span class="mark-stamp mark-stamp--sepia">Arquivado</span> e entrega da semana <span class="mark-stamp mark-stamp--alert">Urgente</span>.
             </p>
-            <p class="sheet-p ink-pencil">
-              Clique no post-it amarelo "Marc. 1" na lateral para voltar à Página 1.
+            <p class="specimen-code">&lt;span class="mark-stamp mark-stamp--ok"&gt;Em Produção&lt;/span&gt; (+ --alert, --bic, --round)</p>
+
+            <!-- #09 QUADRADINHO DE CHECK INTERATIVO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#09 Quadradinho de check interativo (clicável)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Visto · lápis 2B</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-check is-done" data-interactive>TypeScript</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Proficiência · D&amp;D</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-check is-filled" data-interactive data-cycle="tri">Astro + React</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">À mão · descartado</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-check mark-check--hand is-cross" data-interactive data-cycle="tri">jQuery</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Clique em qualquer item para marcar ou alternar ao vivo: <span class="mark-check is-done" data-interactive>60fps sem WebGL</span> <span class="mark-check mark-check--red is-done" data-interactive>WCAG AA/AAA</span> <span class="mark-check" data-interactive>Modo offline</span> <span class="mark-check mark-check--hand is-filled" data-interactive data-cycle="tri">Ficha RPG</span>
             </p>
+            <p class="specimen-code">&lt;span class="mark-check is-done" data-interactive&gt;TypeScript&lt;/span&gt; (+ is-filled, --hand)</p>
+
+            <!-- #10 CAMPO DE LÁPIS APAGÁVEL / EDITÁVEL -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#10 Campo de lápis apagável &amp; editável</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Linha pontilhada</span>
+                <div class="specimen-item__stage ink-pencil">
+                  <span class="mark-slot" data-erasable>NV. 24</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Cantoneira RPG</span>
+                <div class="specimen-item__stage ink-pencil">
+                  <span class="mark-slot mark-slot--box" data-erasable>+4 INT</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Campo gasto</span>
+                <div class="specimen-item__stage ink-pencil">
+                  <span class="mark-slot mark-slot--box mark-slot--worn" data-erasable data-ghost="30fps">60fps</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Arraste o mouse ou dedo em cima para apagar com borracha real (ou dê duplo-clique para reescrever): personagem <span class="mark-slot" data-erasable>Gabriel</span>, nível <span class="mark-slot mark-slot--box mark-slot--worn" data-erasable data-ghost="23">24</span>, classe <span class="mark-slot" data-erasable>Eng. Full-Stack</span>.
+            </p>
+            <p class="specimen-code">&lt;span class="mark-slot mark-slot--box" data-erasable&gt;+4 INT&lt;/span&gt;</p>
           </section>
 
+          <!-- ================================================================
+               PÁGINA 4 — EXTRAS (#11, #12, #13)
+               ================================================================ -->
           <section class="marks-page" data-page="p4">
             <h1 class="sheet-h1 ink-nanquim ink-organic">Marcações 4 · Extras</h1>
+
+            <!-- #11 FITA CREPE / ETIQUETA RASGADA -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#11 Fita crepe / etiqueta rasgada à mão</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Crepe · padrão</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-tape-label">Fita crepe</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Kraft · papel pardo</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-tape-label mark-tape-label--kraft">Papel pardo</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Washi · translúcida</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-tape-label mark-tape-label--washi">Washi sálvia</span>
+                </div>
+              </div>
+            </div>
+
             <p class="sheet-p ink-nanquim" data-hand>
-              Espaço livre para fita crepe/etiqueta, nota de margem, trecho censurado e novas ideias que surgirem pelo caminho.
+              Pontas rasgadas com fiapinho de papel e translucidez deixando a pauta vazar de leve: etiqueta de <span class="mark-tape-label">Projeto ativo</span>, rótulo <span class="mark-tape-label mark-tape-label--washi">Design System</span> e alerta em <span class="mark-tape-label mark-tape-label--red">Em revisão</span>.
             </p>
-            <p class="sheet-p ink-pencil">
-              Clique no post-it amarelo "Marc. 1" na lateral para voltar à Página 1.
+            <p class="specimen-code">&lt;span class="mark-tape-label mark-tape-label--kraft"&gt;Papel pardo&lt;/span&gt; (+ --washi, --red)</p>
+
+            <!-- #12 NOTA DE MARGEM + SETA À MÃO -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#12 Nota de margem com seta à mão</h2>
+
+            <div class="specimen-grid specimen-grid--wide">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Inline · vermelha</span>
+                <div class="specimen-item__stage specimen-item__stage--note">
+                  <span class="mark-note mark-note--red" data-note="sem WebGL!">60fps</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Inline · lápis 2B</span>
+                <div class="specimen-item__stage specimen-item__stage--note">
+                  <span class="mark-note mark-note--pencil" data-note="estático">Astro 5</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Inline · BIC azul</span>
+                <div class="specimen-item__stage specimen-item__stage--note specimen-item__stage--note-bic">
+                  <span class="mark-note mark-note--bic" data-note="atualizado">NV. 24</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mark-margin-wrap">
+              <p class="sheet-p ink-nanquim" data-hand>
+                Na margem real da folha, a seta desenhada à mão liga direto ao trecho marcado — pensada para escalar fácil no portfólio sem travar o navegador, usando uma <span class="mark-margin-anchor" data-note-id="n1">arquitetura modular</span>.
+              </p>
+              <aside class="mark-margin-note mark-margin-note--red" data-for="n1">
+                Zero peso extra no bundle!
+              </aside>
+            </div>
+            <p class="specimen-code">&lt;span class="mark-note mark-note--red" data-note="sem WebGL!"&gt;60fps&lt;/span&gt;</p>
+
+            <!-- #13 TRECHO CENSURADO / SEGREDO REVELÁVEL -->
+            <h2 class="sheet-h2 ink-nanquim ink-organic">#13 Trecho censurado (clique para revelar)</h2>
+
+            <div class="specimen-grid">
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Marcador preto</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-redacted" data-interactive>Projeto secreto</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Lápis 2B denso</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-redacted mark-redacted--pencil" data-interactive>Senha do baú</span>
+                </div>
+              </div>
+              <div class="specimen-item">
+                <span class="specimen-item__label ink-stamp">Canetão azul-noite</span>
+                <div class="specimen-item__stage ink-nanquim">
+                  <span class="mark-redacted mark-redacted--ink" data-interactive>Fase beta</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="sheet-p ink-nanquim" data-hand>
+              Clique na tarja para revelar (ou esconder de novo) o segredo: a próxima missão será <span class="mark-redacted" data-interactive>um motor de fichas RPG</span>, prevista para <span class="mark-redacted mark-redacted--pencil" data-interactive>o 2º semestre</span> e com código <span class="mark-redacted mark-redacted--ink" data-interactive>100% open source</span>.
             </p>
+            <p class="specimen-code">&lt;span class="mark-redacted" data-interactive&gt;segredo&lt;/span&gt; (+ --pencil, --ink)</p>
           </section>
         </div>
       </main>
@@ -285,6 +581,9 @@
   <script src="../components/paperclip/paperclip.js"></script>
   <script src="../components/notebook-sheet/notebook-sheet.js"></script>
   <script src="../components/inline-marks/inline-marks.js"></script>
+  <script src="../components/inline-marks/marks-emphasis.js"></script>
+  <script src="../components/inline-marks/marks-sheet.js"></script>
+  <script src="../components/inline-marks/marks-extras.js"></script>
   <script>
     const stack = document.getElementById('stack');
     const sheet = document.getElementById('sheet');
@@ -351,8 +650,8 @@
             if (changed) sfx.bookmarkClick(item.mat);
             else sfx.bookmarkHover(item.mat);
           }
-          // Re-mede os SVGs/recortes ao voltar para p1
-          if (activePage === 'p1') window.dispatchEvent(new Event('resize'));
+          // Re-mede os canvases na aba recém-aberta!
+          if (window.refreshInlineMarks) window.refreshInlineMarks(sheet);
         });
 
         li.appendChild(btn);
